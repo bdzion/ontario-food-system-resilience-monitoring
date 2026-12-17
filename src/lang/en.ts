@@ -25,7 +25,8 @@ export const en = {
     decide: "Try a decision",
     ontario: "Ontario",
     regions: "Regions",
-    monitor: "Monitoring",
+    monitor: "Ontario this week",
+    vision: "What we would build",
     change: "Long-term change",
     evidence: "Evidence",
     partnership: "Partnership",
@@ -37,7 +38,7 @@ export const en = {
   },
 
   foot: {
-    note: "A discussion prototype for the University of Guelph and the Ontario Ministry of Agriculture, Food and Agribusiness. It is not an official service, alert or forecast. No institutional endorsement or funding is assumed.",
+    note: "A research prototype from the Arrell Food Institute at the University of Guelph, prepared for discussion with the Ontario Ministry of Agriculture, Food and Agribusiness. It is not an official service, alert or forecast. No ministry endorsement or funding is assumed. Data belong to the agencies that publish them.",
     release: (d: string) => `Evidence reviewed ${d}. Each figure keeps its own reference date.`,
     contact: "Questions and comments:",
     email: "mbodrudd@uoguelph.ca",
@@ -88,7 +89,8 @@ export const en = {
     evidence: "Check the evidence",
     scopeTitle: "What this site holds",
     scope: [
-      "Evidence reviewed December 17, 2026. Every figure keeps its own reference date, from the 2021 Census of Agriculture to a December 2026 market snapshot.",
+      "Daily readings from public sources: Statistics Canada, Environment and Climate Change Canada, the Bank of Canada and OMAFA's open data. Every figure keeps its own date.",
+      "A dated evidence release reviewed December 17, 2026, from the 2021 Census of Agriculture to a December 2026 market snapshot.",
       "Five decision exercises. Their quantities are invented, and the site says so on every screen.",
       "No forecasts, alerts or risk scores. Unknowns stay unknown.",
     ],
@@ -544,6 +546,8 @@ export const en = {
   },
 
   monitor: {
+    snapshotTitle: "Toronto price snapshot",
+    snapshotIntro: "The frozen asking-price snapshot behind the price test on the Evidence page: three Ontario-grown products, November 24, 2025 to December 11, 2026. It does not update. Current quotes are on Ontario this week.",
     title: "Monitoring",
     intro: "One dated observation, the series behind it and the check it calls for. The quotes are a frozen snapshot, not a live feed.",
     pick: "Choose a product",
@@ -830,7 +834,7 @@ export const en = {
     opening: "Ontario already gathers much of the evidence. Could we use the Alliance to test whether bringing it together earlier would have changed a real delivery decision? We propose starting with forage and water, comparing the results with current practice and reporting where the approach fails.",
     boundaryTitle: "Mandate boundary",
     boundary: "Research teams can analyse evidence and run exercises. Public advisories, program decisions and emergency responses stay with the authorities and organizations responsible for them. Ontario assigns emergency food assistance to Children, Community and Social Services, separate from OMAFA's hazard responsibilities {{cite:19,20}}.",
-    allianceFacts: "In 2025–26 the Alliance reported $67.1 million in provincial investment, $162.5 million in additional investment leveraged through U of G, 68 new projects and 261 partners {{cite:15}}. These measure scale. Showing that an analyst caught a preventable interruption earlier would add evidence of value in practice.",
+    allianceFacts: "In 2025–26 the Alliance reported $67.1 million in provincial investment, $162.5 million in additional investment drawn in through U of G, 68 new projects and 261 partners {{cite:15}}. These measure scale. Showing that an analyst caught a preventable interruption earlier would add evidence of value in practice.",
     governance: "The Alliance's published governance chart (April 2023, using the ministry's earlier name) places the university president and the deputy minister on the Agreement Leadership Committee {{cite:16}}. The president could ask that committee to sponsor a needs assessment. Current responsibilities should be confirmed first.",
     policyFit: "Ontario's Sustainable Canadian Agricultural Partnership minister's order lists supply-chain assessments and data integration among eligible resilience activities {{cite:18}}. That shows a policy fit only. Any funding, budget or eligibility needs separate confirmation.",
   },

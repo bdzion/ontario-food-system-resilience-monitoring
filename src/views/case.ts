@@ -29,6 +29,32 @@ import { toCsv } from "../lib/csv";
 import { announce, badge, cite, download, esc, panel, rich, type Status } from "../ui/dom";
 import { buildHash, go, replaceParams, type Route } from "../ui/router";
 import type { View } from "./types";
+import { enLive } from "../lang/en-live";
+import { release } from "../data/live";
+import { hayTable, indicatorCard, riversTable } from "../ui/cards";
+
+/** Live readings linked to each exercise. Shown only outside the replay (steps 1 and 6). */
+const LINKED: Record<string, { cards: string[]; rivers?: string[]; hay?: string[] }> = {
+  forage: { cards: ["crop_hay_on", "fipi_feed_on", "fed_steer"], rivers: ["02HJ001", "02FF002"], hay: ["Peterborough", "Kawartha Lakes", "Huron", "Ontario"] },
+  produce: { cards: ["cpi_fresh_veg_on", "usdcad", "diesel_tor"] },
+  grain: { cards: ["crop_corn_on", "corn_cash", "diesel_tor"] },
+  dairy: { cards: ["milk_on", "foodmfg_on"] },
+  north: { cards: ["cpi_all_tb", "gasoline_tb", "food_insecurity_on"], rivers: ["02AB006"] },
+};
+
+function todayPanel(id: string, title: string, note: string): string {
+  const link = LINKED[id];
+  if (!link) return "";
+  if (!release()) return `<section class="today" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p class="meta">${esc(enLive.case.noToday)}</p></section>`;
+  return `<section class="today no-print" aria-labelledby="today-title">
+    <h3 id="today-title">${esc(title)}</h3>
+    <p class="meta">${esc(note)}</p>
+    ${link.hay ? hayTable(link.hay) : ""}
+    <div class="ind-grid compact">${link.cards.map((x) => indicatorCard(x, true)).join("")}</div>
+    ${link.rivers ? riversTable(link.rivers) : ""}
+    <p><a href="#/monitor">${esc(enLive.home.nowMore)} →</a></p>
+  </section>`;
+}
 
 const D = en.decide;
 const STEPS = en.steps.length;
@@ -52,6 +78,8 @@ interface State {
 /* Invalid text typed into an input is kept here only, never in the URL. */
 const invalid: Partial<Record<Field, string>> = {};
 let lastCase: string | null = null;
+/** The exercise whose page should still say that earlier selections were cleared. */
+let switchedInto: string | null = null;
 const memoryNotes: Record<string, string> = {};
 
 function note(id: string): string {
@@ -202,7 +230,8 @@ function step1(c: Scenario, s: State): string {
         <a class="btn" href="${esc(buildHash(["case", c.id], stateParams(c, s, { step: 5, fiction: true })))}" data-quick>${esc(D.quick)}</a>
       </p>
       <p class="meta">${esc(D.quickNote)}</p>
-    </section>`;
+    </section>
+    ${todayPanel(c.id, enLive.case.todayTitle, enLive.case.todayNote)}`;
 }
 
 /* ---------------- step 2 ---------------- */
@@ -607,7 +636,8 @@ function step6(c: Scenario): string {
       <dt>${esc(D.loses)}</dt><dd>${esc(t.loses)}</dd>
     </dl>
     <p><a class="btn" href="${esc(buildHash(["change"], { k: t.pattern, from: c.id }))}">${esc(D.toChange)} →</a></p>
-    <p class="notice authority">${esc(D.authority)}</p>`;
+    <p class="notice authority">${esc(D.authority)}</p>
+    ${todayPanel(c.id, enLive.case.watchTitle, enLive.case.watchNote)}`;
 }
 
 /* ---------------- step 7 ---------------- */
@@ -729,7 +759,11 @@ export function caseView(route: Route): View {
   const c = scenarios().find((x) => x.id === id);
   if (!c) return { title: en.decide.title, crumbs: [[en.decide.title]], html: `<h1 id="page-title" tabindex="-1">${esc(en.decide.title)}</h1><p>${esc(en.errors.notFound)}</p>`, nav: "decide" };
 
-  const switched = lastCase !== null && lastCase !== c.id;
+  // Keep the notice on re-renders of the same page; drop it once the reader moves to another step.
+  const stepKey = `${c.id}:${route.params.get("step") ?? "1"}`;
+  if (lastCase !== null && lastCase !== c.id) switchedInto = stepKey;
+  else if (switchedInto !== stepKey) switchedInto = null;
+  const switched = switchedInto === stepKey;
   if (lastCase !== c.id) for (const k of Object.keys(invalid)) delete invalid[k as Field];
   lastCase = c.id;
   const s = readState(c, route);

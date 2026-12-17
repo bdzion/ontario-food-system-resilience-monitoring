@@ -7,6 +7,30 @@ import { screen } from "../lib/prices";
 import { announce, badge, cite, download, esc, legend, panel, rich, sourceHtml } from "../ui/dom";
 import { go, replaceParams, type Route } from "../ui/router";
 import type { View } from "./types";
+import { enLive } from "../lang/en-live";
+import { release } from "../data/live";
+import { ageText } from "../lib/indicators";
+
+const SRC = enLive.sources;
+
+function sourcesPanel(): string {
+  const r = release();
+  const rows = r
+    ? r.sources
+        .map(
+          (s) => `<tr class="st-${s.status}"><th scope="row"><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.label)}<span class="sr-only"> (opens in a new tab)</span></a><br><span class="meta">${esc(s.id)} · ${esc(s.table)} · ${esc(s.licence)}</span></th><td>${esc(s.owner)}</td><td><span class="flag ${s.status}">${esc(SRC.status[s.status])}</span>${s.note ? `<br><span class="meta">${esc(s.note)}</span>` : ""}</td><td>${s.latest_period ? esc(fmtDate(s.latest_period)) : "—"}<br><span class="meta">${esc(s.frequency)}</span></td><td>${esc(s.published ? `${ageText(s.age_days)} (${fmtDate(s.published)})` : ageText(s.age_days))}${s.late ? `<br><span class="flag late">${esc(enLive.monitor.late)}</span>` : ""}</td></tr>`,
+        )
+        .join("")
+    : "";
+  return `<section id="sources" aria-labelledby="sources-status-title" tabindex="-1">
+    <h2 id="sources-status-title">${esc(SRC.title)}</h2>
+    <p>${esc(SRC.intro)}</p>
+    ${r ? `<p class="meta">${esc(enLive.monitor.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} Release ${esc(r.release_id)}.</p>
+    <div class="table-wrap"><table class="sources-status"><thead><tr><th scope="col">${esc(SRC.colSource)}</th><th scope="col">${esc(SRC.colOwner)}</th><th scope="col">${esc(SRC.colStatus)}</th><th scope="col">${esc(SRC.colLatest)}</th><th scope="col">${esc(SRC.colAge)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="notice">${esc(enLive.monitor.unavailable)}</p>`}
+    <h3>${esc(SRC.planned)}</h3>
+    <div class="table-wrap"><table><thead><tr><th scope="col">${esc(SRC.colSource)}</th><th scope="col">${esc(SRC.colOwner)}</th><th scope="col">Why it is not connected yet</th></tr></thead><tbody>${SRC.plannedList.map(([a, b, c]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td><td>${rich(c)}</td></tr>`).join("")}</tbody></table></div>
+  </section>`;
+}
 
 const E = en.evidence;
 const THRESHOLDS = [5, 10, 15, 20];
@@ -109,6 +133,8 @@ export function evidenceView(route: Route): View {
       ${legend()}
     </section>
 
+    ${sourcesPanel()}
+
     <section aria-labelledby="screen-title" class="screen-box">
       <h2 id="screen-title">${esc(E.screenTitle)}</h2>
       <p>${esc(E.screenIntro)} ${cite([41, 42])}</p>
@@ -119,7 +145,7 @@ export function evidenceView(route: Route): View {
       <div data-region="screen">${panel("price screen", () => screenPanel(h))}</div>
       <p class="meta">${esc(E.sample)}</p>
       <p class="notice">${esc(E.exploratory)}</p>
-      <p><button type="button" class="btn" data-dl="screen">${esc(E.downloadScreen)}</button></p>
+      <p><button type="button" class="btn" data-dl="screen">${esc(E.downloadScreen)}</button> <a href="#/snapshot">Inspect the weekly snapshot behind the test</a></p>
     </section>
 
     ${holdPanel(hold)}
@@ -155,8 +181,9 @@ export function evidenceView(route: Route): View {
     nav: "evidence",
     reset: () => go(["evidence"]),
     mount: (root) => {
-      if (p.get("panel") === "hold") {
-        const el = root.querySelector<HTMLElement>("#hold");
+      const panelId = p.get("panel");
+      if (panelId === "hold" || panelId === "sources") {
+        const el = root.querySelector<HTMLElement>(`#${panelId}`);
         el?.scrollIntoView();
         el?.focus();
       }

@@ -1,0 +1,91 @@
+"""Offline tests. No network: connectors are replaced with fakes."""
+from __future__ import annotations
+
+from datetime import date
+
+import pytest
+
+from ofsl import build as B
+from ofsl.connectors import eccc, omafa
+from ofsl.core import SourceError
+
+
+def test_monthly_change_uses_same_month_a_year_earlier():
+    pts = [{"t": "2025-11-01", "v": 200.0}, {"t": "2026-10-01", "v": 205.0}, {"t": "2026-11-01", "v": 203.3}]
+    c = B.compare(pts, "monthly")
+    assert c["year_ago"]["t"] == "2025-11-01"
+    assert c["change_pct"] == 1.65
+
+
+def test_missing_values_are_skipped_not_zeroed():
+    pts = [{"t": "2025-11-01", "v": 100.0}, {"t": "2026-11-01", "v": None}, {"t": "2026-10-01", "v": 110.0}]
+    pts.sort(key=lambda p: p["t"])
+    c = B.compare(pts, "monthly")
+    assert c["latest"]["t"] == "2026-10-01"
+    assert c["year_ago"] is None and c["change_pct"] is None
+
+
+def test_weekly_change_takes_closest_week_within_seven_days():
+    pts = [{"t": "2025-12-05", "v": 5.84}, {"t": "2026-12-04", "v": 5.76}]
+    assert B.compare(pts, "weekly")["change_pct"] == -1.37
+
+
+def test_percentile_and_flow_classes():
+    sample = [float(x) for x in range(1, 21)]
+    assert eccc.percentile_rank(0.5, sample) == 0
+    assert eccc.percentile_rank(10.0, sample) == 47.5
+    assert [eccc.flow_class(p) for p in (5, 20, 50, 80, 95, None)] == ["much_below", "below", "usual", "above", "much_above", "unknown"]
+
+
+def test_window_mean_needs_enough_days():
+    d0 = date(2020, 7, 31)
+    daily = {date(2020, 7, 31): 2.0, date(2020, 8, 1): 4.0}
+    assert eccc.window_mean(daily, d0, 7) is None
+    daily.update({date(2020, 8, k): 3.0 for k in range(2, 8)})
+    assert eccc.window_mean(daily, d0, 7) == pytest.approx(3.0)
+
+
+def test_weekly_workbook_rows_skip_placeholders():
+    rows = [("Year", "Week #", "x"), (2026, 48, 5.5), (2026, 49, 5.76), (2026, 50, "#N/A"), (2026, 51, 0)]
+    pts = omafa.weekly(rows, 2, 10)
+    assert [p["t"] for p in pts] == ["2026-11-27", "2026-12-04"]
+    with pytest.raises(SourceError):
+        omafa.weekly([("Year", "Week")], 2, 10)
+
+
+def test_hay_table_compares_latest_with_five_prior_years():
+    def sheet(y):
+        return [("Hay",), ("Acres seeded", "Acres harvested", "Yield", "kt", "kt"), ("Peterborough", 100, 100, y, 1, 1)]
+    sheets = {f"{yr}E": sheet(2.0) for yr in range(2020, 2025)} | {"2025E": sheet(1.0), "Sheet15": []}
+    t = omafa.hay_table(sheets, ["Peterborough", "Nowhere"])
+    pb, nowhere = t["counties"]
+    assert t["year"] == 2025 and pb["pct_of_baseline"] == 50.0 and pb["baseline_years"] == 5
+    assert nowhere["yield"] is None and nowhere["pct_of_baseline"] is None
+
+
+def test_failed_source_keeps_last_good_data_and_says_so(monkeypatch):
+    good = {"retrieved": "2026-12-16T10:00:00Z", "latest_period": "2026-12-15", "series": {"usdcad": {"label": "x", "unit": "CAD", "source": "ON-14", "points": [{"t": "2026-12-15", "v": 1.4}]}}}
+    previous = {"sections": {"ON-14": good}, "sources": [{"id": "ON-14", "retrieved": good["retrieved"], "latest_period": good["latest_period"]}]}
+
+    def boom(_sid):
+        raise SourceError("timeout")
+
+    monkeypatch.setitem(B.CONNECTORS, "boc", boom)
+    rel = B.build(previous, only={"ON-14"})
+    st = rel["sources"][0]
+    assert st["status"] == "stale" and "last good data" in st["note"]
+    assert rel["series"]["usdcad"]["latest"]["v"] == 1.4
+
+
+def test_failed_source_without_history_is_marked_failed(monkeypatch):
+    monkeypatch.setitem(B.CONNECTORS, "boc", lambda _sid: (_ for _ in ()).throw(SourceError("down")))
+    rel = B.build(None, only={"ON-14"})
+    assert rel["sources"][0]["status"] == "failed"
+    assert "usdcad" not in rel["series"]
+    assert B.validate(rel) == ["no source answered"]
+
+
+def test_validation_catches_disorder_and_bad_percentiles():
+    rel = {"sources_ok": 1, "series": {"x": {"points": [{"t": "2026-02-01", "v": 1}, {"t": "2026-01-01", "v": 2}]}}, "rivers": {"stations": [{"station": "s", "percentile": 140}]}}
+    problems = B.validate(rel)
+    assert "x: points out of order" in problems and "s: percentile out of range" in problems

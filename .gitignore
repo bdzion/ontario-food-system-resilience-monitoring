@@ -4,3 +4,7 @@ test-results/
 playwright-report/
 *.log
 .DS_Store
+public/data/release-full.json
+public/data/archive/
+__pycache__/
+.pytest_cache/

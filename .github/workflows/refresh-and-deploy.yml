@@ -1,0 +1,91 @@
+name: Refresh data and deploy
+
+# Every day: read the public sources, keep the last good data for any source
+# that fails, archive the release on the `data` branch, test and publish.
+on:
+  schedule:
+    - cron: "23 10 * * *"   # 10:23 UTC, early morning in Ontario
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: refresh-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Open the data branch (created on the first run)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin data:data; then
+            git worktree add datastore data
+          else
+            git worktree add --orphan -b data datastore
+          fi
+
+      - name: Pipeline tests
+        working-directory: pipeline
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -q
+
+      - name: Build today's release
+        id: release
+        working-directory: pipeline
+        continue-on-error: true
+        run: python -m ofsl.run --out ../datastore/data --previous ../datastore/data/release-full.json
+
+      - name: Use the newest release that passed validation
+        run: |
+          if [ -f datastore/data/latest.json ]; then
+            cp datastore/data/latest.json public/data/latest.json
+          fi
+          echo "Release used: $(python -c "import json;print(json.load(open('public/data/latest.json'))['release_id'])")"
+
+      - name: Archive the release on the data branch
+        if: steps.release.outcome == 'success'
+        run: |
+          cd datastore
+          printf '# Ontario Food System Resilience Lab data releases\n\nOne file per day in data/archive. data/latest.json is what the site reads.\n' > README.md
+          git add -A
+          git commit -q -m "Data release $(date -u +%Y-%m-%dT%H:%MZ)" || echo "No change"
+          git push origin data
+
+      - run: npm ci
+      - run: npm run verify
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

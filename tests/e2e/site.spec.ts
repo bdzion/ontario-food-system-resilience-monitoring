@@ -2,7 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 const BASES = ["/", "/ontario-food-lab/"];
-const ROUTES = ["#/", "#/ontario", "#/regions", "#/monitor", "#/case/forage", "#/change", "#/evidence", "#/partnership"];
+const ROUTES = ["#/", "#/monitor", "#/ontario", "#/regions", "#/case/forage", "#/change", "#/vision", "#/evidence", "#/snapshot", "#/partnership"];
+/** Providers the site may call from the browser for optional live checks. Tests block them. */
+const LIVE_HOSTS = ["api.weather.gc.ca", "www.bankofcanada.ca"];
 
 /** Fail on any request that leaves the local server, and on page errors. */
 async function guard(page: Page): Promise<string[]> {
@@ -10,13 +12,13 @@ async function guard(page: Page): Promise<string[]> {
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "127.0.0.1" && url.protocol !== "data:" && url.protocol !== "blob:") {
-      problems.push(`external request: ${url.href}`);
+      if (!LIVE_HOSTS.includes(url.hostname)) problems.push(`external request: ${url.href}`);
       return route.abort();
     }
     return route.continue();
   });
   page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
-  page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
+  page.on("console", (m) => m.type() === "error" && !m.text().startsWith("Failed to load resource") && problems.push(`console: ${m.text()}`));
   return problems;
 }
 
@@ -42,12 +44,12 @@ test.describe("routes", () => {
     await expect(page.locator("h1")).toHaveText("Page not found");
   });
 
-  test("home offers one primary path and two secondary paths", async ({ page }) => {
+  test("home offers one primary path and three secondary paths", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText("Ontario Food System Resilience Monitoring and Early Action Lab");
-    await expect(page.locator(".site-name")).toHaveText("Ontario Food System Resilience Lab");
+    await expect(page.locator(".site-name")).toContainText("Ontario Food System Resilience Lab");
     await expect(page.locator(".btn.primary")).toHaveText(/Try a decision/);
-    await expect(page.locator(".secondary-paths a")).toHaveText(["Explore Ontario", "Check the evidence"]);
+    await expect(page.locator(".secondary-paths a")).toHaveText(["Ontario this week", "Explore Ontario", "Check the evidence"]);
     await expect(main(page)).toContainText("Agricultural Research and Innovation Ontario");
   });
 });
@@ -177,6 +179,7 @@ test.describe("all five decisions", () => {
 
   test("switching cases clears the previous selections and says why", async ({ page }) => {
     await page.goto("/#/case/forage?step=5&choice=wait&elig=unknown");
+    await expect(page.locator(".step-body")).toBeVisible();
     await page.goto("/#/case/grain");
     await expect(main(page)).toContainText("Selections from the previous exercise were cleared");
     expect(await here(page)).not.toContain("elig=");
@@ -277,8 +280,8 @@ test.describe("evidence, monitoring and regions", () => {
     await expect(page.locator(".source-list > li")).toHaveCount(2);
   });
 
-  test("monitoring shows the latest tomato change and inspects quotes", async ({ page }) => {
-    await page.goto("/#/monitor");
+  test("the frozen snapshot shows the latest tomato change and inspects quotes", async ({ page }) => {
+    await page.goto("/#/snapshot");
     await expect(page.locator(".observation")).toContainText("+20.5%");
     await expect(page.locator("caption")).toContainText("Daily quotes, week of December 7, 2026");
     await page.locator('label.seg:has-text("Red peppers")').click();
@@ -288,7 +291,8 @@ test.describe("evidence, monitoring and regions", () => {
   });
 
   test("catalogue of 50 measures filters by availability and text", async ({ page }) => {
-    await page.goto("/#/monitor");
+    await page.goto("/#/vision");
+    await page.locator(".cat-details summary").click();
     await expect(page.locator(".catalogue tbody tr")).toHaveCount(50);
     await page.locator('[data-filter="a"]').selectOption("partner_required");
     await expect(page.locator(".catalogue tbody tr")).toHaveCount(14);
@@ -353,5 +357,68 @@ test.describe("print", () => {
       expect(pages, path).toBe(1);
       await page.emulateMedia({ media: "screen" });
     }
+  });
+});
+
+test.describe("live monitoring layer", () => {
+  test("Ontario this week groups readings by stage and states sources", async ({ page }) => {
+    const problems = await guard(page);
+    await page.goto("/#/monitor");
+    for (const h of ["Land and water", "Inputs and costs", "Production", "Processing and jobs", "Markets and prices", "Households"]) {
+      await expect(page.getByRole("heading", { level: 2, name: h })).toBeVisible();
+    }
+    expect(await page.locator(".ind-card").count()).toBeGreaterThan(10);
+    await expect(page.locator(".release-line")).toContainText("sources answered");
+    await expect(page.locator("table.rivers tbody tr")).toHaveCount(7);
+    await expect(page.locator(".ind-card").first()).toContainText("What it cannot");
+    await expect(page.getByRole("heading", { name: "From global to Canada to Ontario" })).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test("a blocked live check says so and keeps the daily release", async ({ page }) => {
+    await guard(page);
+    await page.goto("/#/monitor");
+    await page.locator('[data-live="alerts"]').click();
+    await expect(page.locator('[data-live-status="alerts"]')).toContainText("did not answer");
+    await expect(page.locator('[data-region="alerts"]')).toBeVisible();
+  });
+
+  test("home shows Ontario now, and the three observatories", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".now-list > div")).not.toHaveCount(0);
+    await expect(page.locator(".chain-home li")).toHaveCount(3);
+    await expect(page.locator(".site-sub")).toHaveText("Arrell Food Institute · University of Guelph");
+  });
+
+  test("evidence lists every source with today's status", async ({ page }) => {
+    await page.goto("/#/evidence?panel=sources");
+    expect(await page.locator("table.sources-status tbody tr").count()).toBeGreaterThanOrEqual(18);
+    await expect(page.locator("#sources")).toContainText("Sources the Lab would add");
+  });
+
+  test("the vision page marks partner data as illustration", async ({ page }) => {
+    await page.goto("/#/vision");
+    await expect(page.locator(".mock-tag")).toContainText("invented numbers");
+    await expect(page.locator(".loop li")).toHaveCount(4);
+  });
+
+  test("today's readings appear outside the replay only", async ({ page }) => {
+    await page.goto("/#/case/forage");
+    await expect(page.locator(".today")).toContainText("What would prompt this check today?");
+    await page.goto("/#/case/forage?step=2");
+    await expect(page.locator(".today")).toHaveCount(0);
+    await page.goto("/#/case/forage?step=7");
+    await expect(page.locator(".brief")).not.toContainText("today's release");
+    await expect(page.locator(".brief")).not.toContainText("Hay yields by county");
+    await page.goto("/#/case/forage?step=6");
+    await expect(page.locator(".today")).toContainText("What to watch next season");
+  });
+
+  test("without a release the site still runs the exercises", async ({ page }) => {
+    await page.route("**/data/latest.json", (r) => r.fulfill({ status: 404, body: "" }));
+    await page.goto("/#/monitor");
+    await expect(main(page)).toContainText("could not be loaded");
+    await page.goto("/#/case/forage?step=5&choice=early");
+    await expect(page.locator("table.outcomes tbody tr").nth(1)).toContainText("0 tonnes");
   });
 });

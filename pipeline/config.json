@@ -1,0 +1,497 @@
+{
+  "schema_version": 1,
+  "user_agent": "Ontario Food System Resilience Lab research prototype (University of Guelph; mbodrudd@uoguelph.ca)",
+  "sources": [
+    {
+      "id": "ON-01",
+      "label": "Consumer Price Index, Ontario and cities",
+      "owner": "Statistics Canada",
+      "table": "18-10-0004-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "monthly",
+      "expected_days": 50,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-02",
+      "label": "Retail fuel prices, Toronto and Thunder Bay",
+      "owner": "Statistics Canada",
+      "table": "18-10-0001-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "monthly",
+      "expected_days": 50,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-03",
+      "label": "Farm input price index, Ontario",
+      "owner": "Statistics Canada",
+      "table": "18-10-0258-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "quarterly",
+      "expected_days": 200,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-04",
+      "label": "Farm cash receipts, Ontario",
+      "owner": "Statistics Canada",
+      "table": "32-10-0046-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210004601",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "quarterly",
+      "expected_days": 200,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-05",
+      "label": "Field crop production, Ontario",
+      "owner": "Statistics Canada",
+      "table": "32-10-0359-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210035901",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "annual, with in-season estimates",
+      "expected_days": 420,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-06",
+      "label": "Cattle on Ontario farms",
+      "owner": "Statistics Canada",
+      "table": "32-10-0130-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210013001",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "twice a year",
+      "expected_days": 260,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-07",
+      "label": "Milk production, Ontario",
+      "owner": "Statistics Canada",
+      "table": "32-10-0113-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210011301",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "monthly",
+      "expected_days": 120,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-08",
+      "label": "Food manufacturing sales, Ontario",
+      "owner": "Statistics Canada",
+      "table": "16-10-0048-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1610004801",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "monthly",
+      "expected_days": 80,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-09",
+      "label": "Supermarket and grocery sales, Ontario",
+      "owner": "Statistics Canada",
+      "table": "20-10-0056-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2010005601",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "monthly",
+      "expected_days": 100,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-10",
+      "label": "Agricultural employment, Ontario",
+      "owner": "Statistics Canada",
+      "table": "14-10-0355-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410035501",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "monthly",
+      "expected_days": 50,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-11",
+      "label": "Household food insecurity, Ontario",
+      "owner": "Statistics Canada",
+      "table": "13-10-0835-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310083501",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "annual",
+      "expected_days": 800,
+      "kind": "statcan"
+    },
+    {
+      "id": "ON-12",
+      "label": "River flow at seven Ontario gauges",
+      "owner": "Environment and Climate Change Canada, Water Survey of Canada",
+      "table": "MSC GeoMet hydrometric collections",
+      "url": "https://api.weather.gc.ca/collections/hydrometric-realtime",
+      "licence": "Environment and Climate Change Canada Data Servers End-use Licence",
+      "frequency": "every few minutes (provisional)",
+      "expected_days": 3,
+      "kind": "rivers"
+    },
+    {
+      "id": "ON-13",
+      "label": "Weather alerts in effect, Ontario",
+      "owner": "Environment and Climate Change Canada",
+      "table": "MSC GeoMet weather-alerts",
+      "url": "https://api.weather.gc.ca/collections/weather-alerts",
+      "licence": "Environment and Climate Change Canada Data Servers End-use Licence",
+      "frequency": "continuous",
+      "expected_days": 2,
+      "kind": "alerts"
+    },
+    {
+      "id": "ON-14",
+      "label": "US dollar exchange rate",
+      "owner": "Bank of Canada",
+      "table": "Valet FXUSDCAD",
+      "url": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD",
+      "licence": "Bank of Canada terms of use",
+      "frequency": "each business day",
+      "expected_days": 6,
+      "kind": "boc"
+    },
+    {
+      "id": "ON-15",
+      "label": "Weekly corn, fed steer and hog prices",
+      "owner": "Ontario Ministry of Agriculture, Food and Agribusiness (data from Farm Market News)",
+      "table": "Ontario Data Catalogue: average weekly corn, cattle and hog prices",
+      "url": "https://data.ontario.ca/dataset/average-weekly-corn-prices",
+      "licence": "Open Government Licence – Ontario",
+      "frequency": "weekly",
+      "expected_days": 30,
+      "kind": "omafa_prices"
+    },
+    {
+      "id": "ON-16",
+      "label": "Hay area and production by county",
+      "owner": "Ontario Ministry of Agriculture, Food and Agribusiness",
+      "table": "Ontario Data Catalogue: field crop area and production estimates by county",
+      "url": "https://data.ontario.ca/dataset/ontario-field-crop-area-and-production-estimates-by-county",
+      "licence": "Open Government Licence – Ontario",
+      "frequency": "annual",
+      "expected_days": 450,
+      "kind": "omafa_hay"
+    },
+    {
+      "id": "CA-REL",
+      "label": "Canada Food System Observatory release",
+      "owner": "Canada Food System Observatory (University of Guelph), from official sources it names",
+      "table": "Published data release",
+      "url": "https://bdzion.github.io/canada-food-system-observatory/",
+      "licence": "Each original provider's terms",
+      "frequency": "several times a day",
+      "expected_days": 3,
+      "kind": "canada"
+    },
+    {
+      "id": "GL-REL",
+      "label": "Global Food System Observatory release",
+      "owner": "Global Food System Observatory (University of Guelph), from official sources it names",
+      "table": "Published data release",
+      "url": "https://bdzion.github.io/global-food-system-observatory/",
+      "licence": "Each original provider's terms",
+      "frequency": "daily",
+      "expected_days": 4,
+      "kind": "global"
+    }
+  ],
+  "statcan": [
+    {
+      "source": "ON-01",
+      "product": 18100004,
+      "n": 40,
+      "series": [
+        {
+          "id": "cpi_food_stores_on",
+          "coordinate": "14.4.0.0.0.0.0.0.0.0",
+          "label": "Food purchased from stores, Ontario",
+          "unit": "index, 2002=100"
+        },
+        {
+          "id": "cpi_all_on",
+          "coordinate": "14.2.0.0.0.0.0.0.0.0",
+          "label": "All items, Ontario",
+          "unit": "index, 2002=100"
+        },
+        {
+          "id": "cpi_fresh_veg_on",
+          "coordinate": "14.50.0.0.0.0.0.0.0.0",
+          "label": "Fresh vegetables, Ontario",
+          "unit": "index, 2002=100"
+        },
+        {
+          "id": "cpi_all_tb",
+          "coordinate": "17.2.0.0.0.0.0.0.0.0",
+          "label": "All items, Thunder Bay",
+          "unit": "index, 2002=100"
+        }
+      ]
+    },
+    {
+      "source": "ON-02",
+      "product": 18100001,
+      "n": 40,
+      "series": [
+        {
+          "id": "diesel_tor",
+          "coordinate": "9.6.0.0.0.0.0.0.0.0",
+          "label": "Diesel, self-service, Toronto",
+          "unit": "cents per litre"
+        },
+        {
+          "id": "gasoline_tb",
+          "coordinate": "10.2.0.0.0.0.0.0.0.0",
+          "label": "Regular gasoline, self-service, Thunder Bay (no diesel series is published for Thunder Bay)",
+          "unit": "cents per litre"
+        }
+      ]
+    },
+    {
+      "source": "ON-03",
+      "product": 18100258,
+      "n": 16,
+      "series": [
+        {
+          "id": "fipi_total_on",
+          "coordinate": "8.1.0.0.0.0.0.0.0.0",
+          "label": "All farm inputs, Ontario",
+          "unit": "index, 2012=100"
+        },
+        {
+          "id": "fipi_fert_on",
+          "coordinate": "8.12.0.0.0.0.0.0.0.0",
+          "label": "Fertilizer, Ontario",
+          "unit": "index, 2012=100"
+        },
+        {
+          "id": "fipi_feed_on",
+          "coordinate": "8.26.0.0.0.0.0.0.0.0",
+          "label": "Commercial feed, Ontario",
+          "unit": "index, 2012=100"
+        }
+      ]
+    },
+    {
+      "source": "ON-04",
+      "product": 32100046,
+      "n": 16,
+      "series": [
+        {
+          "id": "fcr_total_on",
+          "coordinate": "7.1.0.0.0.0.0.0.0.0",
+          "label": "Total farm cash receipts, Ontario",
+          "unit": "thousands of dollars"
+        }
+      ]
+    },
+    {
+      "source": "ON-05",
+      "product": 32100359,
+      "n": 10,
+      "series": [
+        {
+          "id": "crop_corn_on",
+          "coordinate": "7.19.11.0.0.0.0.0.0.0",
+          "label": "Grain corn production, Ontario",
+          "unit": "tonnes"
+        },
+        {
+          "id": "crop_soy_on",
+          "coordinate": "7.19.15.0.0.0.0.0.0.0",
+          "label": "Soybean production, Ontario",
+          "unit": "tonnes"
+        },
+        {
+          "id": "crop_wheat_on",
+          "coordinate": "7.19.1.0.0.0.0.0.0.0",
+          "label": "Wheat production, Ontario",
+          "unit": "tonnes"
+        },
+        {
+          "id": "crop_hay_on",
+          "coordinate": "7.19.28.0.0.0.0.0.0.0",
+          "label": "Tame hay production, Ontario",
+          "unit": "tonnes"
+        }
+      ]
+    },
+    {
+      "source": "ON-06",
+      "product": 32100130,
+      "n": 10,
+      "series": [
+        {
+          "id": "cattle_jan_on",
+          "coordinate": "7.1.2.1.0.0.0.0.0.0",
+          "label": "Cattle on Ontario farms, January 1",
+          "unit": "thousands of head"
+        },
+        {
+          "id": "cattle_jul_on",
+          "coordinate": "7.1.1.1.0.0.0.0.0.0",
+          "label": "Cattle on Ontario farms, July 1",
+          "unit": "thousands of head"
+        }
+      ]
+    },
+    {
+      "source": "ON-07",
+      "product": 32100113,
+      "n": 30,
+      "series": [
+        {
+          "id": "milk_on",
+          "coordinate": "7.4.0.0.0.0.0.0.0.0",
+          "label": "Milk sold off farms, Ontario",
+          "unit": "kilolitres"
+        }
+      ]
+    },
+    {
+      "source": "ON-08",
+      "product": 16100048,
+      "n": 30,
+      "series": [
+        {
+          "id": "foodmfg_on",
+          "coordinate": "6.1.2.3.0.0.0.0.0.0",
+          "label": "Food manufacturing sales, Ontario, seasonally adjusted",
+          "unit": "thousands of dollars"
+        }
+      ]
+    },
+    {
+      "source": "ON-09",
+      "product": 20100056,
+      "n": 30,
+      "series": [
+        {
+          "id": "grocery_on",
+          "coordinate": "10.11.1.1.0.0.0.0.0.0",
+          "label": "Supermarket and other grocery sales, Ontario, not seasonally adjusted",
+          "unit": "thousands of dollars"
+        }
+      ]
+    },
+    {
+      "source": "ON-10",
+      "product": 14100355,
+      "n": 5,
+      "series": [
+        {
+          "id": "jobs_ag_on",
+          "coordinate": "7.3.1.1.0.0.0.0.0.0",
+          "label": "Employment in agriculture, Ontario, seasonally adjusted",
+          "unit": "thousands of people"
+        }
+      ]
+    },
+    {
+      "source": "ON-11",
+      "product": 13100835,
+      "n": 8,
+      "series": [
+        {
+          "id": "food_insecurity_on",
+          "coordinate": "8.1.6.2.0.0.0.0.0.0",
+          "label": "People in food-insecure households, Ontario",
+          "unit": "percent"
+        }
+      ]
+    }
+  ],
+  "rivers": [
+    {
+      "station": "02HJ001",
+      "name": "Jackson Creek at Peterborough",
+      "area": "Peterborough",
+      "exercise": "forage"
+    },
+    {
+      "station": "02FF002",
+      "name": "Ausable River near Springbank",
+      "area": "Huron and Middlesex",
+      "exercise": "forage"
+    },
+    {
+      "station": "02GE002",
+      "name": "Thames River at Byron",
+      "area": "Middlesex",
+      "exercise": null
+    },
+    {
+      "station": "02GA003",
+      "name": "Grand River at Galt",
+      "area": "Waterloo and Wellington",
+      "exercise": null
+    },
+    {
+      "station": "02GG003",
+      "name": "Sydenham River at Florence",
+      "area": "Lambton and Chatham-Kent",
+      "exercise": "produce"
+    },
+    {
+      "station": "02HL001",
+      "name": "Moira River near Foxboro",
+      "area": "Hastings",
+      "exercise": null
+    },
+    {
+      "station": "02AB006",
+      "name": "Kaministiquia River at Kaministiquia",
+      "area": "Thunder Bay",
+      "exercise": "north"
+    }
+  ],
+  "rivers_window_days": 7,
+  "rivers_climatology_halfwidth_days": 7,
+  "rivers_min_years": 10,
+  "omafa": {
+    "corn": "https://data.ontario.ca/dataset/a33275b4-5ac4-4347-a39c-62adc2b0d510/resource/73072c55-4db4-4287-b467-c217798acfa7/download/weeklycornprice_en.xlsx",
+    "cattle": "https://data.ontario.ca/dataset/5fe854bf-3c17-4e60-b2a3-f1dba6732663/resource/b4611924-83c4-4a31-b4db-82b95cdabbda/download/weeklycattleprice_en.xlsx",
+    "hog": "https://data.ontario.ca/dataset/1ca3b31c-5adc-4d91-b606-c866b71135c2/resource/4399ff21-1719-4ea9-aca8-4f6537ad2389/download/weeklyswineprice_en.xlsx",
+    "hay": "https://data.ontario.ca/dataset/e30dc044-5f75-4f33-b63e-6326f8769bea/resource/d24af1a6-6fa9-4890-9398-26e48e9eeca4/download/ctyhay.xlsx",
+    "weeks": 160,
+    "hay_counties": [
+      "Peterborough",
+      "Kawartha Lakes",
+      "Huron",
+      "Essex",
+      "York",
+      "Thunder Bay",
+      "Rainy River",
+      "Ontario"
+    ]
+  },
+  "canada": {
+    "base": "https://raw.githubusercontent.com/bdzion/canada-food-system-observatory/data/data/",
+    "series": [
+      "world_prices",
+      "world_fertilizer",
+      "rail_freight",
+      "provincial_prices",
+      "produce_prices"
+    ],
+    "produce_ids": [
+      "tomatoes-otv-on",
+      "peppers-red-on",
+      "carrots-jumbo-on"
+    ]
+  },
+  "global": {
+    "base": "https://raw.githubusercontent.com/bdzion/global-food-system-observatory/data/data/",
+    "monitor_keys": [
+      "asis",
+      "grain",
+      "ports",
+      "fertilizer"
+    ]
+  }
+}

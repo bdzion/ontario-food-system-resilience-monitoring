@@ -24,6 +24,18 @@ Vulnerability research has long made this point: similar shocks produce very dif
 
 4. **A portfolio, not a single fix.** The long-term change page compares two options for each recurring constraint on timing, who pays, who gains and who could lose access.
 
+## From frozen evidence to a daily monitor
+
+The second version of the site adds what the Lab would watch every day, and keeps it apart from the exercises.
+
+- **Readings point; partners confirm.** Each daily reading carries three short notes: what it shows, what it cannot show, and what to check next with a partner. Grocery inflation, diesel prices or a low river do not say whether a reserve is there, can arrive in time, can be claimed or is independent. Only the four checks answer that.
+- **The chain is kept visible.** The Lab reads the Global and Canada observatories' releases rather than copying their sources. A change in world fertilizer prices or rail freight can then be followed to Ontario farm input prices and to a forage or grain decision.
+- **Stage order follows the lines of defence.** Readings are grouped from land and water, through inputs, production, processing and markets, to households.
+- **Dates stay honest.** Every figure keeps its own period and publication date. Today's readings appear in the first and sixth steps of an exercise ("what would prompt this check today?", "what to watch next season"). They never enter the replay or the printed brief, which use only what was public on the decision date.
+- **Failure is visible.** If a source does not answer, the last good reading is kept and marked stale. The site never fills a gap with an estimate.
+
+What the prototype still lacks is the evidence that matters most: partner-held information on reserves, replacement times and alternatives. The "What we would build" page shows that layer as a mock with invented numbers.
+
 ## Research question and objectives
 
 Can verified information about reserves, replacement times and independent alternatives help a responsible person act while a feasible response is still available, compared with the usual briefing?

@@ -2,6 +2,9 @@ import { en } from "../lang/en";
 import { regions, type RegionRow } from "../data";
 import { fmtDate, fmtNum } from "../lib/format";
 import { badge, cite, esc, panel } from "../ui/dom";
+import { hayTable } from "../ui/cards";
+import { release } from "../data/live";
+import { enLive } from "../lang/en-live";
 import { go, type Route } from "../ui/router";
 import type { View } from "./types";
 
@@ -43,6 +46,7 @@ function detail(r: RegionRow): string {
         <p class="meta">${esc(R.cornNote)} ${cite([r.corn_source_id])}</p>
       </article>
     </div>
+    ${release()?.hay?.counties.some((c) => c.county === r.profile) ? `<section aria-labelledby="hay-now"><h3 id="hay-now">${esc(enLive.monitor.hayTitle)}: ${esc(r.profile)} ${badge("observed")}</h3><p class="meta">${esc(enLive.monitor.hayIntro(release()!.hay!.year))}</p>${hayTable([r.profile, "Ontario"])}</section>` : ""}
     ${r.profile === "Peterborough" ? `<p class="notice">${esc(R.geoNote)}</p>` : ""}
     ${caseId ? `<p><a class="btn" href="#/case/${caseId}">${esc(R.toCase)} →</a> <span class="meta">${esc(R.toCaseNote)}</span></p>` : ""}
   </section>`;
@@ -77,5 +81,5 @@ export function regionsView(route: Route): View {
           .join("")}</tbody></table></div>
         <p class="meta">${esc(R.cornNote)} ${cite([37])}</p>`)}
     </details>`;
-  return { title: R.title, crumbs: [[R.title, "#/regions"], [r.profile]], html, nav: "regions", reset: () => go(["regions"]) };
+  return { title: R.title, crumbs: [[R.title, "#/regions"], [r.profile]], html, nav: "ontario", reset: () => go(["regions"]) };
 }

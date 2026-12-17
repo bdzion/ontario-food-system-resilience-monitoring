@@ -9,17 +9,20 @@ import { caseView } from "./views/case";
 import { ontarioView } from "./views/ontario";
 import { regionsView } from "./views/regions";
 import { monitorView } from "./views/monitor";
+import { snapshotView } from "./views/snapshot";
+import { visionView } from "./views/vision";
+import { loadRelease } from "./data/live";
+import { enLive } from "./lang/en-live";
 import { changeView } from "./views/change";
 import { evidenceView } from "./views/evidence";
 import { partnershipView } from "./views/partnership";
 
 const NAV: [string, string, string][] = [
   ["home", "#/", en.nav.home],
+  ["monitor", "#/monitor", en.nav.monitor],
   ["decide", "#/case/forage", en.nav.decide],
   ["ontario", "#/ontario", en.nav.ontario],
-  ["regions", "#/regions", en.nav.regions],
-  ["monitor", "#/monitor", en.nav.monitor],
-  ["change", "#/change", en.nav.change],
+  ["vision", "#/vision", en.nav.vision],
   ["evidence", "#/evidence", en.nav.evidence],
   ["partnership", "#/partnership", en.nav.partnership],
 ];
@@ -35,7 +38,11 @@ function viewFor(route: Route): View {
     case "regions":
       return regionsView(route);
     case "monitor":
-      return monitorView(route);
+      return monitorView();
+    case "snapshot":
+      return snapshotView(route);
+    case "vision":
+      return visionView();
     case "change":
       return changeView(route);
     case "evidence":
@@ -59,7 +66,7 @@ function shell(): void {
     <a class="skip" href="#main">${esc(en.nav.skip)}</a>
     <header>
       <div class="site-head">
-        <a class="site-name" href="#/">${esc(en.lab.short)}</a>
+        <a class="site-name" href="#/">${esc(en.lab.short)}<span class="site-sub">${esc(enLive.brand)}</span></a>
         <nav class="site-nav" aria-label="${esc(en.nav.label)}"><ul>${NAV.map(([k, href, label]) => `<li><a href="${href}" data-nav="${k}"${k === "decide" ? ' class="nav-primary"' : ""}>${esc(label)}</a></li>`).join("")}</ul></nav>
       </div>
       <p class="proto">${esc(en.lab.status)}</p>
@@ -155,7 +162,9 @@ function init(): void {
   });
   window.addEventListener("hashchange", () => render());
   window.addEventListener("ofl:rerender", () => render(true));
-  render();
+  // The daily release is read once. Pages render as soon as it arrives, or
+  // without it after a short wait, so a meeting without internet still works.
+  void loadRelease().then(() => render());
 }
 
 init();

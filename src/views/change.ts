@@ -61,7 +61,7 @@ export function changeView(route: Route): View {
     title: C.title,
     crumbs: [[C.title, "#/change"], [pattern.name]],
     html,
-    nav: "change",
+    nav: "vision",
     reset: () => go(["change"]),
     mount: (root) => {
       root.addEventListener("change", (e) => {
