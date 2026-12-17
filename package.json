@@ -1,0 +1,25 @@
+{
+  "name": "ontario-food-system-resilience-monitoring",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Public research prototype for the Ontario Food System Resilience Monitoring and Early Action Lab.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "verify": "python3 tools/verify.py",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run verify && npm test && npm run build && npm run test:e2e"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56",
+    "typescript": "~5.8",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

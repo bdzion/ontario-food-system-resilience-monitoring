@@ -1,0 +1,357 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+const BASES = ["/", "/ontario-food-lab/"];
+const ROUTES = ["#/", "#/ontario", "#/regions", "#/monitor", "#/case/forage", "#/change", "#/evidence", "#/partnership"];
+
+/** Fail on any request that leaves the local server, and on page errors. */
+async function guard(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== "127.0.0.1" && url.protocol !== "data:" && url.protocol !== "blob:") {
+      problems.push(`external request: ${url.href}`);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
+  return problems;
+}
+
+const main = (page: Page) => page.locator("main");
+/** Read the address from the page itself: history.replaceState updates reach page.url() late. */
+const here = (page: Page) => page.evaluate(() => location.href);
+
+test.describe("routes", () => {
+  for (const base of BASES) {
+    for (const r of ROUTES) {
+      test(`${base}${r} loads with a heading and no outside calls`, async ({ page }) => {
+        const problems = await guard(page);
+        await page.goto(base + r);
+        await expect(page.locator("h1")).toBeVisible();
+        await expect(page.locator(".proto")).toContainText("No official alerts");
+        expect(problems).toEqual([]);
+      });
+    }
+  }
+
+  test("unknown route explains itself", async ({ page }) => {
+    await page.goto("/#/nowhere");
+    await expect(page.locator("h1")).toHaveText("Page not found");
+  });
+
+  test("home offers one primary path and two secondary paths", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("h1")).toHaveText("Ontario Food System Resilience Monitoring and Early Action Lab");
+    await expect(page.locator(".site-name")).toHaveText("Ontario Food System Resilience Lab");
+    await expect(page.locator(".btn.primary")).toHaveText(/Try a decision/);
+    await expect(page.locator(".secondary-paths a")).toHaveText(["Explore Ontario", "Check the evidence"]);
+    await expect(main(page)).toContainText("Agricultural Research and Innovation Ontario");
+  });
+});
+
+test.describe("forage replay", () => {
+  test("July 31 shows only the crop report; advancing and rewinding hide later reports everywhere", async ({ page }) => {
+    await page.goto("/ontario-food-lab/#/case/forage?step=2");
+    await expect(page.locator(".ev-card")).toHaveCount(1);
+    await expect(main(page)).not.toContainText("Level 1");
+    await expect(main(page)).toContainText("4 later reports are hidden");
+
+    await page.getByRole("button", { name: "August 7, 2025" }).click();
+    await expect(page.locator(".ev-card")).toHaveCount(2);
+    await expect(main(page)).toContainText("Level 1 drought was declared");
+
+    await page.getByRole("button", { name: /Earlier date/ }).click();
+    await expect(page.locator(".ev-card")).toHaveCount(1);
+    await expect(main(page)).not.toContainText("Level 1");
+
+    // The brief and its source list obey the same cut-off.
+    await page.goto("/ontario-food-lab/#/case/forage?step=7&choice=early");
+    const brief = page.locator(".brief");
+    await expect(brief).toContainText("Evidence cut-off: July 31, 2025");
+    await expect(brief).not.toContainText("Level 1");
+    await expect(brief).not.toContainText("Otonabee Conservation");
+    await expect(brief).not.toContainText("Forage summary");
+    await expect(brief).toContainText("Ontario Hay Listings");
+  });
+
+  test("retrospective reports appear only at their own dates", async ({ page }) => {
+    await page.goto("/#/case/forage?step=2&date=2025-08-22");
+    await expect(main(page)).not.toContainText("water hauling");
+    await page.getByRole("button", { name: "November 13, 2025" }).click();
+    await expect(main(page)).toContainText("water hauling");
+  });
+
+  test("a shared link reloads to the same scenario, date and choice", async ({ page }) => {
+    await page.goto("/#/case/forage?step=5&date=2025-08-07&choice=wait&elig=unknown&v=2026-12-17");
+    await page.reload();
+    await expect(page.locator("tr.mine th")).toContainText("Check again in five days");
+    await expect(page.locator("table.outcomes")).toContainText("between 0 and 4 tonnes");
+  });
+
+  test("early delivery on day 10, 11 and 14 gives 0, 1 and 4 tonnes unmet", async ({ page }) => {
+    await page.goto("/#/case/forage?step=3&edit=1");
+    const early = page.locator("#in-early_day");
+    for (const [day, unmet] of [["10", "0"], ["11", "1"], ["14", "4"]]) {
+      await early.fill(day);
+      await page.goto((await here(page)).replace("step=3", "step=5"));
+      await expect(page.locator("table.outcomes tbody tr").nth(1)).toContainText(`${unmet} tonne`);
+      await page.goBack();
+      await expect(page.locator(".eyebrow")).toContainText("Step 3 of 7");
+    }
+    await page.getByRole("button", { name: "Restore default numbers" }).click();
+    await expect(page.locator("#in-early_day")).toHaveValue("7");
+  });
+
+  test("water stays unknown even when feed is adequate", async ({ page }) => {
+    await page.goto("/#/case/forage?step=5&choice=early");
+    await expect(main(page)).toContainText("Water: unknown");
+  });
+
+  test("Back and Forward move between steps", async ({ page }) => {
+    await page.goto("/#/case/forage");
+    await page.getByRole("link", { name: /Start this exercise/ }).click();
+    await expect(page.locator(".eyebrow")).toContainText("Step 2 of 7");
+    await page.goBack();
+    await expect(page.locator(".eyebrow")).toContainText("Step 1 of 7");
+    await page.goForward();
+    await expect(page.locator(".eyebrow")).toContainText("Step 2 of 7");
+  });
+});
+
+const EXPECTED: Record<string, [string, string, string]> = {
+  forage: ["4 tonnes", "0 tonnes", "2 tonnes"],
+  produce: ["200 cartons", "50 cartons", "200 cartons"],
+  grain: ["120 tonnes", "0 tonnes", "120 tonnes"],
+  dairy: ["1,500 litres", "500 litres", "1,500 litres"],
+  north: ["120 units", "0 units", "80 units"],
+};
+
+test.describe("all five decisions", () => {
+  for (const [id, [routine, early, wait]] of Object.entries(EXPECTED)) {
+    test(`${id}: choose, compare, remove the backup, mark unknown, print and export`, async ({ page }) => {
+      const problems = await guard(page);
+      await page.goto(`/#/case/${id}?step=4`);
+      await page.locator("label.choice-card").nth(1).click();
+      await page.getByRole("link", { name: /Next: Compare outcomes/ }).click();
+      const rows = page.locator("table.outcomes tbody tr");
+      await expect(rows.nth(0)).toContainText(routine);
+      await expect(rows.nth(1)).toContainText(early);
+      await expect(rows.nth(2)).toContainText(wait);
+      await expect(rows.nth(1)).toContainText("Your choice");
+
+      await page.locator('input[value="unavailable"]').check();
+      for (let i = 0; i < 3; i++) await expect(rows.nth(i)).toContainText(routine);
+
+      await page.locator('input[value="unknown"]').check();
+      await expect(page.locator("table.outcomes")).toContainText("between");
+
+      await page.locator('input[value="verified"]').check();
+      await page.getByRole("link", { name: /Next: Ask what should change/ }).click();
+      await expect(main(page)).toContainText("Suggested, not authorized");
+      await page.getByRole("link", { name: /Next: Print the decision/ }).click();
+      await expect(page.locator(".brief")).toContainText("Research exercise. Not an official assessment");
+      await expect(page.locator(".assumption-block")).toBeVisible();
+
+      const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Download the comparison/ }).click()]);
+      const csv = await readFile((await download.path())!, "utf8");
+      expect(csv.split("\n")[0]).toContain("unmet_low");
+      expect(csv).toContain(`${id},early`);
+
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator(".site-head")).toBeHidden();
+      await expect(page.locator(".stepper")).toBeHidden();
+      await expect(page.locator(".brief")).toBeVisible();
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test("dairy and northern exercises open explicitly as fiction", async ({ page }) => {
+    await page.goto("/#/case/north?step=2");
+    await expect(main(page)).toContainText("no dated public evidence");
+    await page.getByRole("button", { name: "Open the fictional exercise" }).click();
+    await expect(main(page)).toContainText("Fictional exercise opened");
+  });
+
+  test("switching cases clears the previous selections and says why", async ({ page }) => {
+    await page.goto("/#/case/forage?step=5&choice=wait&elig=unknown");
+    await page.goto("/#/case/grain");
+    await expect(main(page)).toContainText("Selections from the previous exercise were cleared");
+    expect(await here(page)).not.toContain("elig=");
+  });
+
+  test("the 2019 grain replay never shows the 2026 crop estimate", async ({ page }) => {
+    for (const step of [2, 3, 7]) {
+      await page.goto(`/#/case/grain?step=${step}`);
+      await expect(main(page)).not.toContainText("10.4 million");
+      await expect(main(page)).not.toContainText("2026 grain corn");
+    }
+  });
+});
+
+test.describe("inputs", () => {
+  test("produce: a 300-carton backup on day 4 closes the gap; day 5 leaves 200", async ({ page }) => {
+    await page.goto("/#/case/produce?step=3&edit=1");
+    await page.locator("#in-backup").fill("300");
+    await page.locator("#in-early_day").fill("4");
+    await page.goto((await here(page)).replace("step=3", "step=5"));
+    await expect(page.locator("table.outcomes tbody tr").nth(1)).toContainText("0 cartons");
+    await expect(page.locator("table.outcomes tbody tr").nth(1)).toContainText("100.0%");
+    const url = await here(page);
+    expect(url).toContain("early_day=4");
+    await page.goto(url.replace("early_day=4", "early_day=5"));
+    await expect(page.locator("table.outcomes tbody tr").nth(1)).toContainText("200 cartons");
+  });
+
+  test("rejects negatives, text, fractional cartons and fractional days; keeps zero; explains unknown demand", async ({ page }) => {
+    await page.goto("/#/case/produce?step=3&edit=1");
+    const backup = page.locator("#in-backup");
+    await backup.fill("-5");
+    await expect(page.locator("#in-backup-e")).toHaveText("Cannot be negative.");
+    await backup.fill("abc");
+    await expect(page.locator("#in-backup-e")).toHaveText("Enter a number.");
+    await backup.fill("2.5");
+    await expect(page.locator("#in-backup-e")).toHaveText("Use a whole number.");
+    await expect(page.locator('[data-region="derived"]')).toContainText("Fix the highlighted input");
+    await backup.fill("0");
+    await expect(page.locator("#in-backup-e")).toHaveCount(0);
+    await page.locator("#in-due_day").fill("3.5");
+    await expect(page.locator("#in-due_day-e")).toHaveText("Use a whole number.");
+    await page.locator("#in-due_day").fill("4");
+    await page.locator("#in-demand").fill("");
+    await page.goto((await here(page)).replace("step=3", "step=5"));
+    await expect(main(page)).toContainText("Cannot calculate: demand is missing");
+  });
+
+  test("zero demand returns zero unmet and no percentage", async ({ page }) => {
+    await page.goto("/#/case/dairy?step=5&demand=0&regular=0");
+    await expect(page.locator("table.outcomes")).toContainText("0 litres");
+    await expect(main(page)).toContainText("Demand is zero");
+  });
+
+  test("the reason note stays on the device and out of the link", async ({ page }) => {
+    await page.goto("/#/case/forage?step=4");
+    await page.locator("#reason").fill("Haul times are uncertain");
+    expect(await here(page)).not.toContain("Haul");
+    await page.goto("/#/case/forage?step=7");
+    await expect(page.locator(".brief")).toContainText("Haul times are uncertain");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page.goto("/#/case/forage?step=7");
+    await expect(page.locator(".brief")).not.toContainText("Haul times");
+  });
+});
+
+test.describe("evidence, monitoring and regions", () => {
+  test("price screen counts update with the threshold", async ({ page }) => {
+    await page.goto("/#/evidence");
+    const s = page.locator('[data-region="screen"]');
+    await expect(s).toContainText("21.1%");
+    await expect(s).toContainText("19.0%");
+    await expect(s).toContainText("21 of 141");
+    await page.locator('label.seg:has-text("15%")').click();
+    await expect(page.locator(".screen-summary")).toContainText("flagged 12 weeks");
+    await expect(page.locator('[data-region="screen"]')).toContainText("25.0%");
+  });
+
+  test("hold example: break-even 25%, alternative 50%, no-probability state", async ({ page }) => {
+    await page.goto("/#/evidence?panel=hold");
+    const r = page.locator('[data-region="hold"]');
+    await expect(r).toContainText("25.0%");
+    await expect(r).toContainText("CAD 0");
+    await page.locator('[data-hold="disruption"]').fill("10");
+    await expect(r).toContainText("−CAD 180");
+    await page.locator('[data-hold="disruption"]').fill("");
+    await expect(r).toContainText("No probability assigned");
+    await page.locator('[data-hold="success"]').fill("40");
+    await expect(r).toContainText("50.0%");
+    await page.locator('[data-hold="success"]').fill("0");
+    await expect(r).toContainText("Never");
+  });
+
+  test("source index filters 60 sources", async ({ page }) => {
+    await page.goto("/#/evidence");
+    await expect(page.locator(".source-list > li")).toHaveCount(60);
+    await page.locator('[data-src="q"]').fill("Otonabee");
+    await expect(page.locator(".source-list > li")).toHaveCount(2);
+  });
+
+  test("monitoring shows the latest tomato change and inspects quotes", async ({ page }) => {
+    await page.goto("/#/monitor");
+    await expect(page.locator(".observation")).toContainText("+20.5%");
+    await expect(page.locator("caption")).toContainText("Daily quotes, week of December 7, 2026");
+    await page.locator('label.seg:has-text("Red peppers")').click();
+    await expect(page.locator(".observation")).toContainText("−2.1%");
+    await page.locator('label.seg:has-text("Carrots")').click();
+    await expect(page.locator(".observation")).toContainText("+3.0%");
+  });
+
+  test("catalogue of 50 measures filters by availability and text", async ({ page }) => {
+    await page.goto("/#/monitor");
+    await expect(page.locator(".catalogue tbody tr")).toHaveCount(50);
+    await page.locator('[data-filter="a"]').selectOption("partner_required");
+    await expect(page.locator(".catalogue tbody tr")).toHaveCount(14);
+    await page.locator('[data-filter="a"]').selectOption("");
+    await page.locator('[data-filter="q"]').fill("water");
+    expect(await page.locator(".catalogue tbody tr").count()).toBeGreaterThan(0);
+  });
+
+  test("regions keep Thunder Bay selectable with no imputed corn value", async ({ page }) => {
+    await page.goto("/#/regions?p=Peterborough");
+    await expect(page.locator(".region-detail")).toContainText("54%");
+    await expect(page.locator(".region-detail")).toContainText("41%");
+    await expect(page.locator(".region-detail")).toContainText("Counties and watersheds are different areas");
+    await page.getByRole("link", { name: /Thunder Bay/ }).click();
+    await expect(page.locator(".region-detail")).toContainText("groups this area under Other");
+  });
+
+  test("Ontario stages include an explicit unavailable state", async ({ page }) => {
+    await page.goto("/#/ontario?stage=surplus");
+    await expect(page.locator(".measure-card.empty")).toContainText("No reviewed Ontario measure");
+  });
+
+  test("long-term change builds a plan from an option, actor and outcome", async ({ page }) => {
+    await page.goto("/#/change?k=backups");
+    await page.locator('input[data-pick="opt"]').first().check();
+    await page.locator('input[data-pick="a"]').first().check();
+    await page.locator('input[data-pick="o"]').first().check();
+    await expect(page.locator(".plan")).toContainText("Next season, elevator operators would test");
+  });
+});
+
+test.describe("access @responsive", () => {
+  test("skip link is the first stop and pages do not scroll sideways", async ({ page }) => {
+    for (const r of ["#/", "#/case/forage?step=5", "#/monitor", "#/partnership"]) {
+      await page.goto("/" + r);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, r).toBeLessThanOrEqual(1);
+    }
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".skip")).toBeFocused();
+  });
+
+  test("definitions open in a dialog and return focus to the reader's place", async ({ page }) => {
+    await page.goto("/");
+    const term = page.locator("button.term").first();
+    await term.click();
+    await expect(page.locator("#info-dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(term).toBeFocused();
+  });
+});
+
+test.describe("print", () => {
+  test("every decision brief fits one letter page, even at the latest forage date", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "PDF output needs Chromium");
+    for (const path of ["forage?step=7&choice=early", "forage?step=7&date=2026-11-12", "produce?step=7", "grain?step=7", "dairy?step=7", "north?step=7"]) {
+      await page.goto(`/#/case/${path}`);
+      await page.emulateMedia({ media: "print" });
+      const pdf = (await page.pdf({ format: "Letter", preferCSSPageSize: true })).toString("latin1");
+      const pages = (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+      expect(pages, path).toBe(1);
+      await page.emulateMedia({ media: "screen" });
+    }
+  });
+});
