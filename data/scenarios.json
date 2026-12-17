@@ -1,0 +1,210 @@
+{
+  "version": "1.0",
+  "as_of": "2026-12-17",
+  "clock": "Simulated day 0 is independent of source dates. Daily deliveries precede demand. Missed service cannot be recovered retrospectively. For deadline cases an arrival on the due day counts.",
+  "choices": {
+    "routine": "Keep current plan. No incremental shipment.",
+    "early": "Secure the proposed backup now. Use early_day.",
+    "wait": "Delay the decision. Use late_day."
+  },
+  "conditions": "Incremental supply is usable only if verified and independent. For a known common failure set backup to zero. Treat unknown eligibility as unresolved and show a range.",
+  "cases": [
+    {
+      "id": "forage",
+      "title": "Forage and livestock water",
+      "place": "Otonabee watershed replay with wider Ontario context",
+      "owner": "Livestock producer with a sector contact and carrier",
+      "question": "Can suitable replacement feed arrive before reserves run out?",
+      "evidence": [
+        {
+          "available_from": "2025-07-31",
+          "source_id": 31,
+          "geography": "Ontario, affected areas",
+          "observed": "The crop report described dry conditions and concerns about forage regrowth.",
+          "limit": "Ask about actual stocks and water access."
+        },
+        {
+          "available_from": "2025-08-07",
+          "source_id": 32,
+          "geography": "Otonabee watershed",
+          "observed": "Level 1 drought was declared.",
+          "limit": "Check local exposure separately from province-wide observations."
+        },
+        {
+          "available_from": "2025-08-22",
+          "source_id": 33,
+          "geography": "Otonabee watershed",
+          "observed": "The watershed moved to Level 2 low water.",
+          "limit": "Some users already faced minor problems. This is not proof of 15 days of usable warning."
+        },
+        {
+          "available_from": "2025-11-13",
+          "source_id": 34,
+          "geography": "Parts of Ontario",
+          "observed": "A later summary reported water hauling on some farms starting in July.",
+          "limit": "Retrospective. Do not assign this to a particular Otonabee farm."
+        },
+        {
+          "available_from": "2026-11-12",
+          "source_id": 35,
+          "geography": "Ontario sector summary",
+          "observed": "A later summary described depleted reserves and early use of pasture by some producers.",
+          "limit": "Follow-up evidence only. Do not assume the same farms."
+        }
+      ],
+      "model": "daily_stock",
+      "unit": "tonnes of usable forage dry matter",
+      "days": 14,
+      "stock": 10,
+      "daily_need": 1,
+      "backup": 4,
+      "early_day": 7,
+      "late_day": 12,
+      "verify": "Check usable dry matter, current daily need, haul time and whether the load could serve another producer. Water requires a separate calculation in litres.",
+      "water": {
+        "unit": "litres",
+        "stock": null,
+        "daily_need": null,
+        "backup": null,
+        "arrival_day": null,
+        "status": "unknown"
+      },
+      "constraint": "The same load has already been promised to a second farm.",
+      "structural": "Compare a shared forage reserve and alternative water arrangements, including effects on other water users.",
+      "limit": "The case does not establish observed farm stocks or herd water security.",
+      "sources": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "status": "Fictional exercise. Dates describe separate historical evidence where present."
+    },
+    {
+      "id": "produce",
+      "title": "Ontario greenhouse orders",
+      "place": "Toronto wholesale market, fictional buyer",
+      "owner": "Buyer and qualified packers",
+      "question": "Does a price movement justify calling a second packer?",
+      "evidence": [
+        {
+          "available_from": "2026-12-15",
+          "source_id": 42,
+          "geography": "Toronto market, Ontario-origin product",
+          "observed": "The snapshot compares Nov 30–Dec 4 with Dec 7–11. The mean 11 lb vine tomato asking midpoint rose from CAD 22.00 to CAD 26.50.",
+          "limit": "The archive date is used conservatively. This is retrospective. No order records appear in the series."
+        }
+      ],
+      "model": "deadline",
+      "unit": "cartons",
+      "demand": 1000,
+      "regular": 800,
+      "due_day": 4,
+      "backup": 150,
+      "early_day": 3,
+      "late_day": 5,
+      "verify": "Match product, pack, grade and delivery window. A second offer may refer to the same 150 cartons.",
+      "constraint": "The alternate stock belongs to a prior customer. Do not count a duplicate listing as another 150 cartons.",
+      "structural": "Test reciprocal packing arrangements and independently available supply.",
+      "limit": "This hypothetical order has no demonstrated relationship to the Toronto quotes or an individual greenhouse.",
+      "sources": [
+        9,
+        41,
+        42,
+        51
+      ],
+      "status": "Fictional exercise. Dates describe separate historical evidence where present."
+    },
+    {
+      "id": "grain",
+      "title": "Grain drying and fuel",
+      "place": "Ontario rail and propane disruption, fictional elevator",
+      "owner": "Elevator manager with a carrier and grower",
+      "question": "Can a second elevator receive wet grain before the drying deadline?",
+      "evidence": [
+        {
+          "available_from": "2019-11-16",
+          "source_id": 38,
+          "geography": "Canada",
+          "observed": "A federal statement described notice of a possible November 19 rail strike.",
+          "limit": "The later impact was still unknown."
+        },
+        {
+          "available_from": "2019-11-20",
+          "source_id": 39,
+          "geography": "Ontario",
+          "observed": "An industry letter reported interrupted propane supply and some delayed grain drying.",
+          "limit": "Industry evidence only. No claim about provincial losses."
+        }
+      ],
+      "model": "deadline",
+      "unit": "tonnes requiring drying",
+      "demand": 360,
+      "regular": 240,
+      "due_day": 3,
+      "backup": 120,
+      "early_day": 2,
+      "late_day": 4,
+      "verify": "Check appointments, fuel, staff, moisture-specific throughput, competing loads and transport.",
+      "constraint": "The second site relies on the same unavailable fuel supply.",
+      "structural": "Compare independent energy access, spare storage and reciprocal appointments.",
+      "limit": "Tonnes without appointments are not measured losses.",
+      "sources": [
+        38,
+        39
+      ],
+      "status": "Fictional exercise. Dates describe separate historical evidence where present."
+    },
+    {
+      "id": "dairy",
+      "title": "Dairy collection",
+      "place": "Fictional Ontario route",
+      "owner": "Authorized dispatcher and receiving processors",
+      "question": "Can an approved receiver accept the remaining collection?",
+      "evidence": [],
+      "model": "deadline",
+      "unit": "litres",
+      "demand": 8000,
+      "regular": 6500,
+      "due_day": 1,
+      "backup": 1000,
+      "early_day": 1,
+      "late_day": 2,
+      "verify": "Verify permissions, receiving hours, quality rules, route feasibility and independent tanker availability.",
+      "constraint": "The second allocation depends on a tanker already committed elsewhere.",
+      "structural": "Test independent receiving capacity with approved partners.",
+      "limit": "A receiving gap does not establish spoilage or a safety finding. Official requirements govern all operations.",
+      "sources": [
+        7
+      ],
+      "status": "Fictional exercise. Dates describe separate historical evidence where present."
+    },
+    {
+      "id": "north",
+      "title": "Northern delivery window",
+      "place": "Fictional northern destination",
+      "owner": "A participating community’s designated buyer",
+      "question": "Can an agreed order arrive while earlier demand can still be met?",
+      "evidence": [],
+      "model": "daily_stock",
+      "unit": "locally defined order units",
+      "days": 8,
+      "stock": 200,
+      "daily_need": 40,
+      "backup": 120,
+      "early_day": 5,
+      "late_day": 7,
+      "verify": "The community defines acceptable items, access window, affordability, storage, transport and substitutes.",
+      "constraint": "Both nominal routes depend on one unavailable connection.",
+      "structural": "Consider community-selected storage, earlier shipping or an alternate service.",
+      "limit": "No community or road is being assessed. Units are fictional and do not measure meals or household food insecurity.",
+      "sources": [
+        40,
+        46
+      ],
+      "status": "Fictional exercise. Dates describe separate historical evidence where present."
+    }
+  ]
+}

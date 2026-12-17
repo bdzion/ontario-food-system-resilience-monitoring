@@ -1,0 +1,482 @@
+[
+  {
+    "id": 1,
+    "owner": "Ontario Ministry of Finance",
+    "title": "2026 Fall Statement, chapter 1B",
+    "locator": "2025 sector GDP and employment, Grow Ontario",
+    "url": "https://www.budget.ontario.ca/2026/fallstatement/chapter-1b-plan.html",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 2,
+    "owner": "Ontario Ministry of Finance",
+    "title": "2026 Fall Statement, economic tables",
+    "locator": "Manufacturing GDP, table 5, chained 2017 dollars",
+    "url": "https://www.budget.ontario.ca/2026/fallstatement/ecotables.html",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 3,
+    "owner": "Statistics Canada",
+    "title": "Canadian Agriculture at a Glance, Ontario",
+    "locator": "2021 Census of Agriculture, area and farm types",
+    "url": "https://www150.statcan.gc.ca/n1/pub/96-325-x/2021001/article/00006-eng.htm",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 4,
+    "owner": "Statistics Canada",
+    "title": "Provincial total farm cash receipts",
+    "locator": "Jan–Sep 2026 preliminary and 2025 revised, table 2",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261124/t002b-eng.htm",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 5,
+    "owner": "Statistics Canada",
+    "title": "Production of principal field crops, November 2026",
+    "locator": "December 4 release, Ontario corn and soybeans",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 6,
+    "owner": "Statistics Canada",
+    "title": "Cattle inventories on July 1, 2025 and 2026",
+    "locator": "Table 32-10-0130-01, thousands of head",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/260824/cg-b001-png-eng.htm",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 7,
+    "owner": "Dairy Farmers of Ontario",
+    "title": "2025 annual report",
+    "locator": "Producer organization profile and delivery volumes",
+    "url": "https://new.milk.org/wp-content/uploads/2026/02/2025-DFO-Annual-Report-FINAL-5.pdf#page=3",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 8,
+    "owner": "AAFC",
+    "title": "Canadian field vegetable industry, 2025",
+    "locator": "Table 1.5, provincial volume including melons",
+    "url": "https://agriculture.canada.ca/en/sector/horticulture/reports/statistical-overview-canadian-field-vegetable-industry-2025",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 9,
+    "owner": "AAFC",
+    "title": "Canadian greenhouse vegetable and mushroom industry, 2024",
+    "locator": "Tables 1.4 and 2.2.3, two different denominators",
+    "url": "https://agriculture.canada.ca/en/sector/horticulture/reports/statistical-overview-canadian-greenhouse-vegetable-and-mushroom-industry-2024",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 10,
+    "owner": "Canadian Institute for Health Information",
+    "title": "Health System Context Series, Ontario",
+    "locator": "Figure 5, 2024 Canadian Income Survey",
+    "url": "https://www.cihi.ca/en/health-system-context-series-ontario",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 11,
+    "owner": "OMAFA",
+    "title": "Published plans and annual reports 2025–26",
+    "locator": "2023 trade, farm risk programs and emergency functions",
+    "url": "https://www.ontario.ca/page/published-plans-and-annual-reports-2025-2026-ministry-agriculture-food-and-agribusiness",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 12,
+    "owner": "OMAFA",
+    "title": "Ontario agri-food trade by commodity group and region",
+    "locator": "Trade updates, units and coverage to check",
+    "url": "https://data.ontario.ca/dataset/international-agri-food-trade",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 13,
+    "owner": "Agricultural Research and Innovation Ontario",
+    "title": "2025–26 annual report",
+    "locator": "The 2023–28 tripartite agreement",
+    "url": "https://www.ontario.ca/document/agricultural-research-innovation-ontario-annual-reports/2025-2026-annual-report",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 14,
+    "owner": "Government of Ontario",
+    "title": "March 15, 2023 investment announcement",
+    "locator": "Five-year Alliance funding commitment",
+    "url": "https://news.ontario.ca/en/release/1002828/ontario_investing_in_state_of_the_art_research_to_support_farmers",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 15,
+    "owner": "University of Guelph",
+    "title": "Growing Ontario Solutions 2025/26",
+    "locator": "Investments, projects and partner counts",
+    "url": "https://www.uoguelph.ca/alliance/annual-reports/growing-ontario-solutions-25-26",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 16,
+    "owner": "University of Guelph",
+    "title": "Alliance governance structure, April 2023",
+    "locator": "Historical ministry name retained in source",
+    "url": "https://www.uoguelph.ca/alliance/system/files/Alliance%20Governance%20Structure_April%202023.pdf",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 17,
+    "owner": "University of Guelph",
+    "title": "OMAFA research priorities for 2026–27",
+    "locator": "Regional supply chains, water, performance and emergencies",
+    "url": "https://www.uoguelph.ca/alliance/programs/research-funding/omafa-priorities",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 18,
+    "owner": "Government of Ontario",
+    "title": "Sustainable CAP Strategic Initiatives minister’s order",
+    "locator": "Part V.10, sections 82–84, including 84(4) and 84(6)",
+    "url": "https://www.ontario.ca/page/ministers-order-sustainable-canadian-agricultural-partnership-strategic-initiatives",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 19,
+    "owner": "Government of Ontario",
+    "title": "Provincial Emergency Response Plan",
+    "locator": "Appendix G.2, ministry coordination responsibilities",
+    "url": "https://www.ontario.ca/document/provincial-emergency-response-plan/appendix-g-ministry-emergency-response-responsibilities",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 20,
+    "owner": "Government of Ontario",
+    "title": "Order in Council 1021/2025, schedule",
+    "locator": "Different ministries have distinct planning responsibilities",
+    "url": "https://www.ontario.ca/page/schedule-order-council-10212025",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 21,
+    "owner": "OMAFA",
+    "title": "Agriculture and food statistics",
+    "locator": "Surveys, administrative and census data",
+    "url": "https://www.ontario.ca/document/agriculture-and-food-statistics",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 22,
+    "owner": "Government of Ontario",
+    "title": "Agricultural system approach",
+    "locator": "Connected farmland and the wider agri-food network",
+    "url": "https://www.ontario.ca/page/agricultural-system-approach?redirect_id=page%2Fagri-food-network-and-supply-chain-part-agricultural-system&redirect_year=2026",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 23,
+    "owner": "Government of Ontario",
+    "title": "2026 Local Food Report",
+    "locator": "Local food and broader public sector procurement",
+    "url": "https://www.ontario.ca/page/2026-local-food-report",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 24,
+    "owner": "University of Guelph",
+    "title": "Ontario Interactive Animal Pathogen Dashboards",
+    "locator": "Alliance case study on practical surveillance",
+    "url": "https://www.uoguelph.ca/alliance/impact/case-studies/risk-management/ontario-interactive-animal-pathogen-dashboard",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 25,
+    "owner": "AAFC",
+    "title": "Food System Preparedness and Response Plan, 2026",
+    "locator": "Regional monitoring and coordination",
+    "url": "https://agriculture.canada.ca/en/sector/emergency-management/food-system-preparedness-response-plan-2026",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 26,
+    "owner": "AAFC",
+    "title": "Renewal of emergency management for Canada’s food system",
+    "locator": "Consultation findings on information and risk assessment",
+    "url": "https://agriculture.canada.ca/en/department/transparency/public-opinion-research-consultations/what-we-heard-report-renewal-emergency-management-canadas-food-system",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 27,
+    "owner": "Agricorp",
+    "title": "Production Insurance, Forage Rainfall",
+    "locator": "Insurance based on measured rainfall",
+    "url": "https://www.agricorp.com/en-ca/Programs/ProductionInsurance/ForageRainfall/Pages/Overview.aspx",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 28,
+    "owner": "AAFC",
+    "title": "Canadian Drought Monitor",
+    "locator": "Monthly drought assessments and classifications",
+    "url": "https://agriculture.canada.ca/en/canadian-drought-monitor",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 29,
+    "owner": "Government of Ontario",
+    "title": "Surface Water Monitoring Centre",
+    "locator": "Provincial Low Water Response program",
+    "url": "https://www.ontario.ca/page/surface-water-monitoring-centre",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 30,
+    "owner": "Public Health Ontario",
+    "title": "Household Food Insecurity Snapshot",
+    "locator": "Collection periods and public health geography",
+    "url": "https://www.publichealthontario.ca/en/Data-and-Analysis/Health-Equity/Household-Food-Insecurity",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 31,
+    "owner": "OMAFA Field Crop Team",
+    "title": "Ontario crop report, July 31, 2025",
+    "locator": "Contemporaneous forage advice",
+    "url": "https://fieldcropnews.com/2025/07/crop-report-july-31-2025/",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 32,
+    "owner": "Otonabee Conservation",
+    "title": "Level 1 drought notice, August 7, 2025",
+    "locator": "Watershed decision point",
+    "url": "https://www.otonabeeconservation.com/news/posts/low-water-conditions-level-1-drought-august-7-2025/",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 33,
+    "owner": "Otonabee Conservation",
+    "title": "Level 2 low water notice, August 22, 2025",
+    "locator": "Changed conditions and response",
+    "url": "https://www.otonabeeconservation.com/news/posts/level-2-low-water-condition-declared-in-otonabee-region-watershed/",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 34,
+    "owner": "OMAFA Field Crop Team",
+    "title": "Forage summary, November 13, 2025",
+    "locator": "Retrospective reports of summer water hauling",
+    "url": "https://fieldcropnews.com/2025/11/forage-summary-2025/",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 35,
+    "owner": "OMAFA Field Crop Team",
+    "title": "Forage seasonal summary, November 12, 2026",
+    "locator": "Following-season effects and inventory constraints",
+    "url": "https://fieldcropnews.com/2026/11/forage-seasonal-summary-2026/",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 36,
+    "owner": "Ontario Forage Network",
+    "title": "Ontario Hay Listings",
+    "locator": "Self-reported offers and terms of use",
+    "url": "https://onforagenetwork.ca/ontario-hay-listings/",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 37,
+    "owner": "Agricorp",
+    "title": "2025 Production Insurance yields by county",
+    "locator": "Corn table, January 16, 2026 vintage",
+    "url": "https://www.agricorp.com/SiteCollectionDocuments/PI-Yield-CountyData-Spring-Crops-2025-en.pdf#page=1",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 38,
+    "owner": "Employment and Social Development Canada",
+    "title": "Statement on CN bargaining, November 16, 2019",
+    "locator": "Notice of a potential strike",
+    "url": "https://www.canada.ca/en/employment-social-development/news/2019/11/statement-by-the-honourable-patty-hajdu-minister-of-employment-workforce-development-and-labour.html",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 39,
+    "owner": "Ontario Federation of Agriculture",
+    "title": "November 20, 2019 letter to the Minister of Transport",
+    "locator": "Contemporaneous industry account of propane constraints",
+    "url": "https://ofa.on.ca/wp-content/uploads/2019/11/Letter-to-Minister-of-Transportation-CN-strike.pdf",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 40,
+    "owner": "Government of Ontario",
+    "title": "Northern Ontario winter roads",
+    "locator": "Seasonal access and goods movement",
+    "url": "https://www.ontario.ca/page/northern-ontario-winter-roads",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 41,
+    "owner": "AAFC InfoHort",
+    "title": "Wholesale price reports",
+    "locator": "Scope of asking prices and packages",
+    "url": "https://agriculture.canada.ca/en/sector/horticulture/market-information-infohort/wholesale",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 42,
+    "owner": "Canada Food System Observatory",
+    "title": "Public release 20261215T1525Z, December 15, 2026",
+    "locator": "CA-03 Toronto observations, pinned project snapshot",
+    "url": "https://github.com/bdzion/canada-food-system-observatory/tree/2f2e137e4aae9c2e517bd74f2a1e76f7371bb0e1/data",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 43,
+    "owner": "FAO",
+    "title": "The State of Food and Agriculture 2021",
+    "locator": "Agrifood system resilience to shocks and stresses",
+    "url": "https://www.fao.org/4/cb4476en/cb4476en.pdf#page=17",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 44,
+    "owner": "Meuwissen et al.",
+    "title": "A framework to assess the resilience of farming systems",
+    "locator": "Agricultural Systems 176 (2019), 102656",
+    "url": "https://doi.org/10.1016/j.agsy.2019.102656",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 45,
+    "owner": "HLPE-FSN",
+    "title": "Building resilient food systems, report 20 (2025)",
+    "locator": "Equity, agency and transformation",
+    "url": "https://www.fao.org/fileadmin/templates/cfs/CFS53/Plenary_documents/Inf.21_HLPE-FSN_Report/INF21_Compiled_EN.pdf#page=30",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 46,
+    "owner": "First Nations Information Governance Centre",
+    "title": "The First Nations principles of OCAP®",
+    "locator": "Community authority over information",
+    "url": "https://fnigc.ca/ocap-training/",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 47,
+    "owner": "University of Guelph",
+    "title": "Alliance research data management",
+    "locator": "Data management plan and preservation expectations",
+    "url": "https://www.uoguelph.ca/alliance/programs/resources-researchers/data-management",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 48,
+    "owner": "Government of Ontario",
+    "title": "Food and Organic Waste Policy Statement",
+    "locator": "Prevention, rescue and recovery",
+    "url": "https://www.ontario.ca/page/food-and-organic-waste-policy-statement",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 49,
+    "owner": "OMAFA",
+    "title": "Ontario field crops by county",
+    "locator": "Estimated area, production and yield",
+    "url": "https://data.ontario.ca/dataset/ontario-field-crop-area-and-production-estimates-by-county",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 50,
+    "owner": "AAFC",
+    "title": "Annual Crop Inventory 2025",
+    "locator": "Raster coverage and crop classification",
+    "url": "https://open.canada.ca/data/en/dataset/89073037-d2fc-4a6d-9ce9-f0b1bcb48745",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 51,
+    "owner": "OMAFA",
+    "title": "Aggregated Ontario greenhouse vegetable production",
+    "locator": "Annual products and supply-disposition workbook",
+    "url": "https://data.ontario.ca/en/dataset/aggregated-ontario-greenhouse-vegetable-production",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 52,
+    "owner": "Ontario 511",
+    "title": "API documentation",
+    "locator": "Road events and conditions",
+    "url": "https://511on.ca/developers/doc",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 53,
+    "owner": "Statistics Canada",
+    "title": "Retail prices for selected products",
+    "locator": "Table 18-10-0245-01, monthly",
+    "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 54,
+    "owner": "Statistics Canada",
+    "title": "Consumer Price Index",
+    "locator": "Table 18-10-0004-01, monthly unadjusted",
+    "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 55,
+    "owner": "Statistics Canada",
+    "title": "Farm Input Price Index",
+    "locator": "Table 18-10-0258-01, quarterly",
+    "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 56,
+    "owner": "Statistics Canada",
+    "title": "Manufacturing sales by industry and province",
+    "locator": "Table 16-10-0048-01, monthly",
+    "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1610004801",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 57,
+    "owner": "Statistics Canada",
+    "title": "Canadian International Merchandise Trade",
+    "locator": "Partner geography, value and quantity",
+    "url": "https://www150.statcan.gc.ca/n1/en/catalogue/71-607-X2021004",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 58,
+    "owner": "Statistics Canada",
+    "title": "Web Data Service",
+    "locator": "Machine-readable series and metadata",
+    "url": "https://www.statcan.gc.ca/en/developers/wds",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 59,
+    "owner": "GitHub Docs",
+    "title": "Creating a GitHub Pages site",
+    "locator": "Repository hosting and publishing paths",
+    "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site",
+    "reviewed": "2026-12-17"
+  },
+  {
+    "id": 60,
+    "owner": "University of Guelph",
+    "title": "Alliance research centres",
+    "locator": "ARIO ownership and university management",
+    "url": "https://www.uoguelph.ca/alliance/places/research-centres",
+    "reviewed": "2026-12-17"
+  }
+]

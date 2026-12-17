@@ -1,0 +1,42 @@
+{
+  "sources": [
+    41,
+    42
+  ],
+  "file": "CA-03.json",
+  "source_snapshot_retrieved_utc": "2026-12-15T15:25:39Z",
+  "snapshot_sha256": "a03e12d89b146bdc1859b81107aad650db4232e7ecc4a5dd4d426ffc7c4fb694",
+  "coverage": "Three selected Ontario-origin series, Toronto wholesale asking ranges. CAD per stated package. Midpoints as supplied. Historical snapshot only.",
+  "series": {
+    "tomatoes-otv-on": {
+      "label": "Tomatoes on the vine, Ontario greenhouse",
+      "commodity": "Tomatoes",
+      "variety": "G.H.-Red On Vine",
+      "grade": "Canada Number 1",
+      "country": "CA",
+      "province": "ON",
+      "package": "Ctn 11 lbs",
+      "market": "Wholesale-Toronto"
+    },
+    "peppers-red-on": {
+      "label": "Red peppers, Ontario greenhouse",
+      "commodity": "Peppers",
+      "variety": "G.H.-Red",
+      "grade": "ON NO.1",
+      "country": "CA",
+      "province": "ON",
+      "package": "Ctn 11 lbs Xlge",
+      "market": "Wholesale-Toronto"
+    },
+    "carrots-jumbo-on": {
+      "label": "Carrots, jumbo, Ontario",
+      "commodity": "Carrots",
+      "variety": "Jumbo",
+      "grade": "Canada Number 1",
+      "country": "CA",
+      "province": "ON",
+      "package": "Ctn 50 lbs Jbo",
+      "market": "Wholesale-Toronto"
+    }
+  }
+}

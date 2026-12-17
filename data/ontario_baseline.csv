@@ -1,0 +1,22 @@
+id,description,period,operator,value,unit,source_id,interpretation
+gdp,Ontario agri-food contribution,2025,gt,52.8,billion CAD,1,Published sector headline. Do not add sales or receipts.
+employment,Share of Ontario workers in agri-food,2025,gt,10,percent,1,Employment share across the sector.
+real_gdp,"Food, beverage and tobacco products manufacturing real GDP",2025,eq,13.631,billion chained 2017 CAD,2,Includes tobacco. Different scope and price basis.
+farms,Census farms,2021,eq,48346,farms,3,Census definition and vintage.
+area,Farm area,2021,approx,11.8,million acres,3,Rounded. Includes non-crop land.
+cash,Farm cash receipts,2026 Jan–Sep,approx,17.916,billion CAD,4,Preliminary. Includes program payments.
+cash_yoy,Farm cash receipts change from same period a year earlier,2026 Jan–Sep,approx,5.3,percent,4,2025 same period comparison. Not profit growth.
+corn,Corn for grain production,2026,approx,10.4,million tonnes,5,November estimate released 2026-12-04.
+soy,Soybean production,2026,approx,4.2,million tonnes,5,November estimate released 2026-12-04.
+cattle,Cattle and calves,2026-07-01,eq,1544000,head,6,Inventory on a specified date.
+milk,"Annual volume delivered to processors, producer organization profile",2025 report,gt,3.1,billion litres per year,7,Profile figure. No receiving-slot data.
+fieldveg,Field vegetable production,2025,eq,1499028,tonnes,8,Including melons.
+field_share,Share of Canadian field vegetable production,2025,eq,58.6,percent by volume,8,Including melons.
+greenveg,Greenhouse vegetable production,2024,eq,623541,tonnes,9,Includes specialized greenhouse fruits.
+green_share,Share of Canadian greenhouse vegetable production,2024,eq,72.0,percent by volume,9,National output denominator.
+green_exports,Ontario share of Canadian greenhouse vegetable export value,2024,eq,87.5,percent by value,9,Different denominator from production. Not the exported share of Ontario output.
+access18,People with household food insecurity,2018,eq,16.9,percent of people,10,"Canadian Income Survey. Financial constraints, all levels of severity."
+access,People with household food insecurity,2024,eq,25.4,percent of people,10,Same survey series. Does not measure current retail supply.
+exports,"Agri-food exports, all destinations",2023,approx,26.2,billion CAD,11,Historical annual trade value.
+exports_us,Agri-food exports to the United States,2023,approx,21.6,billion CAD,11,Match definition and year before computing shares.
+us_share,U.S. destination share from rounded amounts,2023,derived,82.4,percent by value,11,100 times exports_us divided by exports. Historical export concentration only.

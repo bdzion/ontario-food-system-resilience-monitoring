@@ -1,0 +1,16 @@
+case_id,choice,unit,unmet,unmet_if_backup_fails,end_stock,missed_day_numbers
+forage,routine,tonnes of usable forage dry matter,4,4,0,10 11 12 13
+forage,early,tonnes of usable forage dry matter,0,4,0,
+forage,wait,tonnes of usable forage dry matter,2,4,2,10 11
+produce,routine,cartons,200,200,,
+produce,early,cartons,50,200,,
+produce,wait,cartons,200,200,,
+grain,routine,tonnes requiring drying,120,120,,
+grain,early,tonnes requiring drying,0,120,,
+grain,wait,tonnes requiring drying,120,120,,
+dairy,routine,litres,1500,1500,,
+dairy,early,litres,500,1500,,
+dairy,wait,litres,1500,1500,,
+north,routine,locally defined order units,120,120,0,5 6 7
+north,early,locally defined order units,0,120,0,
+north,wait,locally defined order units,80,120,80,5 6

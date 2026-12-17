@@ -1,0 +1,125 @@
+{
+  "order": [
+    "routine",
+    "early",
+    "wait"
+  ],
+  "cases": {
+    "forage": {
+      "gap": [
+        4,
+        0,
+        2
+      ],
+      "end_stock": [
+        0,
+        0,
+        2
+      ],
+      "missed_days": [
+        [
+          10,
+          11,
+          12,
+          13
+        ],
+        [],
+        [
+          10,
+          11
+        ]
+      ]
+    },
+    "produce": {
+      "gap": [
+        200,
+        50,
+        200
+      ]
+    },
+    "grain": {
+      "gap": [
+        120,
+        0,
+        120
+      ]
+    },
+    "dairy": {
+      "gap": [
+        1500,
+        500,
+        1500
+      ]
+    },
+    "north": {
+      "gap": [
+        120,
+        0,
+        80
+      ],
+      "end_stock": [
+        0,
+        0,
+        80
+      ],
+      "missed_days": [
+        [
+          5,
+          6,
+          7
+        ],
+        [],
+        [
+          5,
+          6
+        ]
+      ]
+    }
+  },
+  "weekly": {
+    "5": [
+      7,
+      27,
+      14,
+      93
+    ],
+    "10": [
+      4,
+      15,
+      17,
+      105
+    ],
+    "15": [
+      3,
+      9,
+      18,
+      111
+    ],
+    "20": [
+      3,
+      7,
+      18,
+      113
+    ]
+  },
+  "count_order": [
+    "true_positive",
+    "false_positive",
+    "false_negative",
+    "true_negative"
+  ],
+  "latest_cad": {
+    "tomatoes-otv-on": [
+      22,
+      26.5
+    ],
+    "peppers-red-on": [
+      38.3,
+      37.5
+    ],
+    "carrots-jumbo-on": [
+      16.75,
+      17.25
+    ]
+  }
+}
