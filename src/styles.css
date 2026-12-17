@@ -312,8 +312,8 @@ dialog::backdrop { background: rgba(20, 30, 24, 0.45); }
 
 /* ---------- print: one clean page, labels kept ---------- */
 @media print {
-  @page { size: letter; margin: 0.5in; }
-  html { font-size: 9.6pt; }
+  @page { size: letter; margin: 0.45in 0.5in; }
+  html { font-size: 9pt; }
   body { background: #fff; }
   .site-head, .proto, .crumb-bar, .site-foot, .stepper, .step-nav, .no-print, .skip, .page-actions, dialog { display: none !important; }
   .print-head { display: block; border-bottom: 1px solid #000; padding-bottom: 0.3rem; margin-bottom: 0.6rem; font-size: 9pt; }
@@ -340,7 +340,7 @@ dialog::backdrop { background: rgba(20, 30, 24, 0.45); }
   .assumption-block { padding: 0.1rem 0.6rem; margin: 0.4rem 0; }
   .assumption-block ul { columns: 2; }
   .brief-table th, .brief-table td { padding: 0.15rem 0.4rem; }
-  .brief-sources { font-size: 7.8pt; line-height: 1.25; }
+  .brief-sources { font-size: 7.4pt; line-height: 1.2; }
   .brief .meta { font-size: 8.5pt; }
   .print-head { margin-bottom: 0.3rem; }
   p, li, dd { max-width: none; }
