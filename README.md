@@ -1,5 +1,7 @@
 # Ontario Food System Resilience Monitoring and Early Action Lab
 
+**Website:** https://bdzion.github.io/ontario-food-system-resilience-monitoring/
+
 A public research prototype for a **proposed** collaboration between the University of Guelph, the Ontario Ministry of Agriculture, Food and Agribusiness (OMAFA) and sector partners through the Ontario Agri-Food Innovation Alliance.
 
 > Ontario grows, processes and trades food. When one supply route is under pressure, how long can the people who depend on it manage, and what can they still do in time?
@@ -88,7 +90,7 @@ Publishing is a separate decision for the repository owner. Nothing deploys auto
 1. In the repository settings, under **Pages**, set the source to **GitHub Actions**.
 2. Open the **Actions** tab, choose **Deploy to GitHub Pages** and select **Run workflow**. The workflow runs the checks, builds and deploys `dist/`.
 
-The site will then be served at `https://<owner>.github.io/ontario-food-system-resilience-monitoring/`.
+The site is served at https://bdzion.github.io/ontario-food-system-resilience-monitoring/.
 
 ## Known limitations
 
