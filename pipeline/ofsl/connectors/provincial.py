@@ -10,7 +10,6 @@ BASKET = {
     "retail_eggs": "Eggs, 1 dozen",
     "retail_apples": "Apples, per kilogram",
     "retail_tomatoes": "Tomatoes, per kilogram",
-    "retail_carrots": "Carrots, per kilogram",
 }
 FARM = {
     "farm_total": "Total index",

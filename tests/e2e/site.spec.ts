@@ -46,10 +46,10 @@ test.describe("routes", () => {
 
   test("home explains itself and steps through the four sections", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("h1")).toContainText("Disruptions to Ontario's food supply will happen");
+    await expect(page.locator("h1")).toContainText("Can Ontario’s food supply withstand a shock?");
     await expect(page.locator(".site-name")).toContainText("Ontario Food System Resilience Lab");
     await expect(page.locator(".btn.primary")).toHaveText(/Start with step 1/);
-    await expect(page.locator(".site-nav a")).toHaveText([/The system/, /The indicators/, /The threats/, /Possible timelines/, "About the Lab"]);
+    await expect(page.locator(".site-nav a")).toHaveText([/The system/, /The indicators/, /The threats/, /Possible timelines/, "Evidence", "About the Lab"]);
     await expect(page.locator(".steps-home li")).toHaveCount(4);
     await expect(page.locator(".tiles li")).toHaveCount(4);
     await expect(page.locator(".terms-dl > div")).toHaveCount(5);

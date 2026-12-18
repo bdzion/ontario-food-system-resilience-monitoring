@@ -15,10 +15,10 @@ export const enPages = {
   },
 
   home: {
-    eyebrow: "Arrell Food Institute · University of Guelph · Research prototype, December 2026",
-    title: "Disruptions to Ontario's food supply will happen. Whether they become shortages depends on what people can fall back on, and how early they act.",
-    lede: "This website shows how a proposed Ontario Food System Resilience Lab would watch the province's food supply and help the people who run it act sooner. It uses public figures that update every day, real events from recent years, and worked examples.",
-    start: "Start with step 1: the system",
+    eyebrow: "Ontario · Research prototype",
+    title: "Can Ontario’s food supply withstand a shock?",
+    lede: "Follow the pressure from farm to household. See what could run short, how much time is left and when acting early might help.",
+    start: "Start with step 1",
     tiles: [
       ["More than $52.8 billion", "Agri-food's contribution to Ontario's economy, 2025", 1],
       ["More than 1 in 10", "Ontario workers employed in agri-food, 2025", 1],
@@ -31,7 +31,7 @@ export const enPages = {
       "What is harder to see is how much time is left. When a dry summer hits, the question that matters to a cattle farmer is not whether it is dry. It is whether hay can be bought and delivered before the barn runs out. The same is true for a grain elevator in a wet harvest or a buyer waiting on a late order.",
       "We think that gap, between the first warning and the last day a fix can still arrive, is where earlier action could prevent the most harm. The Lab would test that idea with the Ontario Ministry of Agriculture, Food and Agribusiness and its partners.",
     ],
-    stepsTitle: "How this site works: four steps",
+    stepsTitle: "Follow the food system",
     stepsIntro: "Read them in order, or go straight to the one you need.",
     steps: [
       ["The system", "How food moves through Ontario, from land and inputs to households, and where it can break.", "#/system"],

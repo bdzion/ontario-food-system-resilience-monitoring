@@ -49,6 +49,8 @@ export function valueText(v: number | null | undefined, unit: string): string {
       return `$${fmtNum(v, 2)} per hundredweight (live)`;
     case "dollars per 100 kg, dressed":
       return `$${fmtNum(v, 2)} per 100 kg (dressed)`;
+    case "CAD":
+      return `${fmtNum(v, 2)}`;
     case "CAD per USD":
       return `$${fmtNum(v, 4)} Canadian per US dollar`;
     default:

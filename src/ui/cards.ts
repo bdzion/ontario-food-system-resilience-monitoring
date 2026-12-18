@@ -1,4 +1,5 @@
 /** Live reading cards shared by the monitor, home, exercise and region pages. */
+import { historyTable } from "./trend";
 import { enLive } from "../lang/en-live";
 import { release, series, sourceStatus, type River } from "../data/live";
 import { ageText, changeText, direction, periodText, sparkline, valueText } from "../lib/indicators";
@@ -16,7 +17,7 @@ function sourceLine(sourceId: string): string {
 }
 
 /** One indicator, fully explained. `compact` drops the three explanation lines. */
-export function indicatorCard(id: string, compact = false): string {
+export function indicatorCard(id: string, compact = false, history = false): string {
   const s = series(id);
   const c = enLive.indicators[id];
   if (!s || !c) return "";
@@ -29,8 +30,9 @@ export function indicatorCard(id: string, compact = false): string {
     <p class="ind-period">${latest ? esc(periodText(s.freq, latest.t, id)) : ""}</p>
     <p class="ind-change ${dir}">${arrow ? `<span aria-hidden="true">${arrow}</span> ` : ""}${esc(changeText(s.change_pct, s.year_ago?.t, s.freq))}</p>
     ${sparkline(s.points.slice(-36))}
-    ${compact ? "" : `<dl class="ind-dl"><dt>${esc(L.cannot)}</dt><dd>${esc(c.cannot)}</dd><dt>${esc(L.next)}</dt><dd>${esc(c.next)}</dd></dl><details class="ind-more"><summary>${esc(L.canTell)}</summary><p>${esc(c.tell)}</p></details>`}
+    ${compact ? "" : `<p class="interpret">${esc(c.tell)}</p><details class="ind-more"><summary>${esc(L.cannot)}</summary><dl class="ind-dl"><dt>${esc(L.cannot)}</dt><dd>${esc(c.cannot)}</dd><dt>${esc(L.next)}</dt><dd>${esc(c.next)}</dd></dl></details>`}
     ${sourceLine(s.source)}
+    ${history ? historyTable(id) : ""}
     ${!compact && c.cases?.length ? `<p class="ind-case"><a href="#/case/${esc(c.cases[0])}">${esc(L.useIn)} →</a></p>` : ""}
   </article>`;
 }

@@ -13,6 +13,19 @@ export interface IndicatorCopy {
   cases?: string[];
 }
 
+function retail(title: string, example: string): IndicatorCopy {
+  return { title, stage: "markets", cases: [example],
+    tell: "The average retail price recorded in Ontario for the stated package. The mix of products, promotions and retailers can change.",
+    cannot: "How much a particular household pays. Changes in the mix can move the average even when individual prices stay the same.",
+    next: "Compare the same package over time. Use the grocery price index to track inflation." };
+}
+function farm(title: string, example: string): IndicatorCopy {
+  return { title, stage: "production", cases: [example],
+    tell: "An index of the prices Ontario producers receive for their products. The reference year is 2007.",
+    cannot: "How much farmers keep after expenses, or what a shopper will pay.",
+    next: "Check farm input costs and volumes sold before drawing conclusions about farm income." };
+}
+
 export const enLive = {
   brand: "Arrell Food Institute · University of Guelph",
 
@@ -26,6 +39,15 @@ export const enLive = {
   } as Record<string, [string, string]>,
 
   indicators: {
+    retail_milk_on: retail("Milk · 2 litres", "dairy"),
+    retail_eggs_on: retail("Eggs · 1 dozen", "north"),
+    retail_apples_on: retail("Apples · per kilogram", "north"),
+    retail_tomatoes_on: retail("Tomatoes · per kilogram", "produce"),
+    farm_total_on: farm("Farm prices in Ontario", "grain"),
+    farm_crops_on: farm("Crop prices in Ontario", "grain"),
+    farm_grains_on: farm("Grain prices in Ontario", "grain"),
+    farm_oilseeds_on: farm("Oilseed prices in Ontario", "grain"),
+    farm_livestock_on: farm("Livestock and animal products", "forage"),
     cpi_food_stores_on: {
       title: "Grocery prices in Ontario",
       stage: "markets",

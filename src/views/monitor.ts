@@ -2,6 +2,8 @@
  * Ontario this week: the live monitoring layer.
  * Reads the daily release; offers live checks straight to the providers.
  */
+import type { Route } from "../ui/router";
+import { saveSeries } from "../ui/trend";
 import { enLive } from "../lang/en-live";
 import { release } from "../data/live";
 import { liveAlerts, liveFlow, liveFx } from "../data/livecheck";
@@ -57,7 +59,7 @@ function chainBlock(): string {
       <article class="chain-card here">
         <h3><span class="chain-n" aria-hidden="true">3</span> ${esc(L.ontarioTitle)}</h3>
         <p>${esc(enLive.home.chainCards[2][1])}</p>
-        <p><a href="#monitor-stages">${esc(L.jump)}: ${esc(S.land[0])} →</a></p>
+        <p><a href="#monitor-stages" data-jump="monitor-stages">${esc(L.jump)}: ${esc(S.land[0])} →</a></p>
       </article>
     </div>
   </section>`;
@@ -81,7 +83,7 @@ function wholesaleBlock(): string {
   </section>`;
 }
 
-export function monitorView(): View {
+export function monitorView(route: Route): View {
   const r = release();
   if (!r) {
     return {
@@ -110,7 +112,7 @@ export function monitorView(): View {
       <h2 id="h-${stage}">${esc(S[stage][0])}</h2>
       <p class="stage-lede">${esc(S[stage][1])}</p>
       ${stage === "inputs" ? `<p class="no-print"><button type="button" class="btn" data-live="fx">${esc(L.liveBtn)}: exchange rate</button> <span class="meta" data-live-status="fx"></span></p>` : ""}
-      ${cards.length ? `<div class="ind-grid">${cards.map((id) => indicatorCard(id)).join("")}</div>` : ""}
+      ${cards.length ? `<div class="ind-grid">${cards.map((id) => indicatorCard(id, false, true)).join("")}</div>` : ""}
       ${extra}
     </section>`;
   }).join("");
@@ -119,8 +121,16 @@ export function monitorView(): View {
     <p class="eyebrow">2 · ${esc(L.title)}</p>
     <h1 id="page-title" tabindex="-1">${esc(L.title)}</h1>
     <p class="lede">${esc(L.intro)}</p>
-    <p>${esc(L.intro2)}</p>
+    <details class="reading-note"><summary>How to interpret the readings</summary><p>${esc(L.intro2)}</p></details>
     <p class="release-line">${badge("observed")} ${esc(L.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} <a href="#/evidence?panel=sources">${esc(L.sourcesLink)}</a></p>
+    <div class="finder no-print">
+      <label for="look">Find a reading</label>
+      <input id="look" type="search" placeholder="Try milk, fuel or hay" autocomplete="off">
+      <select id="by-stage" aria-label="Filter by stage"><option value="">All stages</option>${ORDER.map(s=>`<option value="${s}">${esc(S[s][0])}</option>`).join("")}</select>
+      <button class="btn" id="show-all">Clear</button>
+      <span role="status" id="found"></span>
+    </div>
+    <p class="research-link"><a href="#/validation">How reliable were past warnings? →</a></p>
     <nav class="jump" aria-label="${esc(L.jump)}"><ul>${ORDER.map((s) => `<li><a href="#stage-${s}" data-jump="stage-${s}">${esc(S[s][0])}</a></li>`).join("")}<li><a href="#chain-title" data-jump="chain-title">${esc(L.chainTitle)}</a></li></ul></nav>
     <div id="monitor-stages">${stageBlocks}</div>
     ${chainBlock()}
@@ -133,6 +143,57 @@ export function monitorView(): View {
     html,
     nav: "indicators",
     mount: (root) => {
+      const input = root.querySelector<HTMLInputElement>("#look")!;
+      const select = root.querySelector<HTMLSelectElement>("#by-stage")!;
+      const count = root.querySelector<HTMLElement>("#found")!;
+      const proposed = route.params.get("item") ?? "";
+      const exact = ids.includes(proposed) ? proposed : "";
+      const initial = route.params.get("stage");
+      if (initial && ORDER.some(k=>k===initial)) select.value = initial;
+      if (exact) input.value = enLive.indicators[exact].title;
+      const filter = () => {
+        let matches = 0;
+        const q = input.value.trim().toLowerCase();
+        for (const stage of ORDER) {
+          const container = root.querySelector<HTMLElement>("#stage-"+stage)!;
+          const active = !select.value || select.value === stage;
+          let visible = 0;
+          for (const el of container.querySelectorAll<HTMLElement>(".ind-card,.sub,.wholesale")) {
+            const item = el.id.replace(/^ind-/,"");
+            const label = enLive.indicators[item];
+            const source = r.sources.find(s=>s.id===r.series[item]?.source);
+            const content = label ? [label.title, r.series[item].label, source?.owner, source?.table, label.tell].join(" ") : el.textContent;
+            el.hidden = !active || (!!q && !(content ?? "").toLowerCase().includes(q));
+            if (!el.hidden) visible++;
+          }
+          container.hidden = !visible;
+          matches += visible;
+        }
+        root.querySelector<HTMLElement>(".jump")!.hidden = !!(q || select.value);
+        const chain = root.querySelector<HTMLElement>(".chain");
+        if (chain) chain.hidden = !!(q || select.value);
+        count.textContent = matches ? matches + (matches === 1 ? " result" : " results") : "No match. Try another term or clear the filters.";
+      };
+      const changed = () => {
+        filter();
+        const qs = new URLSearchParams();
+        if (select.value) qs.set("stage",select.value);
+        if (input.value) qs.set("q",input.value);
+        history.replaceState(null,"","#/indicators"+(qs.size?"?"+qs:""));
+      };
+      if (!exact) input.value = route.params.get("q") ?? "";
+      filter();
+      input.addEventListener("input",changed);
+      select.addEventListener("change",changed);
+      root.querySelector("#show-all")!.addEventListener("click",()=>{
+        select.value = input.value = "";
+        changed();
+        input.focus();
+      });
+      root.addEventListener("click",e=>{
+        const item = (e.target as HTMLElement).closest<HTMLElement>("[data-export-series]")?.dataset.exportSeries;
+        if (item && ids.includes(item)) saveSeries(item);
+      });
       // In-page jumps must not change the hash route.
       root.addEventListener("click", async (e) => {
         const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("[data-jump]");

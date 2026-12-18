@@ -1,3 +1,6 @@
+import { fields } from "../ui/landscape";
+import { bindChart, spotlight } from "../ui/trend";
+import type { Route } from "../ui/router";
 import { en } from "../lang/en";
 import { enLive } from "../lang/en-live";
 import { release, series } from "../data/live";
@@ -11,7 +14,7 @@ const H = enLive.home;
 
 function nowPanel(): string {
   const r = release();
-  if (!r) return `<aside class="now" aria-labelledby="now-title"><h2 id="now-title">${esc(enPages.home.nowTitle)}</h2><p class="meta">${esc(enLive.monitor.unavailable)}</p></aside>`;
+  if (!r) return "";
   const items: [string, string, string][] = [];
   const g = series("cpi_food_stores_on");
   if (g?.latest) items.push([H.groceries, changeText(g.change_pct).replace(/ from a year earlier$/, ""), `${periodText(g.freq, g.latest.t)}, against a year earlier`]);
@@ -19,40 +22,46 @@ function nowPanel(): string {
   if (pb?.pct_of_baseline != null) items.push([H.hay, fmtPct(pb.pct_of_baseline, 0), H.hayShare("", pb.year).trim()]);
   const st = r.rivers?.stations ?? [];
   if (st.length) {
-    const low = st.filter((s) => s.class === "below" || s.class === "much_below").length;
-    items.push([H.rivers, H.riversOf(low, st.length), `last seven days, to ${fmtDate(r.rivers!.latest_period)}`]);
+    const valid = st.filter(s=>s.class!=="unknown");
+    const low = valid.filter((s) => s.class === "below" || s.class === "much_below").length;
+    if (valid.length) items.push([H.rivers, H.riversOf(low, valid.length), `last seven days, to ${fmtDate(r.rivers!.latest_period)}`]);
   }
-  if (r.alerts) items.push([H.alerts, String(r.alerts.alerts.length), `${H.alertsCount(r.alerts.alerts.length)} on ${fmtDate(r.generated_at.slice(0, 10))}`]);
+  if (r.alerts) items.push(["Weather alert types at update", String(r.alerts.alerts.length), `${H.alertsCount(r.alerts.alerts.length)} on ${fmtDate(r.generated_at.slice(0, 10))}`]);
   return `<aside class="now" aria-labelledby="now-title">
-    <h2 id="now-title">${esc(enPages.home.nowTitle)}</h2>
+    <h2 id="now-title">Ontario readings · ${fmtDate(r.generated_at.slice(0,10))} UTC</h2>
     <dl class="now-list">${items.map(([k, v, note]) => `<div><dt>${esc(k)}</dt><dd><span class="now-v">${esc(v)}</span><span class="meta">${esc(note)}</span></dd></div>`).join("")}</dl>
-    <p class="meta">${esc(enPages.home.nowNote)}</p>
+    <p class="meta">${r.sources_ok} of ${r.sources_total} sources reported. <a href="#/evidence?panel=sources">Check dates and gaps</a></p>
     <p><a href="#/indicators">${esc(enPages.home.nowMore)} →</a></p>
   </aside>`;
 }
 
-export function homeView(): View {
+export function homeView(route: Route): View {
   const P = enPages.home;
   const html = `
-  <section class="hero-band" aria-labelledby="page-title">
-    <p class="eyebrow">${esc(P.eyebrow)}</p>
-    <div class="hero-grid">
-      <div class="hero">
-        <h1 id="page-title" tabindex="-1">${esc(P.title)}</h1>
-        <p class="lede">${esc(P.lede)}</p>
-        <p><a class="btn primary big-btn" href="#/system">${esc(P.start)} <span aria-hidden="true">→</span></a></p>
-      </div>
-      ${nowPanel()}
+  <section class="spread" aria-labelledby="page-title">
+    <div class="opening">
+      <p class="eyebrow">${esc(P.eyebrow)}</p>
+      <h1 id="page-title" tabindex="-1">${esc(P.title)}</h1>
+      <p class="intro">${esc(P.lede)}</p>
+      <div class="start-links"><a class="btn primary" href="#/system">${esc(P.start)} →</a><a href="#/timelines">Test a scenario</a></div>
+      ${fields}
     </div>
+    ${spotlight(route.params.get("topic"))}
+  </section>
+  ${nowPanel()}
+  <section class="research-paths" aria-label="Test the evidence">
+    <a href="#/validation"><span>Historical validation</span><strong>Did the warnings come in time? →</strong>Check which warnings were followed by price pressure and which events they missed.</a>
+    <a href="#/action"><span>Anticipatory action</span><strong>What did acting early change? →</strong>Compare measured outcomes and try a decision using Ontario wholesale prices.</a>
+  </section>
+  <details class="context"><summary>Ontario’s agri-food economy in four figures</summary>
     <ul class="tiles">${P.tiles
       .map(([v, label, src]) => `<li><span class="tile-v">${esc(v)}</span><span class="tile-l">${esc(label)} ${cite([src])}</span></li>`)
       .join("")}</ul>
-  </section>
+  </details>
 
-  <section class="callout why" aria-labelledby="why-title">
-    <h2 id="why-title">${esc(P.whyTitle)}</h2>
+  <details class="context"><summary>${esc(P.whyTitle)}</summary>
     ${P.why.map((x) => `<p>${esc(x)}</p>`).join("")}
-  </section>
+  </details>
 
   <section aria-labelledby="steps-title">
     <h2 id="steps-title">${esc(P.stepsTitle)}</h2>
@@ -62,6 +71,7 @@ export function homeView(): View {
       .join("")}</ol>
   </section>
 
+  <details class="context"><summary>Terms, evidence labels and research partners</summary>
   <div class="two-col">
     <section aria-labelledby="terms-title">
       <h2 id="terms-title">${esc(P.termsTitle)}</h2>
@@ -84,6 +94,6 @@ export function homeView(): View {
       <h2 id="not-title">${esc(P.notTitle)}</h2>
       <ul>${P.not.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     </section>
-  </div>`;
-  return { title: en.lab.full, crumbs: [], html, nav: "home" };
+  </div></details>`;
+  return { title: en.lab.full, crumbs: [], html, nav: "home", mount: bindChart };
 }

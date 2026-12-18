@@ -1,4 +1,5 @@
 import "./styles.css";
+import "./design.css";
 import { en } from "./lang/en";
 import { RELEASE_LABEL } from "./data";
 import { esc, installGlobalHandlers } from "./ui/dom";
@@ -27,13 +28,14 @@ const NAV: [string, string, string, number][] = [
   ["indicators", "#/indicators", N.indicators, 2],
   ["threats", "#/threats", N.threats, 3],
   ["timelines", "#/timelines", N.timelines, 4],
+  ["evidence", "#/validation", "Evidence", 0],
   ["about", "#/about", N.about, 0],
 ];
 
 function viewFor(route: Route): View {
   switch (route.path[0] ?? "") {
     case "":
-      return homeView();
+      return homeView(route);
     case "case":
       return caseView(route);
     case "system":
@@ -48,7 +50,7 @@ function viewFor(route: Route): View {
       return regionsView(route);
     case "indicators":
     case "monitor":
-      return monitorView();
+      return monitorView(route);
     case "snapshot":
       return snapshotView(route);
     case "about":
@@ -77,13 +79,18 @@ function shell(): void {
     <a class="skip" href="#main">${esc(en.nav.skip)}</a>
     <header>
       <div class="site-head">
-        <a class="site-name" href="#/">${esc(en.lab.short)}<span class="site-sub">${esc(enLive.brand)}</span></a>
+        <a class="site-name" href="#/"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="23" fill="#f7d48b"/><g fill="none" stroke="#123f3a" stroke-width="2.5"><path d="M4 28Q25 25 42 39M9 37Q23 29 45 27M14 43L27 34L35 44M25 30V13"/><path fill="#123f3a" d="M25 23Q15 23 15 16Q25 16 25 23M25 19Q36 19 36 12Q25 12 25 19M25 14Q19 10 25 6Q31 10 25 14"/></g></svg><span>${esc(en.lab.short)}<span class="site-sub">${esc(enLive.brand)}</span></span></a>
         <nav class="site-nav" aria-label="${esc(en.nav.label)}"><ul>${NAV.map(([k, href, label, n]) => `<li><a href="${href}" data-nav="${k}">${n ? `<span class="nav-n" aria-hidden="true">${n}</span>` : ""}${esc(label)}</a></li>`).join("")}</ul></nav>
       </div>
     </header>
     <div class="print-head"><strong>${esc(en.lab.full)}</strong><br>${esc(en.lab.status)}</div>
     <main id="main" tabindex="-1"></main>
     <footer class="site-foot">
+      <nav class="foot-map" aria-label="Research tools">
+        <a href="#/regions">Ontario regions</a><a href="#/validation">Warning thresholds</a>
+        <a href="#/action">Benefits of early action</a><a href="#/evidence?panel=sources">Data and methods</a>
+        <a href="#/partnership">Partnership</a>
+      </nav>
       <p>${esc(en.foot.note)}</p>
       <p>${esc(en.foot.release(RELEASE_LABEL))} ${esc(en.foot.contact)} <a href="mailto:${esc(en.foot.email)}">${esc(en.foot.email)}</a></p>
     </footer>
@@ -128,6 +135,7 @@ function render(rerender = false): void {
   });
   const main = document.getElementById("main")!;
   const fresh = main.cloneNode(false) as HTMLElement;
+  fresh.dataset.view = route.path[0] || "home";
   fresh.innerHTML = current.html;
   main.replaceWith(fresh);
   current.mount?.(fresh, route);
