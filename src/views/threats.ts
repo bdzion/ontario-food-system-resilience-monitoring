@@ -7,6 +7,7 @@ import { facts, fill } from "../lib/timeline";
 import { indicatorCard } from "../ui/cards";
 import { badge, cite, esc } from "../ui/dom";
 import type { View } from "./types";
+import { pageHead } from "../ui/layout";
 
 const T = enPages.threats;
 
@@ -39,10 +40,7 @@ export function threatsView(): View {
   }).join("");
 
   const html = `
-    <p class="eyebrow">3 · ${esc(T.title)}</p>
-    <h1 id="page-title" tabindex="-1">${esc(T.title)}</h1>
-    <p class="lede">${esc(T.lede)}</p>
-    <p>${esc(T.intro)}</p>
+    ${pageHead({ eyebrow: "Step 3 of 4", title: T.title, lede: T.lede, extra: `<p>${esc(T.intro)}</p>`, aside: `<h2 class="small-h">Five threats</h2><ol class="toc">${THREAT_ORDER.map((id) => `<li><a href="#threat-${id}" data-jump="threat-${id}">${esc(T.cards[id].name)}</a></li>`).join("")}</ol>` })}
     <div class="threats">${cards}</div>
     <section class="callout" aria-labelledby="other-title">
       <h2 id="other-title">${esc(T.otherTitle)}</h2>

@@ -120,6 +120,16 @@ export function sourceHtml(id: number): string {
 export function installGlobalHandlers(): void {
   document.addEventListener("click", (e) => {
     const el = e.target as HTMLElement;
+    // In-page jumps must not change the hash route. Pages that handle their own jumps stop the event first.
+    const j = el.closest<HTMLAnchorElement>("a[data-jump]");
+    if (j && !e.defaultPrevented) {
+      e.preventDefault();
+      const target = document.getElementById(j.dataset.jump || "");
+      target?.scrollIntoView();
+      target?.setAttribute("tabindex", "-1");
+      target?.focus({ preventScroll: true });
+      return;
+    }
     const c = el.closest<HTMLElement>("button.cite");
     if (c) {
       const id = Number(c.dataset.source);

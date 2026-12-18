@@ -53,7 +53,7 @@ export const enPages = {
     labelsTitle: "How to read the labels",
     labelsIntro: "Every number on this site carries one of four labels.",
     whoTitle: "Who is behind this",
-    who: "The site was prepared by the Arrell Food Institute at the University of Guelph for discussion with the Ontario Ministry of Agriculture, Food and Agribusiness (OMAFA). The Lab is a proposal to the Ontario Agri-Food Innovation Alliance, a partnership between OMAFA, Agricultural Research and Innovation Ontario and the University of Guelph.",
+    who: "Prepared by the Arrell Food Institute at the University of Guelph, for discussion with the Ontario Ministry of Agriculture, Food and Agribusiness (OMAFA) and its partners.",
     notTitle: "What this site is not",
     not: [
       "It is not an official warning service or a forecast. Public warnings and emergency responses stay with the authorities responsible for them.",
@@ -232,13 +232,13 @@ export const enPages = {
   },
 
   about: {
-    title: "About the Lab",
-    lede: "The Ontario Food System Resilience Monitoring and Early Action Lab is a proposal. This page explains what it would do, how it would start and what it would need from partners.",
-    moreTitle: "More detail",
+    title: "What the Lab can do",
+    lede: "Given data partners and a small team, the Lab could give Ontario a standing view of its food supply: where pressure is building, how much time is left, and which early actions are worth taking.",
+    glanceTitle: "Running on this site today",
+    moreTitle: "Look closer",
     more: [
-      ["The partnership proposal", "Who would be involved, a 90-day plan, and questions for a first meeting with the ministry.", "#/partnership"],
-      ["Sources and methods", "Every data source and its status today, how each number is worked out, and the files to download.", "#/evidence"],
-      ["Longer-term fixes", "Compare two ways to fix a problem that keeps coming back, and who would gain or lose.", "#/change"],
+      ["Sources and methods", "Every data source, its status today, and how each number is worked out.", "#/evidence"],
+      ["Longer-term fixes", "Compare two ways to fix a problem that keeps coming back, and who gains or loses.", "#/change"],
       ["Six places to start", "Farm structure and crop results for six Ontario counties and districts.", "#/regions"],
     ] as [string, string, string][],
   },

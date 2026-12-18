@@ -26,7 +26,8 @@ The site is written for a reader who is new to the topic, such as a ministry off
 | `#/forage` | July river flow versus annual hay yield in Peterborough and Thunder Bay. |
 | `#/action` | Ontario harvest timing, experimental evidence on household food consumption, a purchasing exercise and an evaluation plan. |
 | `#/evidence` | Source status, methods, fixed evidence, raw files and the original weekly screen. |
-| `#/about` | What the Lab would do, what runs now and what needs partners, a 90-day to three-year plan, and links to the partnership proposal, sources and methods, longer-term fixes and six places to start. |
+| `#/about` | What the Lab can do: the four steps it repeats each season, the levels from global to the farm gate, what public data show now and what partner data would add, an example of partner information, and what it would take. |
+| `#/validation`, `#/forage`, `#/action` | The evidence: whether past price and river warnings came true, and whether acting early helps. |
 
 Older addresses (`#/monitor`, `#/ontario`, `#/vision`) still open the matching new pages.
 

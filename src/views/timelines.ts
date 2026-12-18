@@ -13,6 +13,7 @@ import { fmtDate } from "../lib/format";
 import { badge, cite, esc } from "../ui/dom";
 import type { Route } from "../ui/router";
 import type { View } from "./types";
+import { pageHead } from "../ui/layout";
 
 const TL = enPages.timelines;
 const K = TL.key;
@@ -117,10 +118,7 @@ export function timelinesView(route?: Route): View {
   const all = scenarios();
   const target = route?.params.get("c") ?? null;
   const html = `
-    <p class="eyebrow">4 · ${esc(TL.title)}</p>
-    <h1 id="page-title" tabindex="-1">${esc(TL.title)}</h1>
-    <p class="lede">${esc(TL.lede)}</p>
-    <p>${esc(TL.intro)}</p>
+    ${pageHead({ eyebrow: "Step 4 of 4", title: TL.title, lede: TL.lede, aside: `<h2 class="small-h">How the timelines work</h2><p>${esc(TL.intro)}</p><p>Each timeline compares three paths: act on the first warning, wait, or rely on a backup that falls through.</p>` })}
     <details class="tl-key">
       <summary>${esc(TL.keyTitle)}</summary>
       <ul class="tl-key-list">

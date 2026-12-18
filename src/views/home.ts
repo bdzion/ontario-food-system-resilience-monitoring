@@ -60,26 +60,26 @@ export function homeView(route: Route): View {
     <a href="#/validation"><span>Evidence 1 · Past warnings</span><strong>Did past warnings come true? →</strong>Go back over the public record: how often a price or river warning was followed by trouble, and how often it was a false alarm.</a>
     <a href="#/action"><span>Evidence 2 · Early action</span><strong>Does acting early help? →</strong>What studies from Ontario and abroad show about the benefit of acting sooner, and what is still unknown.</a>
   </section>
-  <details class="context"><summary>Ontario’s agri-food economy in four figures</summary>
-    <ul class="tiles">${P.tiles
-      .map(([v, label, src]) => `<li><span class="tile-v">${esc(v)}</span><span class="tile-l">${esc(label)} ${cite([src])}</span></li>`)
+  <section class="glance-row" aria-labelledby="econ-title">
+    <h2 id="econ-title" class="small-h">Ontario's agri-food at a glance</h2>
+    <ul class="figures">${P.tiles
+      .map(([v, label, src]) => `<li><span class="fig-v">${esc(v)}</span><span class="fig-l">${esc(label)} ${cite([src])}</span></li>`)
       .join("")}</ul>
-  </details>
+  </section>
 
-  <details class="context"><summary>${esc(P.whyTitle)}</summary>
-    ${P.why.map((x) => `<p>${esc(x)}</p>`).join("")}
-  </details>
+  <section class="band why" aria-labelledby="why-title">
+    <div class="band-head"><p class="eyebrow">The gap we would close</p><h2 id="why-title">${esc(P.whyTitle)}</h2><p>${esc(P.why[0])}</p></div>
+    <div class="band-body">${P.why.slice(1).map((x) => `<p>${esc(x)}</p>`).join("")}<p><a href="#/about">What the Lab can do →</a></p></div>
+  </section>
 
   <section aria-labelledby="steps-title">
-    <h2 id="steps-title">${esc(P.stepsTitle)}</h2>
-    <p>${esc(P.stepsIntro)}</p>
+    <div class="section-top"><h2 id="steps-title">${esc(P.stepsTitle)}</h2><p>${esc(P.stepsIntro)}</p></div>
     <ol class="steps-home">${P.steps
       .map(([name, desc, href], i) => `<li><a href="${href}"><span class="chain-head"><span class="chain-n" aria-hidden="true">${i + 1}</span><strong>${esc(name)}</strong></span><span>${esc(desc)}</span><span class="go" aria-hidden="true">→</span></a></li>`)
       .join("")}</ol>
   </section>
 
-  <details class="context"><summary>Terms, evidence labels and research partners</summary>
-  <div class="two-col">
+  <div class="home-foot">
     <section aria-labelledby="terms-title">
       <h2 id="terms-title">${esc(P.termsTitle)}</h2>
       <dl class="terms-dl">${P.terms.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
@@ -89,18 +89,13 @@ export function homeView(route: Route): View {
       <p>${esc(P.labelsIntro)}</p>
       ${legend()}
     </section>
-  </div>
-
-  <div class="two-col">
     <section aria-labelledby="who-title">
       <h2 id="who-title">${esc(P.whoTitle)}</h2>
-      <p>${esc(P.who)} ${cite([13, 14])}</p>
+      <p>${esc(P.who)}</p>
+      <h3 id="not-title">${esc(P.notTitle)}</h3>
+      <ul>${P.not.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <p>${esc(P.contact)}: <a href="mailto:${esc(en.foot.email)}">${esc(en.foot.email)}</a></p>
     </section>
-    <section aria-labelledby="not-title">
-      <h2 id="not-title">${esc(P.notTitle)}</h2>
-      <ul>${P.not.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-    </section>
-  </div></details>`;
+  </div>`;
   return { title: en.lab.full, crumbs: [], html, nav: "home", mount: bindChart };
 }

@@ -7,6 +7,7 @@ import { stamp } from "../ui/trend";
 import { bindPicks, figure, picker, researchNav } from "../ui/research";
 import type { Route } from "../ui/router";
 import type { View } from "./types";
+import { pageHead } from "../ui/layout";
 
 const areas = ["Peterborough","Thunder Bay"];
 const cuts = [10,25,40];
@@ -41,8 +42,9 @@ export function forageView(route: Route): View {
     <p class="meta">The marker shows 80% of the local average. Bars stop at 200%. The numbers show the full values.</p>
     <button id="years-download" class="btn">Download paired years · CSV</button>`;
   const html = `${researchNav("validation")}
-    <p class="eyebrow">Evidence 1 of 2 · River flow and hay</p><h1 id="page-title" tabindex="-1">${title}</h1>
-    <p class="lede">A dry summer shows up in rivers before it shows up in the county hay estimates, which OMAFA publishes months later. If low river flow at the end of July tended to come in poor hay years, it could prompt an earlier conversation with livestock farmers about winter feed.</p>
+    ${pageHead({ eyebrow: "Evidence 1 of 2 · River flow and hay", title,
+      lede: "A dry summer shows up in rivers before it shows up in the county hay estimates, which OMAFA publishes months later. If low river flow at the end of July tended to come in poor hay years, it could prompt an earlier conversation with livestock farmers about winter feed.",
+      aside: `<h2 class="small-h">The test</h2><p>Flag a year if the average flow for the week ending July 31 was among the lowest for that time of year. Then check whether that county's hay yield was below 80% of its recent average.</p>` })}
     <a href="#/validation">Back to the price warnings →</a>
     <div class="controls">${picker("area","County or district",area,areas.map(a=>[a,a]))}${picker("flow","July flow below",cut,cuts.map(t=>[t,t+"th percentile"]))}</div>
     <p class="rule">Flag a year if the seven-day mean flow on July 31 was below the ${cut}th percentile. Compare it with annual hay yield below 80% of its prior average.</p>

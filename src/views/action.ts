@@ -6,6 +6,7 @@ import { download, esc, cite } from "../ui/dom";
 import { bindPicks, figure, picker, researchNav } from "../ui/research";
 import type { Route } from "../ui/router";
 import type { View } from "./types";
+import { pageHead } from "../ui/layout";
 
 const num = (v:number) => v.toFixed(1).replace("-","−");
 const pp = (v:number) => (v>0?"+":"")+num(v);
@@ -48,9 +49,9 @@ export function actionView(route: Route): View {
   const ahead = products.filter(v=>v>0.005).length;
   const heading = "Does acting early help?";
   const html = `${researchNav("action")}
-  <p class="eyebrow">Evidence 2 of 2 · Early action</p>
-  <h1 id="page-title" tabindex="-1">${heading}</h1>
-  <p class="lede">A warning is worth something only if someone can still act on it, and acting sooner leaves them better off. We looked for evidence of that in four places. The answer so far is: sometimes, by a modest amount, and we do not yet have direct evidence for Ontario food supply.</p>
+  ${pageHead({ eyebrow: "Evidence 2 of 2 · Early action", title: heading,
+    lede: "A warning is worth something only if someone can still act on it, and acting sooner leaves them better off. We looked for evidence of that in four places. The answer so far is: sometimes, by a modest amount, and we do not yet have direct evidence for Ontario food supply.",
+    aside: `<h2 class="small-h">Four places we looked</h2><ol class="toc"><li><a href="#harvest" data-jump="harvest">Ontario wheat harvest</a></li><li><a href="#trial" data-jump="trial">Cash before a flood</a></li><li><a href="#replay" data-jump="replay">Buying produce early</a></li><li><a href="#local" data-jump="local">Ontario feed support</a></li></ol>` })}
   <section class="callout finding" aria-labelledby="action-finding">
     <h2 id="action-finding">What the evidence says so far</h2>
     <ol class="findings">
@@ -60,7 +61,7 @@ export function actionView(route: Route): View {
       <li><strong>Ontario feed support.</strong> Governments paid for transported feed in the 2021 drought in northwestern Ontario. No one has measured whether getting that help to farms sooner would have reduced losses. This is the gap the Lab would fill.</li>
     </ol>
   </section>
-  <nav class="jump" aria-label="Types of evidence"><ul>${[["harvest","Ontario harvest"],["trial","Household outcomes"],["replay","Buying decisions"],["local","Ontario evidence gaps"]].map(([k,v])=>`<li><button class="btn" data-section="${k}">${v}</button></li>`).join("")}</ul></nav>
+
   <section class="study" id="harvest" tabindex="-1">
     <p class="folio">01 · Ontario · Observed comparison</p>
     <h2>Harvest wheat before quality falls</h2>

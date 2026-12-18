@@ -327,9 +327,9 @@ export const enLive = {
   },
 
   vision: {
-    title: "What the Lab would do",
+    title: "What the Lab does",
     lede: "",
-    intro: "Some of this already runs on this website using public figures. The rest needs partners, agreements and research. Each part is labelled.",
+    intro: "The Lab repeats four steps every season. This website already runs the first one on public data and shows the others through worked examples.",
     loopTitle: "Four steps, repeated every season",
     loop: [
       ["Watch", "Follow public signs of pressure: rivers, harvests, prices, fuel and weather warnings.", "Public sources are checked daily."],
@@ -345,11 +345,11 @@ export const enLive = {
       ["County and district", "Hay, water, herds, processing plants", "Partly running (hay, rivers); more with partners"],
       ["Farm or business", "Stored feed, booked loads, plant capacity", "Needs partners and their consent. Shown here only in examples."],
     ],
-    layersTitle: "What runs now, and what partners could add",
+    layersTitle: "What public data show now, and what partner data would add",
     layersIntro: "What this website uses today, beside what partners could add under agreements that protect business and community information.",
     colLayer: "Line of defence",
     colNow: "Running now (public)",
-    colPartner: "With partners (not yet available)",
+    colPartner: "With partner data",
     colDecision: "Decision it helps with",
     layers: [
       ["Land and water", "River flow at seven gauges; weather warnings; county hay harvests", "Low-water status from conservation authorities; a survey of farm water sources", "When to arrange water or feed before it runs out"],
@@ -367,11 +367,12 @@ export const enLive = {
       ["County C", "7", "31", "0"],
     ],
     mockNote: "A real version would need farmers' consent, a data agreement, a minimum number of reports before anything is shown, and no farm-by-farm detail.",
-    roadmapTitle: "How we would get there",
-    roadmap: [
-      ["First 90 days", "Agree with OMAFA on one decision that comes up every year. Document what was known and when. Test the approach with staff and partners who volunteer. Recommend whether to continue, change course or stop."],
-      ["Year one", "If partners see value: follow one season of feed and water decisions, record choices before outcomes are known, and add the first partner information under an agreement."],
-      ["Years two and three", "Extend to grain drying and fresh produce orders. Publish what worked and what did not. Hand anything useful to the people who will run it."],
+    needTitle: "What it would take",
+    needIntro: "The public layer already runs. To reach the farm gate, the Lab would need three things.",
+    need: [
+      ["Data partners", "Farm groups, processors, carriers and communities willing to share a few figures, such as days of feed or space at a plant, under agreements that protect their information."],
+      ["A small standing team", "People to keep the data flowing, check every figure, and turn readings into a short brief that a decision-maker can act on."],
+      ["A link to decisions", "A named office in government or industry that receives the brief, tells the Lab which decisions matter, and reports back on what happened."],
     ],
     measuresTitle: "Figures the Lab could follow",
     measuresIntro: "Fifty possible figures from the discussion paper, with what each would need. Most need a partner agreement or more research before any number can appear.",

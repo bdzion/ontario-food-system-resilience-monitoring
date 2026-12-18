@@ -9,6 +9,7 @@ import { stamp } from "../ui/trend";
 import { bindPicks, figure, picker, researchNav } from "../ui/research";
 import type { Route } from "../ui/router";
 import type { View } from "./types";
+import { pageHead } from "../ui/layout";
 
 function rate(n: number | null) { return n == null ? "—" : fmtPct(n,1); }
 
@@ -102,8 +103,9 @@ export function validationView(route: Route): View {
     <button class="btn" id="pairs-download">Download paired results · CSV</button>
     ${archive(rows,cut,wk)}`;
   const html = `${researchNav("validation")}
-    <p class="eyebrow">Evidence 1 of 2 · Historical test of warning thresholds</p><h1 id="page-title" tabindex="-1">${heading}</h1>
-    <p class="lede">A warning is only useful if it comes before the problem and is right often enough to act on. Here we go back over the public record and check how often a price warning was followed by high grocery inflation, and how often it was a false alarm.</p>
+    ${pageHead({ eyebrow: "Evidence 1 of 2 · Historical test of warning thresholds", title: heading,
+      lede: "A warning is only useful if it comes before the problem and is right often enough to act on. Here we go back over the public record and check how often a price warning was followed by high grocery inflation, and how often it was a false alarm.",
+      aside: `<h2 class="small-h">Four numbers to read</h2><dl class="defs"><div><dt>Warnings that came true</dt><dd>Of all the warnings, the share followed by the event.</dd></div><div><dt>Events caught</dt><dd>Of all the events, the share that had a warning first.</dd></div><div><dt>How often it happens anyway</dt><dd>The share of all months with the event. A useful warning beats this.</dd></div><div><dt>Simple rule</dt><dd>Warn when grocery inflation is already 5% or more. The test to beat.</dd></div></dl>` })}
     ${summary(r?.generated_at.slice(0,10)??"")}
     <h2>Test a signal yourself</h2>
     <p>Choose a signal and a threshold. <a href="#/forage">Or test whether low river flow in July flagged a poor hay year →</a></p>

@@ -51,9 +51,10 @@ test.describe("routes", () => {
     await expect(page.locator(".btn.primary")).toHaveText(/Start with step 1/);
     await expect(page.locator(".site-nav a")).toHaveText([/The system/, /The indicators/, /The threats/, /Possible timelines/, "Evidence", "About the Lab"]);
     await expect(page.locator(".steps-home li")).toHaveCount(4);
-    await expect(page.locator(".tiles li")).toHaveCount(4);
+    await expect(page.locator(".figures li")).toHaveCount(4);
+    await expect(page.locator(".band.why")).toContainText("Why a lab");
     await expect(page.locator(".terms-dl > div")).toHaveCount(5);
-    await expect(main(page)).toContainText("Agricultural Research and Innovation Ontario");
+    await expect(main(page)).toContainText("Arrell Food Institute at the University of Guelph");
   });
 
   test("the header carries no status banner and no back, reset or print bar", async ({ page }) => {
@@ -336,7 +337,7 @@ test.describe("evidence, monitoring and regions", () => {
 
 test.describe("access @responsive", () => {
   test("skip link is the first stop and pages do not scroll sideways", async ({ page }) => {
-    for (const r of ["#/", "#/system", "#/case/forage?step=5", "#/indicators", "#/threats", "#/timelines", "#/partnership"]) {
+    for (const r of ["#/", "#/system", "#/case/forage?step=5", "#/indicators", "#/threats", "#/timelines", "#/about", "#/validation", "#/action"]) {
       await page.goto("/" + r);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, r).toBeLessThanOrEqual(1);
@@ -406,6 +407,15 @@ test.describe("live monitoring layer", () => {
     await page.goto("/#/evidence?panel=sources");
     expect(await page.locator("table.sources-status tbody tr").count()).toBeGreaterThanOrEqual(18);
     await expect(page.locator("#sources")).toContainText("Sources the Lab would add");
+  });
+
+  test("the About page shows capability, not a work plan", async ({ page }) => {
+    await page.goto("/#/about");
+    await expect(page.locator("h1")).toHaveText("What the Lab can do");
+    await expect(page.locator(".need li")).toHaveCount(3);
+    await expect(main(page)).not.toContainText("90 days");
+    await page.goto("/#/partnership");
+    await expect(page.locator("h1")).toHaveText("What the Lab can do");
   });
 
   test("the About page marks partner data as an example", async ({ page }) => {

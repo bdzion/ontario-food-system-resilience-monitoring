@@ -4,15 +4,14 @@ import { esc } from "../ui/dom";
 import type { Route } from "../ui/router";
 import { stageExplorer } from "./ontario";
 import type { View } from "./types";
+import { pageHead } from "../ui/layout";
 
 const S = enPages.system;
 
 export function systemView(route: Route): View {
   const ex = stageExplorer(route);
   const html = `
-    <p class="eyebrow">1 · ${esc(S.title)}</p>
-    <h1 id="page-title" tabindex="-1">${esc(S.title)}</h1>
-    <p class="lede">${esc(S.lede)}</p>
+    ${pageHead({ eyebrow: "Step 1 of 4", title: S.title, lede: S.lede, aside: `<h2 class="small-h">On this page</h2><ol class="toc"><li><a href="#map-title" data-jump="map-title">${esc(S.mapTitle)}</a></li><li><a href="#lines-title" data-jump="lines-title">${esc(S.linesTitle)}</a></li><li><a href="#chain-home" data-jump="chain-home">${esc(S.chainTitle)}</a></li><li><a href="#explore-title" data-jump="explore-title">${esc(S.exploreTitle)}</a></li><li><a href="#regions-title" data-jump="regions-title">${esc(S.regionsTitle)}</a></li></ol>` })}
 
     <section aria-labelledby="map-title">
       <h2 id="map-title">${esc(S.mapTitle)}</h2>
@@ -31,13 +30,13 @@ export function systemView(route: Route): View {
       <p class="meta">${esc(S.mapNote)}</p>
     </section>
 
-    <section class="think" aria-labelledby="lines-title">
-      <h2 id="lines-title">${esc(S.linesTitle)}</h2>
-      <p>${esc(S.linesIntro)}</p>
-      <ol class="ladder">${S.lines
+    <section class="think split" aria-labelledby="lines-title">
+      <div class="split-head"><h2 id="lines-title">${esc(S.linesTitle)}</h2>
+      <p>${esc(S.linesIntro)}</p></div>
+      <div class="split-body"><ol class="ladder">${S.lines
         .map(([name, desc], i) => `<li><span class="ladder-n" aria-hidden="true">${i + 1}</span><strong>${esc(name)}</strong><span>${esc(desc)}</span></li>`)
         .join("")}</ol>
-      <p>${esc(S.linesClose)}</p>
+      <p>${esc(S.linesClose)}</p></div>
     </section>
 
     <section aria-labelledby="chain-home">
@@ -57,10 +56,10 @@ export function systemView(route: Route): View {
       ${ex.html}
     </section>
 
-    <section aria-labelledby="regions-title">
-      <h2 id="regions-title">${esc(S.regionsTitle)}</h2>
-      <p>${esc(S.regionsIntro)}</p>
-      <p><a class="btn" href="#/regions">${esc(S.regionsLink)} →</a></p>
+    <section class="split" aria-labelledby="regions-title">
+      <div class="split-head"><h2 id="regions-title">${esc(S.regionsTitle)}</h2></div>
+      <div class="split-body"><p>${esc(S.regionsIntro)}</p>
+      <p><a class="btn" href="#/regions">${esc(S.regionsLink)} →</a></p></div>
     </section>
 
     <p class="next-section"><a class="btn primary" href="#/indicators">Next: 2 · ${esc(enPages.nav.indicators)} →</a></p>`;

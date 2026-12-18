@@ -12,6 +12,7 @@ import { changeText, sparkline } from "../lib/indicators";
 import { alertsBlock, alertsList, hayTable, indicatorCard, riverRow, riversTable } from "../ui/cards";
 import { announce, badge, esc } from "../ui/dom";
 import type { View } from "./types";
+import { pageHead } from "../ui/layout";
 
 const L = enLive.monitor;
 const S = enLive.stages;
@@ -119,11 +120,7 @@ export function monitorView(route: Route): View {
   }).join("");
 
   const html = `
-    <p class="eyebrow">2 · ${esc(L.title)}</p>
-    <h1 id="page-title" tabindex="-1">${esc(L.title)}</h1>
-    <p class="lede">${esc(L.intro)}</p>
-    <details class="reading-note"><summary>How to interpret the readings</summary><p>${esc(L.intro2)}</p></details>
-    <p class="release-line">${badge("observed")} ${esc(L.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} <a href="#/evidence?panel=sources">${esc(L.sourcesLink)}</a></p>
+    ${pageHead({ eyebrow: "Step 2 of 4", title: L.title, lede: L.intro, aside: `<h2 class="small-h">How to read a reading</h2><p>${esc(L.intro2)}</p><p class="release-line">${badge("observed")} ${esc(L.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} <a href="#/evidence?panel=sources">${esc(L.sourcesLink)}</a></p>` })}
     ${missing.length ? `<details class="reading-note"><summary>Check coverage for ${missing.length} source${missing.length===1?"":"s"}</summary><ul>${missing.map(s=>`<li><strong>${esc(s.label)}</strong> · ${esc(s.note??"Past the expected update date")}</li>`).join("")}</ul></details>`:""}
     <div class="finder no-print">
       <label for="look">Find a reading</label>

@@ -19,7 +19,6 @@ import { forageView } from "./views/forage";
 import { validationView } from "./views/validation";
 import { actionView } from "./views/action";
 import { evidenceView } from "./views/evidence";
-import { partnershipView } from "./views/partnership";
 import { systemView } from "./views/system";
 import { threatsView } from "./views/threats";
 import { timelinesView } from "./views/timelines";
@@ -70,7 +69,7 @@ function viewFor(route: Route): View {
     case "evidence":
       return evidenceView(route);
     case "partnership":
-      return partnershipView();
+      return visionView();
     default:
       return {
         title: "Not found",
@@ -99,7 +98,7 @@ function shell(): void {
       <nav class="foot-map" aria-label="Research tools">
         <a href="#/regions">Ontario regions</a><a href="#/validation">Past warnings</a>
         <a href="#/action">Early action</a><a href="#/evidence?panel=sources">Data and methods</a>
-        <a href="#/partnership">Partnership</a>
+        <a href="#/about">About the Lab</a>
       </nav>
       <p>${esc(en.foot.note)}</p>
       <p>${esc(en.foot.release(RELEASE_LABEL))} ${esc(en.foot.contact)} <a href="mailto:${esc(en.foot.email)}">${esc(en.foot.email)}</a></p>
