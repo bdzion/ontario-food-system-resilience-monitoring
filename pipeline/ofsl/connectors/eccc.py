@@ -20,7 +20,7 @@ API = "https://api.weather.gc.ca/collections"
 
 
 def _features(collection: str, params: dict) -> list:
-    data = fetch_json(f"{API}/{collection}/items", params={"f": "json", **params})
+    data = fetch_json(f"{API}/{collection}/items", params={"f": "json", **params}, timeout=35, attempts=2)
     feats = data.get("features") if isinstance(data, dict) else None
     if feats is None:
         raise SourceError(f"{collection}: no features array")
@@ -110,6 +110,8 @@ def recent(station: str, days: int) -> tuple[float | None, str | None, list[dict
     days_sorted = sorted(by_day)
     means = [{"t": d, "v": round(sum(v) / len(v), 3)} for d, v in ((d, by_day[d]) for d in days_sorted)]
     last = means[-days:]
+    if len(last) != days or date.fromisoformat(last[-1]["t"]) - date.fromisoformat(last[0]["t"]) != timedelta(days=days-1):
+        return None, days_sorted[-1], means
     return sum(x["v"] for x in last) / len(last), days_sorted[-1], means
 
 

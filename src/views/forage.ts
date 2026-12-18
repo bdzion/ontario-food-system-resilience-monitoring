@@ -45,6 +45,7 @@ export function forageView(route: Route): View {
     <a href="#/validation">Compare price warnings instead →</a>
     <div class="controls">${picker("area","County or district",area,areas.map(a=>[a,a]))}${picker("flow","July flow below",cut,cuts.map(t=>[t,t+"th percentile"]))}</div>
     <p class="rule">Flag a year if the seven-day mean flow on July 31 was below the ${cut}th percentile. Compare it with annual hay yield below 80% of its prior average.</p>
+    ${station?.retained?`<p class="notice">The latest station request failed. This test uses the previous approved record.</p>`:""}
     ${body}
     <h2>What this comparison means</h2>
     <p>A gauge drains one watershed. It cannot describe soil moisture across a county or district. Some hay may already have been cut by July. This is an association using approved historical data, with no demonstrated operational lead time.</p>

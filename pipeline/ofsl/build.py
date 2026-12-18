@@ -98,6 +98,13 @@ def build(previous: dict | None = None, only: set[str] | None = None) -> dict:
             continue
         try:
             data = CONNECTORS[src["kind"]](sid)
+            if sid == "ON-12" and data.get("partial_failures"):
+                previous_gauges = {row["station"]: row for row in prev_sections.get(sid, {}).get("stations", [])}
+                added = {row["station"] for row in data["stations"]}
+                for st in config()["rivers"]:
+                    key = st["station"]
+                    if key in previous_gauges and key not in added:
+                        data["stations"].append({**previous_gauges[key], "retained": True})
             sections[sid] = data
             status.update(status="ok", retrieved=data["retrieved"], latest_period=data.get("latest_period"), published=data.get("published"), note=None)
             if data.get("partial_failures"):

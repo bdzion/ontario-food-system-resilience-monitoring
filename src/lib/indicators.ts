@@ -85,14 +85,14 @@ export function ageText(days: number | null | undefined): string {
 
 /** Inline SVG sparkline of valid points. Decorative: the card states the numbers in words. */
 export function sparkline(points: { t: string; v: number | null }[], w = 160, h = 36): string {
-  const pts = points.filter((p) => p.v !== null) as { t: string; v: number }[];
+  const pts = points.flatMap((p,i) => p.v === null ? [] : [{v:p.v,i}]);
   if (pts.length < 2) return "";
   const vs = pts.map((p) => p.v);
   const lo = Math.min(...vs);
   const hi = Math.max(...vs);
-  const x = (i: number) => 2 + ((w - 4) * i) / (pts.length - 1);
+  const x = (i: number) => 2 + ((w - 4) * i) / (points.length - 1);
   const y = (v: number) => (hi === lo ? h / 2 : 2 + ((h - 4) * (hi - v)) / (hi - lo));
-  const d = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
+  const d = pts.map((p, i) => `${i && pts[i-1].i+1===p.i ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
   const last = pts.length - 1;
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><path d="${d}"/><circle cx="${x(last).toFixed(1)}" cy="${y(pts[last].v).toFixed(1)}" r="2.6"/></svg>`;
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><path d="${d}"/><circle cx="${x(pts[last].i).toFixed(1)}" cy="${y(pts[last].v).toFixed(1)}" r="2.6"/></svg>`;
 }

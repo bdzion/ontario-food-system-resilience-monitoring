@@ -103,3 +103,21 @@ def test_july_replay_excludes_future_years_and_requires_complete_current_week():
     # Extremely high future flow cannot alter the earlier percentile.
     record[date(2013, 7, 28)] = 1000
     assert eccc.july_history(record, 7, 10)[0] == result[0]
+
+
+def test_seven_days_cannot_bridge_a_gap(monkeypatch):
+    fake = [{"properties": {"DATETIME_LST": f"2026-12-{i:02d}", "DISCHARGE": 2}} for i in [1, 2, 3, 4, 5, 6, 8]]
+    monkeypatch.setattr(eccc, "_features", lambda *a: fake)
+    assert eccc.recent("test", 7)[0] is None
+    fake.append({"properties": {"DATETIME_LST": "2026-12-07", "DISCHARGE": 2}})
+    assert eccc.recent("test", 7)[0] == 2
+
+
+def test_partial_outage_labels_only_the_missing_gauge(monkeypatch):
+    cfg = B.config()["rivers"]
+    x, y = cfg[0]["station"], cfg[1]["station"]
+    old = {"sections": {"ON-12": {"stations": [{"station": x}, {"station": y}]}}}
+    now = {"retrieved": "2026-12-17T12:00:00Z", "stations": [{"station": x}], "partial_failures": [y]}
+    monkeypatch.setitem(B.CONNECTORS, "rivers", lambda sid: now)
+    release = B.build(old, {"ON-12"})
+    assert release["rivers"]["stations"] == [{"station": x}, {"station": y, "retained": True}]

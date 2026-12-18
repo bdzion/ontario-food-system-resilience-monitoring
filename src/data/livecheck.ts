@@ -66,7 +66,7 @@ export async function liveFlow(station: string): Promise<LiveFlow> {
     station,
     checkedAt: new Date().toISOString(),
     latestDay: days.at(-1) ?? null,
-    mean7: means.length ? means.reduce((a, b) => a + b, 0) / means.length : null,
+    mean7: means.length === 7 && Date.parse(days[6])-Date.parse(days[0])===6*86400000 ? means.reduce((a, b) => a + b, 0) / means.length : null,
   };
 }
 

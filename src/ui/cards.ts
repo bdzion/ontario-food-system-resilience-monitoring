@@ -48,7 +48,7 @@ export function riverRow(r: River, live?: { mean7: number | null; latestDay: str
         : `${fmtNum(live.mean7, 1)} m³/s${r.median_m3s ? ` (${fmtPct((100 * live.mean7) / r.median_m3s, 0)} of usual)` : ""}<br><span class="meta">to ${esc(live.latestDay ? fmtDateShort(live.latestDay) : "")}</span>`
     : `<span class="meta">—</span>`;
   return `<tr data-station="${esc(r.station)}">
-    <th scope="row">${esc(r.name)}<br><span class="meta">${esc(r.station)}</span></th>
+    <th scope="row">${esc(r.name)}<br><span class="meta">${esc(r.station)} · ${r.years} reference years</span>${r.retained?`<br><strong class="flag stale">Last good reading</strong>`:""}</th>
     <td>${esc(r.area)}</td>
     <td>${r.current_7day_m3s === null ? "—" : `${fmtNum(r.current_7day_m3s, 1)} m³/s`}<br><span class="meta">to ${esc(r.latest_day ? fmtDateShort(r.latest_day) : "—")}</span></td>
     <td>${r.median_m3s === null ? "—" : `${fmtNum(r.median_m3s, 1)} m³/s`}</td>
@@ -61,6 +61,7 @@ export function riversTable(stations?: string[], showLive = false): string {
   const rv = release()?.rivers;
   if (!rv) return `<p class="notice">${esc(L.unavailable)}</p>`;
   const list = stations ? rv.stations.filter((r) => stations.includes(r.station)) : rv.stations;
+  if (!list.length) return `<p class="notice">No gauge reading is available for this selection.</p>`;
   const y0 = Math.min(...list.map((r) => r.first_year ?? 9999));
   const y1 = Math.max(...list.map((r) => r.last_year ?? 0));
   return `<div class="table-wrap"><table class="rivers">

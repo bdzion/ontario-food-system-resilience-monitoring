@@ -29,7 +29,7 @@ function nowPanel(): string {
   if (pb?.pct_of_baseline != null) items.push(["Peterborough hay yield", fmtPct(pb.pct_of_baseline, 0), note("ON-16")+H.hayShare("", pb.year).trim()]);
   const st = r.rivers?.stations ?? [];
   if (st.length) {
-    const valid = st.filter(s=>s.class!=="unknown");
+    const valid = st.filter(s=>s.class!=="unknown" && !s.retained);
     const low = valid.filter((s) => s.class === "below" || s.class === "much_below").length;
     if (valid.length) items.push([H.rivers, H.riversOf(low, valid.length), note("ON-12")+`seven-day means to ${fmtDate(r.rivers!.latest_period)}`]);
   }

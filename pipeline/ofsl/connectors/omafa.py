@@ -124,7 +124,7 @@ def hay_table(sheets: dict[str, list[tuple]], counties: list[str]) -> dict:
 
 def hay() -> dict:
     cfg = config()["omafa"]
-    raw = fetch_bytes(cfg["hay"])
+    raw = fetch_bytes(cfg["hay"], timeout=45, attempts=2)
     try:
         import openpyxl
         wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)

@@ -25,7 +25,7 @@ jobs:
         run: |
           pip install -r requirements.txt
           python -m pytest -q
-      - name: Check live tables against a copy of the published data
+      - name: Check Statistics Canada against a copy of the published data
         working-directory: pipeline
         run: |
           git clone --depth 1 --branch data https://github.com/${{ github.repository }}.git ../datastore
@@ -35,9 +35,11 @@ jobs:
           from pathlib import Path
           import json
           old = json.loads(Path("../datastore/data/release-full.json").read_text())
+          # Use archived readings for the other providers. The publishing job
+          # refreshes all providers and reruns the same checks before deploying.
           for src in config()["sources"]:
               sid = src["id"]
-              if sid not in {"ON-01", "ON-02", "ON-03", "ON-12", "ON-16", "ON-17", "ON-18"}:
+              if sid not in {"ON-01", "ON-02", "ON-03", "ON-17", "ON-18"}:
                   src["kind"] = sid
                   CONNECTORS[sid] = lambda key: old["sections"][key]
           release = build(old)
@@ -46,6 +48,7 @@ jobs:
           for key, s in release["series"].items():
               if s["source"] in {"ON-01", "ON-02", "ON-17", "ON-18"}:
                   print(key, len(s["points"]), s["points"][0], s["latest"])
+          assert all(s["status"] != "failed" for s in release["sources"] if s["id"] in {"ON-17","ON-18"}), "Missing new tables"
           for st in (release.get("rivers") or {}).get("stations", []):
               print(st["station"], "July records", len(st.get("july", [])))
           for county in (release.get("hay") or {}).get("counties", []):

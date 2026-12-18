@@ -51,6 +51,7 @@ export interface JulyReading {
 
 export interface River {
   july?: JulyReading[];
+  retained?: boolean;
   station: string;
   name: string;
   area: string;
