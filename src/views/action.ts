@@ -1,13 +1,13 @@
 import { market, quoteMeta } from "../data";
 import { effects, floods, floodStudy, harvest, ontarioStudy, purchase } from "../lib/action";
-import { fmtCad, fmtNum, fmtPct } from "../lib/format";
+import { fmtCad } from "../lib/format";
 import { toCsv } from "../lib/csv";
 import { download, esc, cite } from "../ui/dom";
 import { bindPicks, figure, picker, researchNav } from "../ui/research";
 import type { Route } from "../ui/router";
 import type { View } from "./types";
 
-const num = (v:number) => fmtNum(v,1,1);
+const num = (v:number) => v.toFixed(1).replace("-","−");
 const pp = (v:number) => (v>0?"+":"")+num(v);
 const cropDates = harvest.map((h,i)=>[i,h.date]);
 const table = "https://ero.ontario.ca/public/public_uploads/2023-08/Agricorp-AnnualReport-2022-en.pdf#page=31";

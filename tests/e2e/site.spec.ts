@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 const BASES = ["/", "/ontario-food-lab/"];
-const ROUTES = ["#/", "#/system", "#/indicators", "#/threats", "#/timelines", "#/about", "#/regions", "#/case/forage", "#/change", "#/evidence", "#/snapshot", "#/partnership", "#/monitor", "#/ontario", "#/vision"];
+const ROUTES = ["#/", "#/validation", "#/action", "#/system", "#/indicators", "#/threats", "#/timelines", "#/about", "#/regions", "#/case/forage", "#/change", "#/evidence", "#/snapshot", "#/partnership", "#/monitor", "#/ontario", "#/vision"];
 /** Providers the site may call from the browser for optional live checks. Tests block them. */
 const LIVE_HOSTS = ["api.weather.gc.ca", "www.bankofcanada.ca"];
 

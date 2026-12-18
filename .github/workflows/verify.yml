@@ -56,3 +56,12 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+        env:
+          LAB_PREVIEWS: '1'
+      - name: Review layouts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layouts
+          path: previews/
+          retention-days: 3
