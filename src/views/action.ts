@@ -65,29 +65,29 @@ export function actionView(route: Route): View {
   <section class="study" id="harvest" tabindex="-1">
     <p class="folio">01 · Ontario · Observed comparison</p>
     <h2>Harvest wheat before quality falls</h2>
-    <p>Rain on ripe wheat can make the grain sprout in the head, which cuts both yield and price. Harvesting as soon as the crop is ready, and drying it, avoids most of that damage. A rain forecast is the warning; booking a combine and dryer space is the early action. Compare the first harvest date in the Ontario study with a later one.</p>
-    <div class="controls">${picker("later","Compare July 13 with",later,cropDates.slice(1))}</div>
+    <div class="study-top"><p>Rain on ripe wheat can make the grain sprout in the head, which cuts both yield and price. Harvesting as soon as the crop is ready, and drying it, avoids most of that damage. A rain forecast is the warning; booking a combine and dryer space is the early action. Compare the first harvest date in the Ontario study with a later one.</p>
+    <div class="controls">${picker("later","Compare July 13 with",later,cropDates.slice(1))}</div></div>
     <div class="result-panel">
       <h3>Harvesting on July 13 instead of ${esc(b.date)} (${b.day} days earlier)</h3>
       <dl class="metrics">${figure("Yield","+"+num(diff),"bushels per acre")}${figure("Test weight","+"+num(a.weight-b.weight),"pounds per bushel")}${figure("Sprouted grain",num(a.sprouts-b.sprouts),"percentage points")}</dl>
       <div class="table-wrap" tabindex="0"><table><caption>Ontario winter wheat · All reported dates</caption><thead><tr><th>Harvest</th><th>Yield (bu/ac)</th><th>Weight (lb/bu)</th><th>Sprouts</th></tr></thead>
       <tbody>${harvest.map((h,i)=>`<tr class="${i===0||i===later?"chosen":""}"><th scope="row">${h.date}</th><td>${num(h.yieldBu)}</td><td>${num(h.weight)}</td><td>${num(h.sprouts)}%</td></tr>`).join("")}</tbody></table></div>
     </div>
-    <p>The earlier harvest yielded ${num(diff)} more bushels per acre in this comparison. This is one study, and the published table gives no sample size or margin of error, so treat it as a sense of scale rather than a firm estimate. Weather, variety and field conditions change the result. The study compared harvest dates; it did not test booking a dryer in advance.</p>
+    <div class="wide-two"><p>The earlier harvest yielded ${num(diff)} more bushels per acre in this comparison. This is one study, and the published table gives no sample size or margin of error, so treat it as a sense of scale rather than a firm estimate. Weather, variety and field conditions change the result. The study compared harvest dates; it did not test booking a dryer in advance.</p>
     <div class="assumption">
       <h3>How much extra drying cost could that cover?</h3>
       <p>Illustrative prices only. Assume both harvests receive the same price and ignore any quality premium.</p>
       <div class="controls inline-cost"><label>Wheat price (CAD/bu)<input id="price" type="number" min="0" max="1000" step="any" value="${amount("price",7,1000)}"></label><label>Extra cost (CAD/acre)<input id="expense" type="number" min="0" max="100000" step="any" value="${amount("expense",15,100000)}"></label></div>
       <output id="balance" aria-live="polite"></output>
-    </div>
+    </div></div>
     <p class="meta"><a href="${ontarioStudy}">OMAFA Field Crop Team, 17 July 2025, Table 1</a> · Johnson et al. (2011). Differences calculated from the published levels.</p>
     <div class="spot-actions"><a href="#/case/grain">Test the grain drying scenario →</a><button class="btn" id="harvest-file">Harvest data · CSV</button></div>
   </section>
   <section class="study" id="trial" tabindex="-1">
     <p class="folio">02 · Nepal and Bangladesh · Randomized evidence</p>
     <h2>Deliver cash closer to a flood</h2>
-    <p>Researchers randomly chose which villages received cash around the time of a flood and which received the same amount a month or more later. This is the strongest kind of evidence on timing, because chance, not need, decided who was paid first. The outcome was the share of households eating an acceptable diet, measured with the Food Consumption Score (how many kinds of food a household eats, and how often).</p>
-    <div class="controls">${picker("group","Study sample",group,Object.keys(floods).map(k=>[k,k==="Pooled"?"Both countries":k]))}</div>
+    <div class="study-top"><p>Researchers randomly chose which villages received cash around the time of a flood and which received the same amount a month or more later. This is the strongest kind of evidence on timing, because chance, not need, decided who was paid first. The outcome was the share of households eating an acceptable diet, measured with the Food Consumption Score (how many kinds of food a household eats, and how often).</p>
+    <div class="controls">${picker("group","Study sample",group,Object.keys(floods).map(k=>[k,k==="Pooled"?"Both countries":k]))}</div></div>
     <div class="result-panel">
       <h3>${pp(first.effect)} percentage points at the first survey</h3>
       <p>${first.low>0?`About ${num(Math.abs(first.effect))} more households in every 100 were eating an acceptable diet when paid early.`:"At the first survey the difference could be zero, so the direction is uncertain."} By the later surveys, the two groups looked the same.</p>
@@ -107,17 +107,17 @@ export function actionView(route: Route): View {
   <section class="study" id="replay" tabindex="-1">
     <p class="folio">03 · Toronto · Illustrative decision with observed prices</p>
     <h2>Buy on Monday or wait until Friday?</h2>
-    <p>Suppose a buyer needs one carton every eligible week. If this week’s average asking price has risen enough by Friday, buy the next Monday and pay to hold it. Otherwise wait until the next Friday. Compare the rule with always waiting.</p>
+    <div class="study-top wide-controls"><p>Suppose a buyer needs one carton every eligible week. If this week’s average asking price has risen enough by Friday, buy the next Monday and pay to hold it. Otherwise wait until the next Friday. Compare the rule with always waiting.</p>
     <div class="controls">
       ${picker("product","Ontario product",product,Object.entries(meta).map(([k,v])=>[k,v.commodity]))}
       ${picker("trigger","Weekly rise at least",trigger,[5,10,15,20].map(v=>[v,v+"%"]))}
       ${picker("fee","Assumed holding cost per carton",fee,[0,.25,.5,1,2].map(v=>[v,fmtCad(v)]))}
-    </div>
+    </div></div>
     <div class="result-panel">
       <p class="folio">${esc(meta[product].label)} · ${esc(meta[product].package)}</p>
       <h3>${flags.length?fmtCad(Math.abs(value))+(Math.abs(value)<.005?" net difference":value>0?" less spent":" more spent")+" across "+rows.length+" weeks":"The rule never triggered in these weeks."}</h3>
-      <p>${gains} early purchase${gains===1?"":"s"} cost less (${fmtCad(won)} saved in total${gains?`, ${fmtCad(best)} of it in the best week`:""}), ${losses} cost more (${fmtCad(Math.abs(lost))} in total) and ${flags.length-gains-losses} broke even. The rule waited in ${rows.length-flags.length} of ${rows.length} weeks.</p>
-      <p>${Math.abs(value)<.005?"Following the warning made no difference overall.":value>0?"The saving is small, and a few weeks decide whether the rule comes out ahead.":"Following the warning cost more than waiting."} A test of price timing cannot show whether anyone avoided running short.</p>
+      <div class="wide-two verdict"><p>${gains} early purchase${gains===1?"":"s"} cost less (${fmtCad(won)} saved in total${gains?`, ${fmtCad(best)} of it in the best week`:""}), ${losses} cost more (${fmtCad(Math.abs(lost))} in total) and ${flags.length-gains-losses} broke even. The rule waited in ${rows.length-flags.length} of ${rows.length} weeks.</p>
+      <p class="decide">${Math.abs(value)<.005?"Following the warning made no difference overall.":value>0?"The saving is small, and a few weeks decide whether the rule comes out ahead.":"Following the warning cost more than waiting."} A test of price timing cannot show whether anyone avoided running short.</p></div>
       <dl class="metrics">${figure("Always wait","$0.00","reference")}${figure("Follow the signal",fmtCad(value),flags.length+" early purchases")}${figure("Always buy early",fmtCad(always),rows.length+" early purchases")}</dl>
       <p class="meta">Total difference in CAD relative to waiting. Positive means spending less. Negative means spending more.</p>
     </div>
@@ -130,8 +130,8 @@ export function actionView(route: Route): View {
   <section class="study" id="local" tabindex="-1">
     <p class="folio">04 · Ontario · What is still unknown</p>
     <h2>Did earlier support prevent feed shortages?</h2>
-    <p>In the 2021 drought in northwestern Ontario, Agricorp paid $3 million through the Canada-Ontario Transported Feed AgriRecovery Initiative, which helped livestock farmers pay to bring in feed or move animals to feed. Two smaller programs paid $0.6 million for emergency water and fencing and $0.3 million for water. All three totals are for 2021–22.</p>
-    <p>The timing is the question the Lab would study. The province announced emergency support on July 27, 2021. Applications for the transported-feed program opened on September 16 and closed on November 1. These records show how much was paid. They cannot tell us what losses earlier help would have prevented, or which farms were already short of feed by the time support arrived.</p>
+    <div class="wide-two"><p>In the 2021 drought in northwestern Ontario, Agricorp paid $3 million through the Canada-Ontario Transported Feed AgriRecovery Initiative, which helped livestock farmers pay to bring in feed or move animals to feed. Two smaller programs paid $0.6 million for emergency water and fencing and $0.3 million for water. All three totals are for 2021–22.</p>
+    <p>The timing is the question the Lab would study. The province announced emergency support on July 27, 2021. Applications for the transported-feed program opened on September 16 and closed on November 1. These records show how much was paid. They cannot tell us what losses earlier help would have prevented, or which farms were already short of feed by the time support arrived.</p></div>
     <p><a href="${table}">Agricorp annual report 2021–22, pages 29–30 ↗</a> · <a href="${announce}">Agricorp notice, July 29, 2021 ↗</a> · <a href="${opened}">Agricorp notice, September 16, 2021 ↗</a> · <a href="#/forage">Test a historical forage warning →</a></p>
     <details><summary>How an Ontario evaluation could measure the benefit</summary>
       <ol><li>Agree on the warning rule before a season. Log every alert and non-alert, initial stocks, available alternatives and time to delivery.</li>

@@ -50,15 +50,15 @@ export function forageView(route: Route): View {
     <p class="rule">Flag a year if the seven-day mean flow on July 31 was below the ${cut}th percentile. Compare it with annual hay yield below 80% of its prior average.</p>
     ${station?.retained?`<p class="notice">The latest station request failed. This test uses the previous approved record.</p>`:""}
     ${body}
-    <h2>What this comparison means</h2>
-    <p>One river gauge measures one watershed. It cannot describe soil moisture across a whole county or district. Some hay, often the first cut, is already harvested by the end of July, so low flow speaks mainly to later cuts and pasture. This shows whether low flow and poor hay years tended to come together. It does not show that a July warning would have given farmers time to act, or that acting would have helped.</p>
-    <details><summary>Reproduce the comparison</summary>
+    <div class="wide-two meaning"><div><h2>What this comparison means</h2>
+    <p>One river gauge measures one watershed. It cannot describe soil moisture across a whole county or district. Some hay, often the first cut, is already harvested by the end of July, so low flow speaks mainly to later cuts and pasture. This shows whether low flow and poor hay years tended to come together. It does not show that a July warning would have given farmers time to act, or that acting would have helped.</p></div>
+    <div class="meaning-side"><details class="reproduce"><summary>Reproduce the comparison</summary>
       <p>Require discharge on every day from July 25 to 31. Rank that mean against earlier years in the downloaded record, using July 24 to August 7 with at least seven days per reference year. Require at least ten earlier years. Ties count half. Exclude the year under test and every later year.</p>
       <p>For each annual yield use only the previous five calendar years, requiring at least three positive observations. Missing years stay missing. Classify before rounding. The Lab uses the 10th and 25th percentiles for unusually low flow. The 40th is a sensitivity check. The 80% yield threshold is a screening convention.</p>
       <p>Historical series can be revised. The available flow record changes as the download window moves. Approved flows differ from the provisional daily readings that an operator would have seen. Do not treat this as an official drought rule.</p>
     </details>
     <p class="meta">${stamp("ON-12")} · ${stamp("ON-16")} · ${esc(r?.release_id??"Release unavailable")}</p>
-    <a href="#/case/forage" class="btn primary">Test a feed delivery decision →</a>`;
+    <a href="#/case/forage" class="btn primary">Test a feed delivery decision →</a></div></div>`;
   return {title,nav:"evidence",html,crumbs:[[title]],mount(root){
     bindPicks(root,"forage");
     root.querySelector("#years-download")?.addEventListener("click",()=>download("flow-hay-"+area+".csv",
