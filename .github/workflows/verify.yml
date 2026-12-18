@@ -1,0 +1,58 @@
+name: Review before publication
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Test collection and fallback
+        working-directory: pipeline
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -q
+      - name: Check live tables against a copy of the published data
+        working-directory: pipeline
+        run: |
+          git clone --depth 1 --branch data https://github.com/${{ github.repository }}.git ../datastore
+          python - <<'PY'
+          from ofsl.build import build, validate, write, CONNECTORS
+          from ofsl.core import config
+          from pathlib import Path
+          import json
+          old = json.loads(Path("../datastore/data/release-full.json").read_text())
+          for src in config()["sources"]:
+              sid = src["id"]
+              if sid not in {"ON-01", "ON-02", "ON-03", "ON-17", "ON-18"}:
+                  src["kind"] = sid
+                  CONNECTORS[sid] = lambda key: old["sections"][key]
+          release = build(old)
+          for s in release["sources"]:
+              print(s["id"], s["status"], s["note"] or "")
+          for key, s in release["series"].items():
+              if s["source"] in {"ON-01", "ON-02", "ON-17", "ON-18"}:
+                  print(key, len(s["points"]), s["points"][0], s["latest"])
+          assert not validate(release), validate(release)
+          write(release, Path("../datastore/data"))
+          PY
+          cp ../datastore/data/latest.json ../public/data/latest.json
+      - run: npm ci
+      - run: npm run verify
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

@@ -6,6 +6,9 @@ Suppressed or missing values stay missing; they are never filled with zero.
 """
 from __future__ import annotations
 
+import math
+from datetime import date
+
 from ..core import SourceError, config, fetch_json, iso, utc_now
 
 URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromCubePidCoordAndLatestNPeriods"
@@ -31,6 +34,14 @@ def pull(group: dict) -> dict:
             v = p.get("value")
             pts.append({"t": p["refPer"][:10], "v": None if v is None else float(v), "released": (p.get("releaseTime") or "")[:10] or None})
         pts.sort(key=lambda x: x["t"])
+        if len({p["t"] for p in pts}) != len(pts):
+            raise SourceError(f"Duplicate reference period for {s['id']}")
+        for p in pts:
+            date.fromisoformat(p["t"])
+            if p["released"]:
+                date.fromisoformat(p["released"])
+            if p["v"] is not None and not math.isfinite(p["v"]):
+                raise SourceError(f"Non-finite value for {s['id']}")
         if not any(p["v"] is not None for p in pts):
             raise SourceError(f"table {group['product']}: {s['id']} has no published values")
         out[s["id"]] = {
@@ -46,6 +57,10 @@ def pull(group: dict) -> dict:
 
 def run(source_id: str) -> dict:
     groups = [g for g in config()["statcan"] if g["source"] == source_id]
+    return collect(groups)
+
+
+def collect(groups: list[dict]) -> dict:
     series: dict = {}
     for g in groups:
         series.update(pull(g))

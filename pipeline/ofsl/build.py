@@ -12,11 +12,12 @@ Rules
 from __future__ import annotations
 
 import json
+import math
 from datetime import date, timedelta
 from pathlib import Path
 
 from .core import SourceError, config, iso, utc_now
-from .connectors import eccc, omafa, others, statcan
+from .connectors import eccc, omafa, others, statcan, provincial
 
 FREQ = {
     "cpi_food_stores_on": "monthly", "cpi_all_on": "monthly", "cpi_fresh_veg_on": "monthly", "cpi_all_tb": "monthly",
@@ -62,6 +63,7 @@ def compare(points: list[dict], freq: str) -> dict:
 
 
 CONNECTORS = {
+    "provincial": provincial.run,
     "statcan": lambda sid: statcan.run(sid),
     "rivers": lambda sid: eccc.rivers(),
     "alerts": lambda sid: eccc.alerts(),
@@ -148,7 +150,7 @@ def validate(release: dict) -> list[str]:
             problems.append(f"{key}: points out of order")
         for p in s["points"]:
             v = p.get("v")
-            if v is not None and (not isinstance(v, (int, float)) or v != v):
+            if v is not None and (not isinstance(v, (int, float)) or not math.isfinite(v)):
                 problems.append(f"{key}: non-numeric value at {p['t']}")
     for r in (release.get("rivers") or {}).get("stations", []):
         if r.get("percentile") is not None and not 0 <= r["percentile"] <= 100:

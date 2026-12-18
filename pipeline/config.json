@@ -179,6 +179,28 @@
       "kind": "omafa_hay"
     },
     {
+      "id": "ON-17",
+      "label": "Average retail prices for selected foods, Ontario",
+      "owner": "Statistics Canada",
+      "table": "18-10-0245-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "monthly",
+      "expected_days": 65,
+      "kind": "provincial"
+    },
+    {
+      "id": "ON-18",
+      "label": "Farm product price index, Ontario",
+      "owner": "Statistics Canada",
+      "table": "32-10-0098-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210009801",
+      "licence": "Statistics Canada Open Licence",
+      "frequency": "monthly",
+      "expected_days": 110,
+      "kind": "provincial"
+    },
+    {
       "id": "CA-REL",
       "label": "Canada Food System Observatory release",
       "owner": "Canada Food System Observatory (University of Guelph), from official sources it names",
@@ -205,7 +227,7 @@
     {
       "source": "ON-01",
       "product": 18100004,
-      "n": 40,
+      "n": 228,
       "series": [
         {
           "id": "cpi_food_stores_on",
@@ -236,7 +258,7 @@
     {
       "source": "ON-02",
       "product": 18100001,
-      "n": 40,
+      "n": 228,
       "series": [
         {
           "id": "diesel_tor",
@@ -255,7 +277,7 @@
     {
       "source": "ON-03",
       "product": 18100258,
-      "n": 16,
+      "n": 72,
       "series": [
         {
           "id": "fipi_total_on",
