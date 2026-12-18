@@ -120,7 +120,7 @@ export function monitorView(route: Route): View {
   }).join("");
 
   const html = `
-    ${pageHead({ eyebrow: "Step 2 of 4", title: L.title, lede: L.intro, aside: `<h2 class="small-h">How to read a reading</h2><p>${esc(L.intro2)}</p><p class="release-line">${badge("observed")} ${esc(L.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} <a href="#/evidence?panel=sources">${esc(L.sourcesLink)}</a></p>` })}
+    ${pageHead({ eyebrow: "Step 2 of 4", title: L.title, lede: L.intro, aside: `<h2 class="small-h">How to interpret the data</h2><p>${esc(L.intro2)}</p><p class="release-line">${badge("observed")} ${esc(L.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} <a href="#/evidence?panel=sources">${esc(L.sourcesLink)}</a></p><div class="text-links"><a href="#/?layer=hay">Hay map →</a><a href="#/?layer=flow">River map →</a></div>` })}
     ${missing.length ? `<details class="reading-note"><summary>Check coverage for ${missing.length} source${missing.length===1?"":"s"}</summary><ul>${missing.map(s=>`<li><strong>${esc(s.label)}</strong> · ${esc(s.note??"Past the expected update date")}</li>`).join("")}</ul></details>`:""}
     <div class="finder no-print">
       <label for="look">Find a reading</label>

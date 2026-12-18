@@ -531,8 +531,8 @@ export const en = {
 
   regions: {
     title: "Six places to start",
-    intro: "Six Ontario counties and districts where the Lab could start, each with one practical question. They are suggestions, not a ranking.",
-    noMap: "We show a list, not a map. We do not yet have a checked boundary file we are allowed to reuse, and six places cannot represent the whole province.",
+    intro: "Each profile starts with one question for local partners. These six places illustrate different pressures across Ontario.",
+    mapScope: "Select a place to see farm structure, insured corn yields and reporting coverage. A regional figure cannot tell us how much a particular farm has in reserve.",
     pick: "Choose a place",
     structure: (y: string) => `Farm structure, ${y} Census of Agriculture`,
     farms: "Census farms",

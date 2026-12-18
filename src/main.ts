@@ -1,5 +1,7 @@
 import "./styles.css";
 import "./design.css";
+import "./ontario.css";
+import { fmtDate } from "./lib/format";
 import { en } from "./lang/en";
 import { RELEASE_LABEL } from "./data";
 import { esc, installGlobalHandlers } from "./ui/dom";
@@ -12,7 +14,7 @@ import { regionsView } from "./views/regions";
 import { monitorView } from "./views/monitor";
 import { snapshotView } from "./views/snapshot";
 import { visionView } from "./views/vision";
-import { loadRelease } from "./data/live";
+import { loadRelease, release } from "./data/live";
 import { enLive } from "./lang/en-live";
 import { changeView } from "./views/change";
 import { forageView } from "./views/forage";
@@ -26,10 +28,12 @@ import { enPages } from "./lang/en-pages";
 
 const N = enPages.nav;
 const NAV: [string, string, string, number][] = [
+  ["home", "#/", "Overview", 0],
   ["system", "#/system", N.system, 1],
   ["indicators", "#/indicators", N.indicators, 2],
   ["threats", "#/threats", N.threats, 3],
   ["timelines", "#/timelines", N.timelines, 4],
+  ["regions", "#/regions", "Regions", 0],
   ["evidence", "#/validation", "Evidence", 0],
   ["about", "#/about", N.about, 0],
 ];
@@ -88,6 +92,7 @@ function shell(): void {
     <header>
       <div class="site-head">
         <a class="site-name" href="#/"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="23" fill="#f7d48b"/><g fill="none" stroke="#123f3a" stroke-width="2.5"><path d="M4 28Q25 25 42 39M9 37Q23 29 45 27M14 43L27 34L35 44M25 30V13"/><path fill="#123f3a" d="M25 23Q15 23 15 16Q25 16 25 23M25 19Q36 19 36 12Q25 12 25 19M25 14Q19 10 25 6Q31 10 25 14"/></g></svg><span>${esc(en.lab.short)}<span class="site-sub">${esc(enLive.brand)}</span></span></a>
+        <a class="edition" href="#/evidence?panel=sources" id="edition">Sources and dates</a>
         <button id="menu" aria-controls="navigation" aria-expanded="false" type="button">Menu</button>
         <nav id="navigation" class="site-nav" aria-label="${esc(en.nav.label)}"><ul>${NAV.map(([k, href, label, n]) => `<li><a href="${href}" data-nav="${k}">${n ? `<span class="nav-n" aria-hidden="true">${n}</span>` : ""}${esc(label)}</a></li>`).join("")}</ul></nav>
       </div>
@@ -136,6 +141,10 @@ function render(rerender = false): void {
   const token = samePage ? focusToken() : null;
   const scroll = window.scrollY;
 
+  const daily = release();
+  document.getElementById("edition")!.innerHTML = daily
+    ? `<span>Data check · ${fmtDate(daily.generated_at.slice(0,10))} UTC</span><strong>${daily.sources_ok} of ${daily.sources_total} sources responded ↗</strong>`
+    : "Sources and dates →";
   current = viewFor(route);
   document.title = `${current.title} · ${en.lab.short}`;
   document.querySelectorAll<HTMLAnchorElement>("[data-nav]").forEach((a) => {

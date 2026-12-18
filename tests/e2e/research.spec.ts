@@ -101,7 +101,7 @@ test("the opening spread and research exhibits fit small and large screens @resp
     await expect(page.locator("#page-title")).toBeVisible();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     expect(overflow,route).toBeLessThanOrEqual(1);
-    if(process.env.LAB_PREVIEWS && ["","validation","forage","action","indicators","timelines"].includes(route)){
+    if(process.env.LAB_PREVIEWS && ["","validation","forage","action","indicators","timelines","system","regions","about"].includes(route)){
       await page.screenshot({path:`previews/${route||"home"}-${info.project.name}.jpg`,quality:83});
     }
   }

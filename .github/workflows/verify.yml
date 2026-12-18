@@ -72,31 +72,3 @@ jobs:
           name: layouts
           path: previews/
           retention-days: 3
-  geography:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install pyshp==2.3.1 shapely==2.1.2 pyproj==3.7.2
-      - run: python -u tools/prepare_map.py
-      - run: |
-          python - <<'PY'
-          import json
-          source = json.load(open("data/ontario-map.json"))
-          for key,value in source.items():
-              if key=="divisions":
-                  for uid,d in value.items():
-                      print("shape-json",json.dumps([uid,d]))
-              else:
-                  print("map-json",json.dumps([key,value]))
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: geography
-          path: data/ontario-map.json
-          retention-days: 3

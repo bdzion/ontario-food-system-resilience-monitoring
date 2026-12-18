@@ -1,5 +1,7 @@
-import { fields } from "../ui/landscape";
-import { bindChart, spotlight } from "../ui/trend";
+import { atlas, bindAtlas, mapQuestion, mapState } from "../ui/atlas";
+import { bindBrief, brief } from "../ui/brief";
+import { buildHash } from "../ui/router";
+import { bindChart, spotlight, topics } from "../ui/trend";
 import type { Route } from "../ui/router";
 import { en } from "../lang/en";
 import { enLive } from "../lang/en-live";
@@ -44,16 +46,35 @@ function nowPanel(): string {
 
 export function homeView(route: Route): View {
   const P = enPages.home;
+  const available = topics.filter(([id])=>series(id)?.latest);
+  const current = available.find(([id])=>id===route.params.get("topic"));
+  const map = mapState(route);
+  const indicator = current && enLive.indicators[current[0]];
+  const target = current?.[2] ?? (map.layer==="flow" ? "forage" : en.regions.caseFor[map.active.id]);
+  const links = [["","Ontario map"],...available].map(([id,name])=>{
+    const q = new URLSearchParams(route.params);
+    if (id) q.set("topic",id);
+    else q.delete("topic");
+    return `<a href="${esc(buildHash([],q))}" ${(current?.[0]??"")===id?'aria-current="true"':""}>${esc(name)}</a>`;
+  });
   const html = `
+  <nav class="switcher focus-strip" aria-label="Explore a reading"><span>Explore</span>${links.join("")}</nav>
   <section class="spread" aria-labelledby="page-title">
     <div class="opening">
       <p class="eyebrow">${esc(P.eyebrow)}</p>
       <h1 id="page-title" tabindex="-1">${esc(P.title)}</h1>
       <p class="intro">${esc(P.lede)}</p>
-      <div class="start-links"><a class="btn primary" href="#/system">${esc(P.start)} →</a><a href="#/timelines">Test a scenario</a></div>
-      ${fields}
     </div>
-    ${spotlight(route.params.get("topic"))}
+    ${current ? spotlight(current[0]) : atlas(route,map)}
+    <div class="choices">
+      ${indicator ? `<div class="map-question"><strong>What to check next</strong><p>${esc(indicator.next)}</p><span class="meta">This reading cannot tell us ${esc(indicator.cannot.charAt(0).toLowerCase()+indicator.cannot.slice(1))}</span></div>` : mapQuestion(route,map)}
+      <div class="start-links"><a class="btn primary" href="#/system">${esc(P.start)} →</a><a href="#brief-title" data-jump="brief-title">Test a decision ↓</a></div>
+    </div>
+  </section>
+  ${brief(route,target)}
+  <section class="band why" aria-labelledby="why-title">
+    <div class="band-head"><p class="eyebrow">Ontario decision support</p><h2 id="why-title">${esc(P.whyTitle)}</h2><p>${esc(P.why[0])}</p></div>
+    <div class="band-body">${P.why.slice(1).map((x) => `<p>${esc(x)}</p>`).join("")}<p><a href="#/about">What the Lab could do with partners →</a></p></div>
   </section>
   ${nowPanel()}
   <section class="research-paths" aria-label="Test the evidence">
@@ -67,10 +88,6 @@ export function homeView(route: Route): View {
       .join("")}</ul>
   </section>
 
-  <section class="band why" aria-labelledby="why-title">
-    <div class="band-head"><p class="eyebrow">The gap we would close</p><h2 id="why-title">${esc(P.whyTitle)}</h2><p>${esc(P.why[0])}</p></div>
-    <div class="band-body">${P.why.slice(1).map((x) => `<p>${esc(x)}</p>`).join("")}<p><a href="#/about">What the Lab can do →</a></p></div>
-  </section>
 
   <section aria-labelledby="steps-title">
     <div class="section-top"><h2 id="steps-title">${esc(P.stepsTitle)}</h2><p>${esc(P.stepsIntro)}</p></div>
@@ -79,7 +96,7 @@ export function homeView(route: Route): View {
       .join("")}</ol>
   </section>
 
-  <div class="home-foot">
+  <details class="home-guide"><summary>Key terms, evidence labels and who is behind the Lab</summary><div class="home-foot">
     <section aria-labelledby="terms-title">
       <h2 id="terms-title">${esc(P.termsTitle)}</h2>
       <dl class="terms-dl">${P.terms.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
@@ -96,6 +113,6 @@ export function homeView(route: Route): View {
       <ul>${P.not.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <p>${esc(P.contact)}: <a href="mailto:${esc(en.foot.email)}">${esc(en.foot.email)}</a></p>
     </section>
-  </div>`;
-  return { title: en.lab.full, crumbs: [], html, nav: "home", mount: bindChart };
+  </div></details>`;
+  return { title: en.lab.full, crumbs: [], html, nav: "home", mount(root) { bindAtlas(root); bindChart(root); bindBrief(root); } };
 }

@@ -1,3 +1,4 @@
+import { atlas, bindAtlas, mapState } from "../ui/atlas";
 import { en } from "../lang/en";
 import { regions, type RegionRow } from "../data";
 import { fmtDate, fmtNum } from "../lib/format";
@@ -54,13 +55,14 @@ function detail(r: RegionRow): string {
 
 export function regionsView(route: Route): View {
   const rs = regions();
-  const pick = route.params.get("p") ?? "Peterborough";
-  const r = rs.find((x) => x.profile === pick) ?? rs[0];
+  const state = mapState(route);
+  const r = rs.find(x=>x.profile===state.active.id)!;
   const html = `
-    <h1 id="page-title" tabindex="-1">${esc(R.title)}</h1>
-    <p class="lede">${esc(R.intro)}</p>
-    <p class="meta">${esc(R.noMap)}</p>
-    <div class="stage-layout">
+    <div class="regional-intro">
+      <section>
+        <p class="eyebrow">Ontario · Regional profiles</p>
+        <h1 id="page-title" tabindex="-1">${esc(R.title)}</h1>
+        <p class="lede">${esc(R.intro)}</p>
       <nav aria-label="${esc(R.pick)}">
         <h2 class="small-h">${esc(R.pick)}</h2>
         <ul class="stage-list">${rs
@@ -70,8 +72,13 @@ export function regionsView(route: Route): View {
           )
           .join("")}</ul>
       </nav>
-      ${panel("regional profile", () => detail(r))}
+        <p class="meta">${esc(R.mapScope)}</p>
+        <a href="#region-title" data-jump="region-title">Read the ${esc(r.profile)} profile ↓</a>
+      </section>
+      ${atlas(route,state)}
     </div>
+    <div class="regional-tabs"><a href="${esc("#/?layer=hay&p="+encodeURIComponent(r.profile))}">Compare hay yields →</a><a href="#/?layer=flow">Explore river gauges →</a></div>
+    ${panel("regional profile", () => detail(r))}
     <details class="table-alt" open>
       <summary>${esc(R.coverageTitle)}</summary>
       ${panel("regional coverage", () => `<div class="table-wrap"><table>
@@ -81,5 +88,5 @@ export function regionsView(route: Route): View {
           .join("")}</tbody></table></div>
         <p class="meta">${esc(R.cornNote)} ${cite([37])}</p>`)}
     </details>`;
-  return { title: R.title, crumbs: [[R.title, "#/regions"], [r.profile]], html, nav: "system", reset: () => go(["regions"]) };
+  return { title: R.title, crumbs: [[R.title, "#/regions"], [r.profile]], html, nav: "regions", mount: bindAtlas, reset: () => go(["regions"]) };
 }

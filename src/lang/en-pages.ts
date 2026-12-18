@@ -17,7 +17,7 @@ export const enPages = {
   home: {
     eyebrow: "Ontario · Research prototype",
     title: "Can Ontario’s food supply withstand a shock?",
-    lede: "Follow the pressure from farm to household. See what could run short, how much time is left and when acting early might help.",
+    lede: "Choose a place or a price. See where pressure is building, what could run short and how much time there may be to act.",
     start: "Start with step 1",
     tiles: [
       ["More than $52.8 billion", "Agri-food's contribution to Ontario's economy, 2025", 1],
@@ -27,9 +27,9 @@ export const enPages = {
     ] as [string, string, number][],
     whyTitle: "Why a lab, and why now",
     why: [
-      "Ontario already collects a great deal of information about its food system. Crop reports, drought notices, price surveys and industry contacts tell officials when pressure is building.",
-      "What is harder to see is how much time is left. When a dry summer hits, the question that matters to a cattle farmer is not whether it is dry. It is whether hay can be bought and delivered before the barn runs out. The same is true for a grain elevator in a wet harvest or a buyer waiting on a late order.",
-      "We think that gap, between the first warning and the last day a fix can still arrive, is where earlier action could prevent the most harm. The Lab would test that idea with the Ontario Ministry of Agriculture, Food and Agribusiness and its partners.",
+      "Ontario tracks crops, water and prices. Those figures can prompt a call, but they rarely tell a farmer how long the feed will last or a buyer when to book a truck.",
+      "With a small team and data agreements, the Lab could help the Ontario Ministry of Agriculture, Food and Agribusiness (OMAFA) and local partners check reserves, delivery times and costs before options close.",
+      "A provincial briefing could show where help is time-sensitive, who can act and what remains uncertain. Following each decision would show whether acting sooner prevented losses and who benefited.",
     ],
     stepsTitle: "Follow the food system",
     stepsIntro: "Read them in order, or go straight to the one you need.",

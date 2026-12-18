@@ -49,7 +49,7 @@ test.describe("routes", () => {
     await expect(page.locator("h1")).toContainText("Can Ontario’s food supply withstand a shock?");
     await expect(page.locator(".site-name")).toContainText("Ontario Food System Resilience Lab");
     await expect(page.locator(".btn.primary")).toHaveText(/Start with step 1/);
-    await expect(page.locator(".site-nav a")).toHaveText([/The system/, /The indicators/, /The threats/, /Possible timelines/, "Evidence", "About the Lab"]);
+    await expect(page.locator(".site-nav a")).toHaveText(["Overview", /The system/, /The indicators/, /The threats/, /Possible timelines/, "Regions", "Evidence", "About the Lab"]);
     await expect(page.locator(".steps-home li")).toHaveCount(4);
     await expect(page.locator(".figures li")).toHaveCount(4);
     await expect(page.locator(".band.why")).toContainText("Why a lab");

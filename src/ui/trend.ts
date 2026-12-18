@@ -5,7 +5,7 @@ import { periodText, valueText } from "../lib/indicators";
 import { toCsv } from "../lib/csv";
 import { download, esc } from "./dom";
 
-const topics = [
+export const topics = [
   ["cpi_food_stores_on", "Groceries", "produce"],
   ["diesel_tor", "Diesel", "north"],
   ["fipi_feed_on", "Feed", "forage"],
@@ -64,7 +64,6 @@ export function spotlight(requested: string | null): string {
   const change = s.change_pct;
   const headline = change === null ? "—" : (change > 0 ? "+" : "") + change.toFixed(1) + "%";
   return `<section class="spot" aria-labelledby="spot-title" data-topic="${id}">
-    <nav class="switcher" aria-label="Explore a reading">${available.map(([key,title])=>`<a href="#/?topic=${key}" ${id===key?'aria-current="true"':""}>${title}</a>`).join("")}</nav>
     <h2 id="spot-title">${esc(enLive.indicators[id].title)}</h2>
     <div class="spot-number"><strong>${headline}</strong><span>${periodText(s.freq,last.t)}<br>${change === null ? "No year comparison" : "compared with a year earlier"}</span></div>
     <p class="plot-unit">${esc(s.unit)} · ${s.freq} levels</p>
