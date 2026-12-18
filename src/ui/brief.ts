@@ -4,6 +4,7 @@ import { series, sourceStatus } from "../data/live";
 import { en } from "../lang/en";
 import { enLive } from "../lang/en-live";
 import { changeText, periodText } from "../lib/indicators";
+import { qty } from "../lib/format";
 import { facts } from "../lib/timeline";
 import { esc } from "./dom";
 import { buildHash, type Route } from "./router";
@@ -32,10 +33,10 @@ export function brief(route:Route, preferred?:string):string {
   const f = facts(c);
   const unit = en.cases[id].unitShort;
   const limit = f.first ?? f.due;
-  const quantity = (n:number)=>n.toLocaleString("en-CA")+" "+unit;
+  const quantity = (n:number)=>qty(n,unit);
   const paths = [["early","Act early"],["wait","Wait"],["fails","Backup fails"]] as const;
   const worst = Math.max(1,...paths.map(([k])=>f.outcomes[k].unmet));
-  const premise = c.model==="daily_stock" ? `${quantity(c.stock!)} in reserve, ${c.daily_need} ${c.daily_need===1 && unit==="tonnes" ? "tonne" : unit} used per day`
+  const premise = c.model==="daily_stock" ? `${quantity(c.stock!)} in reserve, ${quantity(c.daily_need!)} used per day`
     : `${quantity(c.regular!)} available for an order of ${quantity(c.demand!)}`;
   return `<section class="decision-demo" aria-labelledby="brief-title">
     <div class="brief-head">
