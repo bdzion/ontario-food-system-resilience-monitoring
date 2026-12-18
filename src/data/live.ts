@@ -89,7 +89,20 @@ export interface HayCounty {
   pct_of_baseline: number | null;
 }
 
+export interface ObservedPair {
+  seen: string;
+  current: Point;
+  prior: Point;
+}
+
+export interface ObservationMonth {
+  month: string;
+  farm_total_on?: ObservedPair;
+  cpi_food_stores_on?: ObservedPair;
+}
+
 export interface Release {
+  observations?: ObservationMonth[];
   schema_version: number;
   release_id: string;
   generated_at: string;

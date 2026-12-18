@@ -121,3 +121,25 @@ def test_partial_outage_labels_only_the_missing_gauge(monkeypatch):
     monkeypatch.setitem(B.CONNECTORS, "rivers", lambda sid: now)
     release = B.build(old, {"ON-12"})
     assert release["rivers"]["stations"] == [{"station": x}, {"station": y, "retained": True}]
+
+
+def test_monthly_snapshot_never_backfills_or_replaces_a_closed_month():
+    from datetime import datetime, timezone
+    statuses = [{"id": "ON-18", "status": "ok"}]
+    source = {"farm_total_on": {"source": "ON-18", "points": [
+        {"t": "2025-09-01", "v": 100, "released": "2026-12-07"},
+        {"t": "2026-09-01", "v": 109, "released": "2026-12-07"}]}}
+    def collect(previous, month, day):
+        now = datetime(2026, month, day, tzinfo=timezone.utc)
+        return B.capture_month({"observations": previous}, source, statuses, now)
+    assert collect([], 12, 1) == []
+    first = collect([], 12, 8)
+    assert first[0]["month"] == "2026-12"
+    assert first[0]["farm_total_on"]["current"]["v"] == 109
+    statuses[0]["status"] = "stale"
+    assert collect(first, 12, 10) == first
+    statuses[0]["status"] = "ok"
+    revised = {"farm_total_on": {"source": "ON-18", "points": [
+        {"t": "2025-09-01", "v": 100, "released": "2027-01-04"},
+        {"t": "2026-09-01", "v": 112, "released": "2027-01-04"}]}}
+    assert B.capture_month({"observations": first}, revised, statuses, datetime(2027, 1, 5, tzinfo=timezone.utc)) == first

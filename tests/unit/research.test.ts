@@ -1,3 +1,4 @@
+import { forward, revised } from "../../src/lib/observations";
 import { foragePairs, forageScore } from "../../src/lib/forage";
 import type { River, HayCounty } from "../../src/data/live";
 import { expect, it } from "vitest";
@@ -55,4 +56,13 @@ it("uses only earlier local hay records and excludes exact boundary ties",()=>{
   expect(forageScore(pairs,40).falseAlarms).toBe(1);
   expect(foragePairs(river,{...county, county:"B"})).toEqual([]);
   expect(foragePairs(river,{...county, history:county.history!.slice(1)})).toEqual([]);
+});
+
+it("matches a prospective outcome by the exact target month and keeps the revised comparison separate",()=>{
+  const pair={seen:"2026-12-18T04:00:00Z",current:{t:"2026-09-01",v:110},prior:{t:"2025-09-01",v:100}};
+  const later={seen:"2027-04-22T00:00:00Z",current:{t:"2027-03-01",v:105},prior:{t:"2026-03-01",v:100}};
+  const track=[{month:"2026-12",farm_total_on:pair},{month:"2027-04",cpi_food_stores_on:later}];
+  expect(forward(track,3)[0]).toMatchObject({signal:10,target:"2027-03",value:5});
+  expect(forward(track,6)[0].value).toBeNull();
+  expect(revised([pair.prior,pair.current],[later.prior,later.current],3,10)[0]).toMatchObject({above:true,elevated:true});
 });

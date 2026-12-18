@@ -140,6 +140,9 @@ test("the selected signal is carried to the paired subset and denominator",async
     await expect(page.locator("#signal")).toHaveValue(key);
     const panel = page.locator(".result-panel,.notice").first();
     await expect(panel).toBeVisible();
-    console.log("Matched months",key,(await panel.innerText()).slice(0,148));
+    if(key==="farm" && await page.locator('[data-view="validation"] #revised').count()){
+      await expect(page.locator("#revised tbody tr")).toHaveCount(2);
+      await expect(content(page)).toContainText("Prospective check");
+    }
   }
 });

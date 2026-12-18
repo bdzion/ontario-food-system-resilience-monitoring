@@ -16,7 +16,7 @@ import math
 from datetime import date, timedelta
 from pathlib import Path
 
-from .core import SourceError, config, iso, utc_now
+from .core import SourceError, config, iso, utc_now, month_back
 from .connectors import eccc, omafa, others, statcan, provincial
 
 FREQ = {
@@ -84,6 +84,32 @@ def age_days(latest_period: str | None, today: date) -> int | None:
         return None
 
 
+def capture_month(previous: dict, series: dict, statuses: list, now) -> list:
+    """Retain as-seen price pairs without filling any earlier decision month.
+
+    A month is open for updates only until its UTC boundary. The independent
+    grocery record can become a future outcome even if farm prices are absent.
+    """
+    snapshots = {m["month"]: dict(m) for m in previous.get("observations", [])}
+    today = now.date()
+    month = today.strftime("%Y-%m")
+    slot = snapshots.get(month, {"month": month})
+    ok = {s["id"] for s in statuses if s.get("status") == "ok"}
+    for key, lag in [("farm_total_on", 3), ("cpi_food_stores_on", 1)]:
+        s = series.get(key)
+        if not s or s["source"] not in ok:
+            continue
+        points = {p["t"]: p for p in s["points"]}
+        pair = [points.get(month_back(today, offset).isoformat()) for offset in (lag, lag+12)]
+        if not all(p and p.get("released") and p["released"] <= today.isoformat()
+                   and p.get("v") is not None and p["v"] > 0 for p in pair):
+            continue
+        slot[key] = {"seen": iso(now), "current": pair[0], "prior": pair[1]}
+    if len(slot) > 1:
+        snapshots[month] = slot
+    return [snapshots[k] for k in sorted(snapshots)]
+
+
 def build(previous: dict | None = None, only: set[str] | None = None) -> dict:
     now = utc_now()
     today = now.date()
@@ -131,6 +157,7 @@ def build(previous: dict | None = None, only: set[str] | None = None) -> dict:
 
     return {
         "schema_version": 1,
+        "observations": capture_month(previous or {}, series, statuses, now),
         "release_id": now.strftime("%Y%m%dT%H%MZ"),
         "generated_at": iso(now),
         "sources_ok": sum(1 for s in statuses if s["status"] == "ok"),

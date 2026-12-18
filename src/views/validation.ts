@@ -1,3 +1,4 @@
+import { farmReview } from "./farm";
 import { market, quoteMeta } from "../data";
 import { release, series } from "../data/live";
 import { assess, monthly, outcome, signals, weekly, type Signal, type Pair } from "../lib/validation";
@@ -50,7 +51,8 @@ export function validationView(route: Route): View {
   const decision = wk ? "Check supply and ask for a firm quote before reserving stock." : "Check orders, household budgets and local access before treating a price signal as a supply problem.";
   const byGroup = wk ? Object.entries(quoteMeta().series).map(([k,v])=>scoreRow(v.commodity,rows.filter(x=>x.series===k),cut)).join("") :
     (period==="all"||period==="below" ? scoreRow("Before 2020",rows.filter(x=>x.decision<"2020"),cut)+scoreRow("2020 onwards",rows.filter(x=>x.decision>="2020"),cut) : "");
-  const body = !rows.length ? `<div class="notice"><h2>No eligible comparisons</h2><p>Dates, values or release records are missing for this selection. The fixed Toronto sample is available even when the daily data cannot be loaded.</p><a href="#/validation?signal=quotes">Open the Toronto test →</a></div>` :
+  const farm = signal==="farm"?farmReview(r,horizon,cut):null;
+  const body = !rows.length ? `<div class="notice"><h2>No eligible comparisons</h2><p>${farm?.html?"No pair met all the release-date and sample requirements. The warning score is unavailable. See the separate revised comparison and prospective check below.":"No observations met the date, sample and data requirements. The fixed Toronto sample is available even when the daily data cannot be loaded."}</p><a href="#/validation?signal=quotes">Open the Toronto test →</a></div>` :
     `<div class="result-panel">
       <p class="folio">${esc(tag)} · ${fmtDate(rows[0].decision)} to ${fmtDate(rows[rows.length-1].decision)}</p>
       <h2>${x.flags?`${x.tp} of ${x.flags} warning${x.flags===1?"":"s"} ${x.tp===1?"was":"were"} followed by the specified outcome.`:"The rule issued no warnings."}</h2>
@@ -79,7 +81,8 @@ export function validationView(route: Route): View {
     <p class="rule">${esc(rule)}</p>
     ${!wk && full.length ? `<p class="meta">Based on ${full.length} eligible decision months across the full period. ${trial.omitted.missing + trial.omitted.unpublished} months excluded for gaps or publication timing. ${trial.omitted.pending} awaiting follow-up.</p>` : ""}
     ${body}
-    <h2>What this test can establish</h2>
+    ${farm?.html??""}
+    <h2>What the publication-date test can establish</h2>
     ${wk ? `<p>Toronto wholesale asking prices for three Ontario products. We compare three adjacent Monday to Friday weeks, each with five quoted midpoints. The signal uses the first two weeks. The third week determines the outcome. ${cite([41,42])}</p>
       <p>Quote dates stand in for availability. Publication times and completed sales are unavailable. A missing day excludes the affected window. This fixed December 2026 sample tests price continuation only.</p>
       <a href="#/evidence?panel=screen&t=${cut}">See the original screen and source files →</a>` :
@@ -91,6 +94,7 @@ export function validationView(route: Route): View {
     <a class="btn primary" href="#/action${wk?"?trigger="+cut:""}">What did acting early change? →</a>`;
   return {title:heading,nav:"evidence",crumbs:[[heading]],html,mount(root) {
     bindPicks(root,"validation");
+    farm?.mount(root);
     root.querySelector("#pairs-download")?.addEventListener("click",()=>download("ontario-warning-"+signal+".csv",
       toCsv(["release","series","sample","decision","signal_period","signal_available","signal_pct","cut_pct","baseline_flag","outcome_period","outcome_pct","target_pct","classification"],
         rows.map(z=>[wk?"2026-12-17":r?.release_id,z.series,period,z.decision,z.input,z.available,z.change,cut,Number(z.baseline),z.outcome,z.result,wk?10:5,outcome(z,cut)]))));

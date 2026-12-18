@@ -35,3 +35,9 @@ Compare percentiles strictly below 10, 25 or 40 against annual yield strictly be
 - [Agricorp annual report 2021–22](https://ero.ontario.ca/public/public_uploads/2023-08/Agricorp-AnnualReport-2022-en.pdf#page=31) records transported feed spending. Administrative expenditure does not measure the losses averted. The evaluation section identifies the remaining comparison data required.
 
 The empirical tables are curated. The daily pipeline updates only the public series, water and hay records and derived comparisons. Keep studies and scenario assumptions under explicit review when new evidence becomes available.
+
+## Revisions and the prospective check
+
+The Farm Product Price Index can have a single release date for several years of revised values. Its dashboard keeps three populations separate. The strict test above requires a usable release date. A second, descriptive table compares the full revised history at identical calendar offsets. It contributes nothing to the strict score. A third table follows observations recorded by the site itself.
+
+On successful collections the pipeline saves a pair of farm index levels for m−3 and m−15 and a pair of grocery levels for m−1 and m−13. It updates only the open UTC month. Each pair includes the collection timestamp and the provider's release dates. Stale collections do not replace the saved pair. The monthly record closes automatically at the next month boundary. For a decision in m and horizon h, the outcome uses the grocery pair in the m+h+1 record. Missing pairs stay unscored. The current month is provisional. Threshold choice remains exploratory, and changing the rule reclassifies the archived observations. This register is held in §observations§ inside the public JSON and retained by the full data release.
