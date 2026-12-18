@@ -95,13 +95,14 @@
   .home-guide { margin-top:1.8rem }
   .home-foot { margin-top:1rem }
   @container (max-width:29rem) {
+    .base-map text { display:none }
     .map-label { padding:.3em .39em; min-height:25px; font-size:clamp(.64rem,3.27cqw,.78rem) }
     .map-fact { right:2%; width:37%; gap:.08rem }
     .layers-nav a { padding-inline:.42rem; font-size:.86rem }
     .atlas figcaption { font-size:.75rem; padding:.6rem .75rem }
   }
   @container (max-width:21rem) {
-    .map-label { min-height:23px; padding:.2em .3em }
+    .map-label { min-height:24px; padding:.2em .3em }
     .map-label::before { width:.46em; height:.46em }
     .map-label { gap:.2em }
     .map-fact strong { font-size:1.07rem }

@@ -268,7 +268,7 @@ export const enLive = {
     alertsNone: "No Ontario alerts were recorded at the last check.",
     alertsNote: "These are the alerts recorded at the time of collection. Check Environment and Climate Change Canada for current warnings. A warning alone cannot establish an effect on farms or deliveries.",
     hayTitle: "Hay harvest by county",
-    hayIntro: (y: number) => `OMAFA's ${y} estimates, compared with the average of the five years before. A poor hay year is the first sign that livestock farms may run short of feed over the winter.`,
+    hayIntro: (y: number) => `OMAFA's ${y} estimates, compared with the average of the five years before. A poor hay year can signal that livestock farms may need extra feed over the winter.`,
     colCounty: "County or district",
     colYield: "Yield (tons per acre)",
     colBase: "Five-year average",
@@ -357,7 +357,7 @@ export const enLive = {
       ["Public institutions", "Grocery prices; household food insecurity; food plant sales", "Use of government programs; needs defined by communities; records of recovery", "Where help is needed and whether it arrived"],
     ],
     mockTitle: "A weekly feed briefing for OMAFA",
-    mockTag: "Example only: invented numbers",
+    mockTag: "Illustration with invented numbers",
     mockIntro: "A county average can hide farms that will run short. With consent, the Lab could compare each farm’s remaining days of feed with its delivery time and report the number facing a gap.",
     mockCols: ["County", "Farms reporting", "Typical days of feed", "Farms below delivery time"],
     mockRows: [

@@ -137,3 +137,18 @@ test("readings and profiles open the matching historical test, threat and timeli
     await page.locator(".mock").screenshot({path:`previews/pilot-${info.project.name}.jpg`,quality:85});
   }
 });
+
+test("an older station reading stays dated and explicitly labelled",async({page})=>{
+  await page.route("**/data/latest.json",async route=>{
+    const response=await route.fetch();
+    const data=await response.json();
+    const st = { station:"02HJ001", name:"Jackson Creek at Peterborough", area:"Peterborough",
+      latest_day:"2025-07-31", current_7day_m3s:1.2, median_m3s:1.6, class:"below", retained:true };
+    data.rivers={latest_period:st.latest_day,stations:[st]};
+    await route.fulfill({response,json:data});
+  });
+  await page.goto("/#/?layer=flow");
+  await expect(page.locator(".map-fact")).toContainText("Retained");
+  await expect(page.locator(".map-fact")).toContainText("2025");
+  await expect(page.locator(".map-question")).toContainText("Retained reading");
+});

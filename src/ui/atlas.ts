@@ -39,9 +39,9 @@ function markers(layer: Layer): Marker[] {
       const group = st?.class ?? "unknown";
       const held = st?.retained || sourceStatus("ON-12")?.status !== "ok";
       const name = st?.name ?? label+" · "+id;
-      const color = held || group === "unknown" ? grey : group.includes("below") ? gold : group.includes("above") ? blue : forest;
+      const color = held || st?.current_7day_m3s == null || group === "unknown" ? grey : group.includes("below") ? gold : group.includes("above") ? blue : forest;
       const value = st?.current_7day_m3s == null ? "No reading" : fmtNum(st.current_7day_m3s,3)+" m³/s";
-      const caption = st?.latest_day ? "7 days to "+fmtDate(st.latest_day) : "Gauge "+id;
+      const caption = st?.latest_day ? (held ? "Retained · " : "")+"7 days to "+fmtDate(st.latest_day) : "Gauge "+id;
       const context = st?.current_7day_m3s == null ? "There is no seven-day mean for this station in this release."
         : `${held ? "Retained reading. " : ""}${enLive.monitor.flow[group]}. ${st.median_m3s == null ? "" : "Seasonal median "+fmtNum(st.median_m3s,3)+" m³/s."} Provisional station data.`;
       const replay = st && ["Peterborough","Thunder Bay"].includes(st.area);
@@ -57,7 +57,7 @@ function markers(layer: Layer): Marker[] {
     const hay = r?.hay?.counties.find(c=>c.county===label);
     const pct = hay?.pct_of_baseline;
     const crop = layer==="hay";
-    const color = !crop ? forest : pct == null ? grey : pct<100 ? gold : forest;
+    const color = !crop ? forest : pct == null || sourceStatus("ON-16")?.status!=="ok" ? grey : pct<100 ? gold : forest;
     const value = crop ? pct == null ? "No estimate" : fmtPct(pct,1) : fmtNum(row.farms)+" farms";
     const caption = crop ? hay ? `${hay.year} yield vs ${hay.year-5}–${hay.year-1} mean${hay.baseline_years===5 ? "" : " ("+hay.baseline_years+" years)"}` : "Hay yield" : row.census_year+" Census of Agriculture";
     const context = crop ? pct==null ? "This release has no comparison for this area."
@@ -103,7 +103,7 @@ export function atlas(route:Route, state:State):string {
   const select = (m:Marker)=>href(route,layer==="flow" ? {gauge:m.id} : {p:m.id});
   const key = layer==="places" ? "Six regional profiles" : layer==="hay" ? "Hay yield as a share of the previous five-year mean" : "Seven-day flow compared with the same season";
   const legend = layer==="places" ? [[forest,"Study area"]] : layer==="hay" ?
-    [[gold,"Below mean"], [forest,"At or above"], [grey,"No estimate"]] :
+    [[gold,"Below mean"], [forest,"At or above"], [grey,"Held or missing"]] :
     [[gold,"Below usual"], [forest,"Usual"], [blue,"Above"], [grey,"Held or missing"]];
   return `<figure class="atlas" aria-label="Ontario · ${key}">
     ${regional ? "" : `<nav class="layers-nav" aria-label="Map layers">${(Object.keys(layers) as Layer[]).map(k=>`<a href="${href(route,{layer:k==="places" ? "" : k})}" ${layer===k?'aria-current="true"':""}>${layers[k]}</a>`).join("")}</nav>`}
