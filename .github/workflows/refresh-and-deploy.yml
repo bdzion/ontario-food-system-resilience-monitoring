@@ -21,6 +21,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    # A retry can leave the earlier Pages archive in the same workflow run.
+    # Pass the name from the build so retrying just the deploy also works.
+    env:
+      PAGES_ARCHIVE: github-pages-${{ github.run_attempt }}
+    outputs:
+      pages_archive: ${{ env.PAGES_ARCHIVE }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,6 +86,7 @@ jobs:
       - run: npm run test:e2e
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ env.PAGES_ARCHIVE }}
           path: dist
 
   deploy:
@@ -91,3 +98,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.pages_archive }}
