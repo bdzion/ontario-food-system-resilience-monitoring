@@ -25,8 +25,23 @@ def read(url):
     return urlopen(Request(url, headers={"User-Agent": "Ontario Food System Resilience Lab research map"}), timeout=110).read()
 
 
+def boundary_bytes():
+    for url in [CD,
+                "https://data.dataforcanada.org/archive/statistics_canada/boundaries/2021/lcd_000b21a_e.zip",
+                "https://data.source.coop/dataforcanada/d4c-datapkg-statistical/archive/statcan/boundaries/2021/lcd_000b21a_e.zip"]:
+        try:
+            print("Reading", url)
+            result = read(url)
+            if result.startswith(b"PK"):
+                print("Boundary file bytes", len(result))
+                return result
+        except OSError as exc:
+            print(exc)
+    raise ValueError("Statistics Canada boundary archive unavailable")
+
+
 def features(url):
-    with zipfile.ZipFile(io.BytesIO(read(url))) as archive:
+    with zipfile.ZipFile(io.BytesIO(boundary_bytes() if url == CD else read(url))) as archive:
         base = next(f[:-4] for f in archive.namelist() if f.lower().endswith(".shp"))
         files = {ext: io.BytesIO(archive.read(base + "." + ext)) for ext in ("shp", "shx", "dbf")}
         projection = archive.read(base + ".prj").decode()
@@ -70,6 +85,7 @@ def build():
         centre = max(pieces(geom), key=lambda p: p.area).representative_point()
         divisions[code] = dict(label=name, anchor=xy(centre.x,centre.y), d=path(geom,2100))
         print("CD", code, name, divisions[code]["anchor"])
+    print("Height", xy(x,y)[1])
     lakes = {}
     water, reproject = features(LAKES)
     for f in water.iterShapeRecords():
