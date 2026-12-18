@@ -102,8 +102,14 @@ function caseBlock(c: Scenario, i: number): string {
     <p class="tl-marks meta">${f.window !== null ? `<span class="win-key">${esc(K.window)}: ${esc(TL.dayLabel(f.window).toLowerCase())}</span>` : ""}${daily && f.first !== null ? ` · <span class="out-key">${esc(K.short)}: ${esc(TL.dayLabel(f.first).toLowerCase())}</span>` : ""}${!daily && f.due !== null ? ` · ${esc(K.short)}: ${esc(TL.dayLabel(f.due).toLowerCase())}` : ""}</p>
     <p class="tl-lesson">${esc(fill(k.lesson, { ...f.vals, eu: amount(c, f.outcomes.early.unmet), wu: amount(c, f.outcomes.wait.unmet) }))}</p>
     <p class="meta">${esc(TL.failsNote)}</p>
+    <div class="try-day">
+      <label for="arrival-${c.id}">Test a different arrival day</label>
+      <input type="range" id="arrival-${c.id}" data-arrival="${c.id}" min="${c.early_day}" max="${Math.max(c.late_day,f.horizon)}" value="${c.late_day}" step="1">
+      <output for="arrival-${c.id}" id="result-${c.id}"></output>
+      <p class="meta">Move the slider to change delivery timing only. The comparison above keeps the original assumptions.</p>
+    </div>
     ${realStrip(c)}
-    <p class="threat-links"><a class="btn" href="#/case/${c.id}">${esc(TL.exercise)} →</a> <span class="meta">${esc(TL.exerciseNote)}</span></p>
+    <p class="threat-links"><a class="btn primary" href="#/case/${c.id}">${esc(TL.exercise)} →</a> <a href="#/case/${c.id}?step=4" class="call-link" id="call-${c.id}">Make the call →</a> <span class="meta">${esc(TL.exerciseNote)}</span></p>
   </article>`;
 }
 
@@ -128,6 +134,7 @@ export function timelinesView(route?: Route): View {
     </section>
     <nav class="jump" aria-label="Threats"><ul>${THREAT_ORDER.map((id, i) => `<li><a href="#/timelines?c=${id}">${i + 1}. ${esc(enPages.threats.cards[id].name)}</a></li>`).join("")}</ul></nav>
     ${THREAT_ORDER.map((id, i) => caseBlock(all.find((x) => x.id === id)!, i)).join("")}
+    <div class="research-paths"><a href="#/validation"><span>Historical validation</span><strong>Check the warning rules →</strong>Compare hits and misses against observed prices.</a><a href="#/action"><span>Empirical assessment</span><strong>Examine the benefits of acting early →</strong>See which outcomes have been measured.</a></div>
     <p class="next-section"><a class="btn primary" href="#/about">${esc(enPages.nav.about)} →</a></p>`;
   return {
     title: TL.title,
@@ -135,6 +142,22 @@ export function timelinesView(route?: Route): View {
     html,
     nav: "timelines",
     mount: (root) => {
+      root.querySelectorAll<HTMLInputElement>("[data-arrival]").forEach(input=>{
+        const c = all.find(row=>row.id===input.dataset.arrival)!;
+        const display = root.querySelector<HTMLElement>("#result-"+c.id)!;
+        const link = root.querySelector<HTMLAnchorElement>("#call-"+c.id)!;
+        const update = () => {
+          const d = input.valueAsNumber;
+          const result = runOnce(paramsOf(c),d);
+          if(result.kind === "missing") return;
+          const remaining = { unmet:result.unmet, days: result.kind==="daily" ? result.missedDays.length : 0 };
+          display.textContent = "Day "+d+" · "+resultText(c,remaining);
+          link.href = "#/case/"+c.id+"?step=4&late_day="+d;
+          input.setAttribute("aria-valuetext",display.textContent);
+        };
+        input.addEventListener("input",update);
+        update();
+      });
       if (!target) return;
       const el = root.querySelector<HTMLElement>(`#tl-${CSS.escape(target)}`);
       if (el) requestAnimationFrame(() => el.scrollIntoView());

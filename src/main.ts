@@ -15,6 +15,8 @@ import { visionView } from "./views/vision";
 import { loadRelease } from "./data/live";
 import { enLive } from "./lang/en-live";
 import { changeView } from "./views/change";
+import { validationView } from "./views/validation";
+import { actionView } from "./views/action";
 import { evidenceView } from "./views/evidence";
 import { partnershipView } from "./views/partnership";
 import { systemView } from "./views/system";
@@ -58,6 +60,10 @@ function viewFor(route: Route): View {
       return visionView();
     case "change":
       return changeView(route);
+    case "validation":
+      return validationView(route);
+    case "action":
+      return actionView(route);
     case "evidence":
       return evidenceView(route);
     case "partnership":
@@ -98,7 +104,7 @@ function shell(): void {
 }
 
 let current: View | null = null;
-let pageKey = "";
+let pageKey = "__initial__";
 
 function keyOf(route: Route): string {
   return route.path.join("/") + (route.path[0] === "case" ? `#${route.params.get("step") ?? "1"}` : "");
@@ -146,7 +152,7 @@ function render(rerender = false): void {
     el?.focus({ preventScroll: true });
   } else {
     window.scrollTo(0, 0);
-    if (pageKey) document.getElementById("page-title")?.focus({ preventScroll: true });
+    if (pageKey !== "__initial__") document.getElementById("page-title")?.focus({ preventScroll: true });
   }
   pageKey = key;
 }

@@ -95,7 +95,7 @@ const defaultOf = (c: Scenario, f: Field): number | null => ((c as unknown as Re
 
 function readState(c: Scenario, route: Route): State {
   const p = route.params;
-  const step = Math.min(STEPS, Math.max(1, Number(p.get("step")) || 1));
+  const step = Math.min(STEPS, Math.max(1, Math.trunc(Number(p.get("step"))) || 1));
   const values: State["values"] = {};
   for (const f of fieldsOf(c)) {
     const raw = p.get(f);
@@ -770,7 +770,8 @@ export function caseView(route: Route): View {
     </header>
     ${stepper(c, s)}
     <div class="step-body" data-step="${s.step}">${panel("decision", () => bodies[s.step - 1](c, s))}</div>
-    ${stepNav(c, s)}`;
+    ${stepNav(c, s)}
+    ${[5,6].includes(s.step)?`<aside class="evidence-check"><strong>What could we verify?</strong> These outcomes use assumed stocks and delivery times. <a href="#/action">Compare them with observed evidence →</a> <a href="#/validation?signal=${c.id==="produce"?"quotes":"groceries"}">Review historical price warnings →</a></aside>`:""}`;
 
   const update = (patch: Partial<State>, rerender = true) => {
     const next = { ...s, ...patch, values: { ...s.values, ...(patch.values ?? {}) } };

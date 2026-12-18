@@ -1,0 +1,45 @@
+import { expect, it } from "vitest";
+import { market } from "../../src/data";
+import { assess, monthly, weekly, monthShift } from "../../src/lib/validation";
+import { screen } from "../../src/lib/prices";
+import { effects, purchase } from "../../src/lib/action";
+
+it("reproduces each frozen screen and leaves undefined rates blank",()=>{
+  const m = market();
+  for(const t of [5,10,15,20]){
+    const {n,flags,tp,fp,fn,tn,precision,recall,events} = screen(m.triples,t);
+    expect(assess(weekly(m.triples),t)).toMatchObject({n,flags,tp,fp,fn,tn,precision,recall,events});
+  }
+  expect(assess([],5)).toMatchObject({precision:null,recall:null,falseRate:null,rate:null});
+});
+
+it("uses calendar months, handles exact ties and rejects late revisions on either side of a ratio",()=>{
+  const data = Array.from({length:18},(_,i)=>({t:monthShift("2022-01-01",i),v:i<12?100:i===12?103:105,released:monthShift("2022-01-01",i+1)}));
+  const trial = () => monthly("sample",data,data,1,3,"2023-07-01");
+  expect(trial().rows[0]).toMatchObject({decision:"2023-02-28",outcome:"2023-05-01",event:true,baseline:false});
+  expect(assess(trial().rows,3).tp).toEqual(2);
+  data[0].released = "2023-03-01";
+  expect(trial().rows).toHaveLength(1);
+  data[13].released = "";
+  expect(trial().rows).toHaveLength(0);
+  expect(trial().omitted.unpublished).toBe(2);
+  expect(monthly("sample",data,data.slice(1),1,6,"2023-04-30").rows).toHaveLength(0);
+});
+
+it("never fills a missing month by shifting another observation",()=>{
+  const data = Array.from({length:19},(_,i)=>({t:monthShift("2020-01-01",i),v:i===12?null:150,released:monthShift("2020-01-01",i+1)}));
+  const result=monthly("sample",data,data,1,3,"2021-08-01");
+  expect(result.omitted.missing).toBe(1);
+  expect(result.rows[0].decision).toBe("2021-03-31");
+});
+
+it("charges holding costs on triggered purchases only and uses strictly later prices",()=>{
+  const m=market();
+  const a=purchase(m.triples,m.quotes,"tomatoes-otv-on",10,0);
+  const b=purchase(m.triples,m.quotes,"tomatoes-otv-on",10,1);
+  expect(a.some(x=>x.flag)).toBe(true);
+  expect(a.every(x=>x.start>x.decision && x.end>x.start)).toBe(true);
+  a.forEach((row,i)=>expect(b[i].net).toBeCloseTo(row.flag?row.late-row.early-1:0));
+  expect(effects("Pooled")[0].low).toBeCloseTo(1.456);
+  expect(effects("Bangladesh")[0].low).toBeLessThan(0);
+});

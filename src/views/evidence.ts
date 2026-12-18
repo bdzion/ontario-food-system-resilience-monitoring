@@ -1,3 +1,4 @@
+import { researchNav } from "../ui/research";
 import { en } from "../lang/en";
 import { RELEASE, RELEASE_LABEL, market, rawFiles, sources } from "../data";
 import { holdValue, parseField } from "../lib/calc";
@@ -126,6 +127,7 @@ export function evidenceView(route: Route): View {
   const owners = [...new Set(sources().map((s) => s.owner))].sort();
 
   const html = `
+    ${researchNav("evidence")}
     <h1 id="page-title" tabindex="-1">${esc(E.title)}</h1>
     <p class="lede">${esc(E.intro)}</p>
     <section aria-labelledby="labels-title">
@@ -135,7 +137,7 @@ export function evidenceView(route: Route): View {
 
     ${sourcesPanel()}
 
-    <section aria-labelledby="screen-title" class="screen-box">
+    <section id="screen" aria-labelledby="screen-title" class="screen-box" tabindex="-1">
       <h2 id="screen-title">${esc(E.screenTitle)}</h2>
       <p>${esc(E.screenIntro)} ${cite([41, 42])}</p>
       <fieldset class="seg-control">
@@ -178,11 +180,11 @@ export function evidenceView(route: Route): View {
     title: E.title,
     crumbs: [[E.title]],
     html,
-    nav: "about",
+    nav: "evidence",
     reset: () => go(["evidence"]),
     mount: (root) => {
       const panelId = p.get("panel");
-      if (panelId === "hold" || panelId === "sources") {
+      if (panelId === "hold" || panelId === "sources" || panelId === "screen") {
         const el = root.querySelector<HTMLElement>(`#${panelId}`);
         el?.scrollIntoView();
         el?.focus();
