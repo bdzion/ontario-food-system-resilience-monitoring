@@ -152,3 +152,22 @@ test("an older station reading stays dated and explicitly labelled",async({page}
   await expect(page.locator(".map-fact")).toContainText("2025");
   await expect(page.locator(".map-question")).toContainText("Retained reading");
 });
+
+test("a one-tonne shortfall and changed arrival follow the choice through the brief @responsive",async({page})=>{
+  await page.goto("/#/timelines?c=forage");
+  await page.locator("#arrival-forage").press("ArrowLeft");
+  await expect(page.locator("#result-forage")).toContainText("Day 11 · 1 tonne short, over 1 day");
+  await page.locator("#call-forage").click();
+  const choice = "Wait for delivery on day 11";
+  await page.getByRole("radio",{name:choice}).check();
+  await page.locator('.stepper a[href*="step=5"]').click();
+  await expect(page.locator("table.outcomes tr.mine th")).toContainText(choice);
+  await expect(page.locator("table.outcomes tr.mine td").first()).toHaveText("1 tonne");
+  await expect(page.locator("table.outcomes tr.mine td").last()).toHaveText("1 tonne");
+  await expect(page.locator(".step-body")).not.toContainText("1 tonnes");
+  await page.locator('.stepper a[href*="step=7"]').click();
+  await expect(page.locator(".brief-table tr.mine")).toContainText(choice);
+  await expect(page.locator(".brief-table tr.mine td")).toHaveText("1 tonne");
+  await page.goto("/#/case/dairy?step=4&late_day=4");
+  await expect(page.getByRole("radio",{name:"Wait for receiving space on day 4"})).toBeVisible();
+});

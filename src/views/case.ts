@@ -154,7 +154,17 @@ function params(c: Scenario, s: State): CaseParams {
 
 const hasInvalid = () => Object.keys(invalid).length > 0;
 const unitWord = (c: Scenario) => c.unit;
-const choiceLabel = (c: Scenario, ch: Choice) => en.choiceText[c.id][CHOICES.indexOf(ch)];
+function choiceLabel(c: Scenario, s: State, ch: Choice): string {
+  // A changed arrival date does not imply a particular booking delay.
+  if (ch === "wait") {
+    const p = params(c, s);
+    if (p.late_day !== c.late_day || p.early_day !== c.early_day) {
+      const service = c.id==="grain" || c.id==="dairy" ? "receiving space" : "delivery";
+      return `${p.late_day > p.early_day ? "Wait for" : "Choose"} ${service} on day ${p.late_day}`;
+    }
+  }
+  return en.choiceText[c.id][CHOICES.indexOf(ch)];
+}
 
 /* ---------------- shared pieces ---------------- */
 
@@ -166,7 +176,7 @@ function stepper(c: Scenario, s: State): string {
         const href = buildHash(["case", c.id], stateParams(c, s, { step: n }));
         const cur = n === s.step ? ' aria-current="step"' : "";
         const cls = n < s.step ? "done" : n === s.step ? "current" : "";
-        return `<li class="${cls}"><a href="${esc(href)}"${cur}><span class="n">${n}</span><span class="t">${esc(label)}</span></a></li>`;
+        return `<li class="${cls}"><a href="${esc(href)}" aria-label="${n} ${esc(label)}"${cur}><span class="n">${n}</span><span class="t">${esc(label)}</span></a></li>`;
       })
       .join("")}</ol></nav>`;
 }
@@ -448,9 +458,9 @@ function timingLine(c: Scenario, s: State): string {
   if (c.model === "daily_stock") {
     const fs = p.stock === null || p.daily_need === null ? undefined : firstShortfall(p);
     const first = fs === undefined ? "The stock is unknown, so we cannot work out when it runs short." : fs === null ? "The stock lasts the whole example without a delivery." : `With no delivery, supply first runs short on day ${fs}.`;
-    return `${first} A load secured now arrives on day ${p.early_day}; waiting moves it to day ${p.late_day}.`;
+    return `${first} A load secured now arrives on day ${p.early_day}. The alternative arrival is day ${p.late_day}.`;
   }
-  return `The order is due by day ${p.due_day}. The backup arrives on day ${p.early_day} if ordered now, or day ${p.late_day} if they wait.`;
+  return `The order is due by day ${p.due_day}. The backup arrives on day ${p.early_day} if ordered now. The alternative arrival is day ${p.late_day}.`;
 }
 
 function step4(c: Scenario, s: State): string {
@@ -463,7 +473,7 @@ function step4(c: Scenario, s: State): string {
       <legend>${esc(D.callTitle)}</legend>
       ${CHOICES.map(
         (ch) =>
-          `<label class="choice-card${s.choice === ch ? " on" : ""}"><input type="radio" name="choice" value="${ch}" data-choice ${s.choice === ch ? "checked" : ""}><span>${esc(choiceLabel(c, ch))}</span></label>`,
+          `<label class="choice-card${s.choice === ch ? " on" : ""}"><input type="radio" name="choice" value="${ch}" data-choice ${s.choice === ch ? "checked" : ""}><span>${esc(choiceLabel(c, s, ch))}</span></label>`,
       ).join("")}
     </fieldset>
     <label class="reason" for="reason">${esc(D.reasonLabel)}</label>
@@ -479,7 +489,7 @@ function unmetText(c: Scenario, o: ChoiceOutcome): string {
   const u = en.cases[c.id].unitShort;
   if (o.result.kind === "missing") return "—";
   if (o.range && o.range[0] !== o.range[1]) return `between ${fmtNum(o.range[0])} and ${fmtNum(o.range[1])} ${u}`;
-  return `${fmtNum(o.result.unmet)} ${u}`;
+  return qty(o.result.unmet, u);
 }
 
 function missingText(o: ChoiceOutcome): string | null {
@@ -497,12 +507,12 @@ function outcomesTable(c: Scenario, s: State, outs: ChoiceOutcome[]): string {
   const rows = outs
     .map((o) => {
       const mine = s.choice === o.choice;
-      const label = `${esc(choiceLabel(c, o.choice))}${mine ? ` <span class="tag">${esc(D.chosen)}</span>` : ""}`;
+      const label = `${esc(choiceLabel(c, s, o.choice))}${mine ? ` <span class="tag">${esc(D.chosen)}</span>` : ""}`;
       if (o.result.kind === "missing") return `<tr><th scope="row">${label}</th><td colspan="${daily ? 3 : 2}">${badge("unknown")} ${esc(missingText(o)!)}</td></tr>`;
       if (daily) {
         const r = o.result as DailyResult;
         const missed = r.missedDays.length ? r.missedDays.join(", ") : "none";
-        const end = o.range && o.range[0] !== o.range[1] ? "depends on eligibility" : `${fmtNum(r.endStock)} ${en.cases[c.id].unitShort}`;
+        const end = o.range && o.range[0] !== o.range[1] ? "depends on eligibility" : qty(r.endStock, en.cases[c.id].unitShort);
         return `<tr${mine ? ' class="mine"' : ""}><th scope="row">${label}</th><td>${esc(unmetText(c, o))}</td><td>${esc(o.range && o.range[0] !== o.range[1] ? "range" : missed)}</td><td>${esc(end)}</td></tr>`;
       }
       const r = o.result as DeadlineResult;
@@ -517,7 +527,7 @@ function outcomesTable(c: Scenario, s: State, outs: ChoiceOutcome[]): string {
     ${routineUnmet !== null && s.elig === "unavailable" ? `<p class="meta">${esc(`With the backup removed, every choice leaves ${fmtNum(routineUnmet)} ${c.unit} unmet.`)}</p>` : ""}`;
 }
 
-function dailyStrip(c: Scenario, outs: ChoiceOutcome[]): string {
+function dailyStrip(c: Scenario, s: State, outs: ChoiceOutcome[]): string {
   const first = outs.find((o) => o.result.kind === "daily");
   if (!first) return "";
   const days = (first.result as DailyResult).ledger.length;
@@ -534,7 +544,7 @@ function dailyStrip(c: Scenario, outs: ChoiceOutcome[]): string {
           return `<td class="cell ${state}" title="${esc(text)}">${arr}<span class="sr-only">${esc(text)}</span><span class="left" aria-hidden="true">${fmtNum(r.closing)}</span></td>`;
         })
         .join("");
-      return `<tr><th scope="row">${esc(choiceLabel(c, o.choice))}</th>${cells}</tr>`;
+      return `<tr><th scope="row">${esc(choiceLabel(c, s, o.choice))}</th>${cells}</tr>`;
     })
     .join("");
   return `<figure class="strip-fig">
@@ -555,13 +565,13 @@ function deadlineBars(c: Scenario, s: State, outs: ChoiceOutcome[]): string {
     .map((o) => {
       if (o.result.kind !== "deadline") return "";
       const r = o.result;
-      if (r.demand === 0) return `<div class="bar-row"><span class="bar-label">${esc(choiceLabel(c, o.choice))}</span><span>${esc(D.noDemand)}</span></div>`;
+      if (r.demand === 0) return `<div class="bar-row"><span class="bar-label">${esc(choiceLabel(c, s, o.choice))}</span><span>${esc(D.noDemand)}</span></div>`;
       const pct = (x: number) => `${(100 * x) / r.demand}%`;
       const gap = r.demand - r.credited;
       const arrival = o.choice === "routine" || s.elig === "unavailable" ? null : o.choice === "early" ? p.early_day : p.late_day;
       const note = arrival === null ? "No backup counted." : `Backup ${r.backupOnTime ? "arrives" : "would arrive"} on day ${arrival}, ${r.backupOnTime ? "on time" : `after the day ${p.due_day} deadline`}.`;
       return `<div class="bar-row">
-        <span class="bar-label">${esc(choiceLabel(c, o.choice))}</span>
+        <span class="bar-label">${esc(choiceLabel(c, s, o.choice))}</span>
         <span class="bar" role="img" aria-label="${esc(`${fmtNum(r.regularCredited)} regular, ${fmtNum(r.backupCredited)} backup on time, ${fmtNum(gap)} uncovered, of ${fmtNum(r.demand)} ${c.unit}`)}">
           <span class="seg regular" style="width:${pct(r.regularCredited)}"></span><span class="seg backup" style="width:${pct(r.backupCredited)}"></span><span class="seg gap" style="width:${pct(gap)}"></span>
         </span>
@@ -581,7 +591,7 @@ function summarySentence(c: Scenario, s: State, outs: ChoiceOutcome[]): string {
   return outs
     .map((o) => {
       const m = missingText(o);
-      return `${choiceLabel(c, o.choice)}: ${m ?? `${unmetText(c, o)} unmet`}.`;
+      return `${choiceLabel(c, s, o.choice)}: ${m ?? `${unmetText(c, o)} unmet`}.`;
     })
     .join(" ") + (s.elig === "unavailable" ? " The backup is removed because it shares the failed constraint." : "");
 }
@@ -593,7 +603,7 @@ function resultsRegion(c: Scenario, s: State): string {
   const zeroDemand = c.model === "deadline" && p.demand === 0;
   return `${outcomesTable(c, s, outs)}
     ${zeroDemand ? `<p class="notice">${esc(D.noDemand)}</p>` : ""}
-    ${c.model === "daily_stock" ? dailyStrip(c, outs) : deadlineBars(c, s, outs)}
+    ${c.model === "daily_stock" ? dailyStrip(c, s, outs) : deadlineBars(c, s, outs)}
     <p class="text-alt"><strong>In words:</strong> ${esc(summarySentence(c, s, outs))}</p>`;
 }
 
@@ -601,7 +611,7 @@ function step5(c: Scenario, s: State): string {
   const t = en.cases[c.id];
   return `
     <h2>${esc(D.outcomeTitle)}</h2>
-    <p>${esc(D.outcomeIntro)} ${s.choice ? `${esc(D.chosen)}: <strong>${esc(choiceLabel(c, s.choice))}</strong>.` : esc(D.noChoice)}</p>
+    <p>${esc(D.outcomeIntro)} ${s.choice ? `${esc(D.chosen)}: <strong>${esc(choiceLabel(c, s, s.choice))}</strong>.` : esc(D.noChoice)}</p>
     <div data-region="results">${resultsRegion(c, s)}</div>
     <section class="switch-box" aria-labelledby="sw-title">
       <h3 id="sw-title">${esc(D.sharedTitle)}</h3>
@@ -674,7 +684,7 @@ function brief(c: Scenario, s: State): string {
     ${
       outs.length
         ? `<table class="brief-table"><thead><tr><th scope="col">${esc(D.colChoice)}</th><th scope="col">${esc(D.colUnmet)}</th></tr></thead><tbody>${outs
-            .map((o) => `<tr${s.choice === o.choice ? ' class="mine"' : ""}><th scope="row">${esc(choiceLabel(c, o.choice))}${s.choice === o.choice ? ` (${esc(D.chosen.toLowerCase())})` : ""}</th><td>${esc(missingText(o) ?? unmetText(c, o))}</td></tr>`)
+            .map((o) => `<tr${s.choice === o.choice ? ' class="mine"' : ""}><th scope="row">${esc(choiceLabel(c, s, o.choice))}${s.choice === o.choice ? ` (${esc(D.chosen.toLowerCase())})` : ""}</th><td>${esc(missingText(o) ?? unmetText(c, o))}</td></tr>`)
             .join("")}</tbody></table>`
         : `<p>${esc(en.fixInput)}</p>`
     }
@@ -722,7 +732,7 @@ function comparisonCsv(c: Scenario, s: State): string {
         s.date ?? "",
         c.id,
         o.choice,
-        choiceLabel(c, o.choice),
+        choiceLabel(c, s, o.choice),
         s.choice === o.choice ? "yes" : "no",
         s.elig,
         c.unit,
@@ -836,7 +846,7 @@ export function caseView(route: Route): View {
           if (outs) announce(D.announce(summarySentence(c, s, outs)));
         } else if (el.matches("[data-choice]")) {
           update({ choice: el.value as Choice });
-          announce(`${D.chosen}: ${choiceLabel(c, el.value as Choice)}`);
+          announce(`${D.chosen}: ${choiceLabel(c, s, el.value as Choice)}`);
         }
       });
 

@@ -10,7 +10,7 @@ import { scenarios, type Scenario } from "../data";
 import { THREAT_ORDER } from "../data/links";
 import { runOnce, type DailyResult, type DeadlineResult } from "../lib/calc";
 import { facts, fill, paramsOf, type Facts, type Outcome } from "../lib/timeline";
-import { fmtDate } from "../lib/format";
+import { fmtDate, qty } from "../lib/format";
 import { badge, cite, esc } from "../ui/dom";
 import type { Route } from "../ui/router";
 import type { View } from "./types";
@@ -26,7 +26,7 @@ function arrivalOf(c: Scenario, path: Path): number | null {
 }
 
 function amount(c: Scenario, x: number): string {
-  return `${x.toLocaleString("en-CA")} ${en.cases[c.id].unitShort}`;
+  return qty(x, en.cases[c.id].unitShort);
 }
 
 function resultText(c: Scenario, o: Outcome): string {
