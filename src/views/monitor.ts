@@ -103,7 +103,7 @@ export function monitorView(route: Route): View {
         ? `<section class="sub" aria-labelledby="rivers-title"><h3 id="rivers-title">${esc(L.riversTitle)}</h3><p>${esc(L.riversIntro)}</p>
            <p class="no-print"><button type="button" class="btn" data-live="rivers">${esc(L.liveBtn)}</button> <span class="meta" data-live-status="rivers"></span></p>
            <div data-region="rivers">${riversTable(undefined, true)}</div></section>
-           <section class="sub" aria-labelledby="hay-title"><h3 id="hay-title">${esc(L.hayTitle)}</h3><p>${esc(L.hayIntro(r.hay?.year ?? 0))}</p>${hayTable()}<p><a href="#/forage">Did low July flows flag poor harvests? →</a></p></section>
+           <section class="sub" aria-labelledby="hay-title"><h3 id="hay-title">${esc(L.hayTitle)}</h3>${r.hay ? `<p>${esc(L.hayIntro(r.hay.year))}</p>` : ""}${hayTable()}<p><a href="#/forage">Did low July flows flag poor harvests? →</a></p></section>
            <section class="sub" aria-labelledby="alerts-title"><h3 id="alerts-title">${esc(L.alertsTitle)}</h3>
            <p class="no-print"><button type="button" class="btn" data-live="alerts">${esc(L.liveBtn)}</button> <span class="meta" data-live-status="alerts"></span></p>
            ${alertsBlock()}</section>`
@@ -134,7 +134,7 @@ export function monitorView(route: Route): View {
     <div id="monitor-stages">${stageBlocks}</div>
     ${chainBlock()}
     <p class="meta">${esc(L.liveNote)}</p>
-    <p class="next-section"><a class="btn primary" href="#/threats">Next: 3 · The threats →</a></p>`;
+    <p class="next-section"><a class="btn primary" href="#/threats">Next · 3 · The threats →</a></p>`;
 
   return {
     title: L.title,

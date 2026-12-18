@@ -236,7 +236,7 @@ export const enLive = {
   monitor: {
     title: "The indicators",
     intro: "Search by product, place or source. Each reading shows its own date and a comparison with the previous year where available.",
-    intro2: "Each card shows the latest figure and how it compares with a year earlier. It also says what the figure cannot tell you, and the question we would ask next. An indicator shows where to look. It does not prove that anyone is short of food.",
+    intro2: "A price rise or a low river reading can prompt a local check. Neither tells us how much food a household or farm has left.",
     asOf: (d: string, ok: number, total: number) => `Updated ${d} UTC · ${ok} of ${total} sources reported.`,
     unavailable: "Today's figures could not be loaded. The rest of the site still works.",
     jump: "Jump to",
@@ -247,7 +247,6 @@ export const enLive = {
     published: "published",
     late: "Later than usual",
     stale: "Not updated today; last figure shown",
-    useIn: "See the related threat",
     riversTitle: "River flow compared with earlier years",
     riversIntro: "We compare recent seven-day flow at each gauge with similar dates in earlier years. The length of the record varies by gauge. Low flow is a reason to ask farms about water. Conservation authorities issue official low-water notices.",
     colRiver: "River gauge",

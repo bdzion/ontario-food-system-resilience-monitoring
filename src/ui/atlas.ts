@@ -138,12 +138,13 @@ export function mapQuestion(route:Route, state:State):string {
   const flow = layer==="flow";
   const opts = items.map(m=>`<option value="${href(route,flow?{gauge:m.id}:{p:m.id})}" ${active===m?"selected":""}>${esc(m.name)}</option>`).join("");
   const scenario = flow ? undefined : en.regions.caseFor[active.id];
+  const history = layer==="hay" && ["Peterborough","Thunder Bay"].includes(active.id);
   const tag = layer==="places" ? "Ask local partners" : layer==="hay" ? "Harvest and reserves" : "Seasonal comparison";
   return `<section class="map-question" aria-label="Selected reading">
     <label for="map-select">${flow ? "River gauge" : "Study area"}</label>
     <select id="map-select">${opts}</select>
     <p><strong>${tag}</strong> · ${esc(active.context)}</p>
-    <div class="text-links"><a href="${esc(active.link)}">${active.action} →</a>${scenario?`<a href="#/timelines?c=${scenario}">Try a related scenario →</a>`:""}</div>
+    <div class="text-links"><a href="${esc(active.link)}">${active.action} →</a>${history ? `<a href="${esc(buildHash(["forage"],{area:active.id}))}">Test the July warning →</a>` : scenario?`<a href="#/timelines?c=${scenario}">Try a related scenario →</a>`:""}</div>
   </section>`;
 }
 

@@ -453,6 +453,8 @@ test.describe("threats and timelines", () => {
   test("five threats, each with a status, today's signs and links", async ({ page }) => {
     const problems = await guard(page);
     await page.goto("/#/threats");
+    await expect(page.locator(".threat")).toHaveCount(1);
+    await page.locator("#pick-all").click();
     await expect(page.locator(".threat")).toHaveCount(5);
     await expect(page.locator("#threat-forage")).toContainText("Yes.");
     await expect(page.locator("#threat-produce")).toContainText("Partly.");

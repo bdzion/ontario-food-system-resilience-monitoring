@@ -10,7 +10,7 @@ import { buildHash, type Route } from "./router";
 
 type Topic = Scenario["id"];
 const examples: Record<Topic, [string,string,string,string]> = {
-  forage: ["Livestock feed", "fipi_feed_on", "A producer checks usable hay, daily feed needs and a carrier’s earliest delivery.", "Could a shared delivery reach several farms before feed runs out?"],
+  forage: ["Livestock feed", "fipi_feed_on", "A producer checks usable hay, daily feed needs and a carrier’s earliest delivery.", "Can the next load of hay reach the farm before its reserves run out?"],
   grain: ["Wet grain", "diesel_tor", "An elevator manager checks drying capacity, fuel stocks and space at another site.", "Which elevator could take wet corn before it spoils?"],
   produce: ["Fresh produce", "cpi_fresh_veg_on", "A buyer verifies the unfilled order, a second packer’s stock and the delivery slot.", "Can a public buyer cover an order before the kitchen needs it?"],
   dairy: ["Milk collection", "milk_on", "A dispatcher confirms space at an approved plant and checks tanker availability.", "Can the remaining milk reach a second plant in time?"],
@@ -35,7 +35,7 @@ export function brief(route:Route, preferred?:string):string {
   const quantity = (n:number)=>n.toLocaleString("en-CA")+" "+unit;
   const paths = [["early","Act early"],["wait","Wait"],["fails","Backup fails"]] as const;
   const worst = Math.max(1,...paths.map(([k])=>f.outcomes[k].unmet));
-  const premise = c.model==="daily_stock" ? `${quantity(c.stock!)} in reserve, ${c.daily_need} used per day`
+  const premise = c.model==="daily_stock" ? `${quantity(c.stock!)} in reserve, ${c.daily_need} ${c.daily_need===1 && unit==="tonnes" ? "tonne" : unit} used per day`
     : `${quantity(c.regular!)} available for an order of ${quantity(c.demand!)}`;
   return `<section class="decision-demo" aria-labelledby="brief-title">
     <div class="brief-head">
@@ -69,7 +69,7 @@ export function brief(route:Route, preferred?:string):string {
             return `<div class="demo-bar ${k}"><span>${title}</span><i aria-hidden="true"><i style="width:${100*n/worst}%"></i></i><b>${n===0 ? "None" : quantity(n)}</b></div>`;
           }).join("")}</div>
       </div>
-      <div class="text-links"><a href="#/timelines?c=${id}">Change the arrival day →</a><a href="#/case/${id}">Make the call →</a><a href="#/action">What does the evidence show? →</a></div>
+      <div class="text-links"><a href="#/timelines?c=${id}">Change the arrival day →</a><a href="#/case/${id}?step=4">Make the call →</a><a href="#/action">What does the evidence show? →</a></div>
     </div>
   </section>`;
 }

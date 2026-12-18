@@ -1,4 +1,5 @@
 /** Live reading cards shared by the monitor, home, exercise and region pages. */
+import { en } from "../lang/en";
 import { historyTable } from "./trend";
 import { enLive } from "../lang/en-live";
 import { release, series, sourceStatus, type River } from "../data/live";
@@ -33,7 +34,7 @@ export function indicatorCard(id: string, compact = false, history = false): str
     ${compact ? "" : `<p class="interpret">${esc(c.tell)}</p><details class="ind-more"><summary>${esc(L.cannot)}</summary><dl class="ind-dl"><dt>${esc(L.cannot)}</dt><dd>${esc(c.cannot)}</dd><dt>${esc(L.next)}</dt><dd>${esc(c.next)}</dd></dl></details>`}
     ${sourceLine(s.source)}
     ${history ? historyTable(id) : ""}
-    ${!compact && c.cases?.length ? `<p class="ind-case"><a href="#/case/${esc(c.cases[0])}">${esc(L.useIn)} →</a></p>` : ""}
+    ${!compact && c.cases?.length ? `<p class="ind-case">${c.cases.map(k=>`<a href="#/threats?c=${esc(k)}">${esc(en.cases[k].card)} →</a>`).join(" ")}</p>` : ""}
   </article>`;
 }
 

@@ -53,6 +53,6 @@ export function systemView(route: Route): View {
       <p><a class="btn" href="#/regions">${esc(S.regionsLink)} →</a></p></div>
     </section>
 
-    <p class="next-section"><a class="btn primary" href="#/indicators">Next: 2 · ${esc(enPages.nav.indicators)} →</a></p>`;
+    <p class="next-section"><a class="btn primary" href="#/indicators">Next · 2 · ${esc(enPages.nav.indicators)} →</a></p>`;
   return { title: S.title, crumbs: [[S.title]], html, nav: "system", mount: ex.mount };
 }

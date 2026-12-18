@@ -80,7 +80,7 @@ export function homeView(route: Route): View {
   </section>
   ${nowPanel(current || map.layer==="flow" ? "Ontario" : map.active.id)}
   <section class="research-paths" aria-label="Test the evidence">
-    <a href="#/validation"><span>Evidence 1 · Past warnings</span><strong>Did past warnings come true? →</strong>Go back over the public record: how often a price or river warning was followed by trouble, and how often it was a false alarm.</a>
+    <a href="#/validation"><span>Evidence 1 · Past warnings</span><strong>Did past warnings come true? →</strong>Check how often an earlier price or river reading preceded trouble, how often it raised a false alarm and what the rule missed.</a>
     <a href="#/action"><span>Evidence 2 · Early action</span><strong>Does acting early help? →</strong>What studies from Ontario and abroad show about the benefit of acting sooner, and what is still unknown.</a>
   </section>
   <section class="glance-row" aria-labelledby="econ-title">

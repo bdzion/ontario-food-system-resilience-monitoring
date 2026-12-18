@@ -44,7 +44,7 @@ export function forageView(route: Route): View {
   const html = `${researchNav("validation")}
     ${pageHead({ eyebrow: "Evidence 1 of 2 · River flow and hay", title,
       lede: "A dry summer shows up in rivers before it shows up in the county hay estimates, which OMAFA publishes months later. If low river flow at the end of July tended to come in poor hay years, it could prompt an earlier conversation with livestock farmers about winter feed.",
-      aside: `<h2 class="small-h">The test</h2><p>Flag a year if the average flow for the week ending July 31 was among the lowest for that time of year. Then check whether that county's hay yield was below 80% of its recent average.</p>` })}
+      aside: `<h2 class="small-h">The test</h2><p>Flag a year if the average flow for the week ending July 31 was among the lowest for that time of year. Then check whether that county's hay yield was below 80% of its recent average.</p><div class="text-links"><a href="#/?layer=hay&amp;p=${encodeURIComponent(area)}">See the harvest map →</a><a href="#/regions?p=${encodeURIComponent(area)}">Open regional profile →</a></div>` })}
     <a href="#/validation">Back to the price warnings →</a>
     <div class="controls">${picker("area","County or district",area,areas.map(a=>[a,a]))}${picker("flow","July flow below",cut,cuts.map(t=>[t,t+"th percentile"]))}</div>
     <p class="rule">Flag a year if the seven-day mean flow on July 31 was below the ${cut}th percentile. Compare it with annual hay yield below 80% of its prior average.</p>

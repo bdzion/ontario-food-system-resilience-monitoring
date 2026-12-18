@@ -64,6 +64,8 @@
   .map-note[open] { flex-basis:100% }
   .map-caution { color:var(--soil) }
   .regional-intro > * { min-width:0 }
+  .ind-case a { display:block; margin:.4rem 0 }
+  .regional-intro nav { margin-top:1.1rem }
   .regional-intro .stage-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; margin-bottom:.5rem }
   .regional-intro .stage-list a { height:100%; font-size:.94rem }
   .regional-intro .stage-list .meta { display:none }
@@ -100,7 +102,8 @@
   }
   @container (max-width:21rem) {
     .map-label { min-height:23px; padding:.2em .3em }
-    .map-label::before { display:none }
+    .map-label::before { width:.46em; height:.46em }
+    .map-label { gap:.2em }
     .map-fact strong { font-size:1.07rem }
     .map-fact small { font-size:.64rem }
   }

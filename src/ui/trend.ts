@@ -60,6 +60,7 @@ export function spotlight(requested: string | null): string {
   if (!available.length) return `<aside class="spot"><h2>Ontario readings</h2><p>${esc(enLive.monitor.unavailable)}</p><a href="#/validation?signal=quotes">Explore historical prices →</a></aside>`;
   const [id,,caseId] = available.find(([key])=>key === requested) ?? available[0];
   const s = series(id)!;
+  const check = id==="cpi_food_stores_on" ? "groceries" : id==="diesel_tor" ? "diesel" : null;
   const last = s.latest!;
   const change = s.change_pct;
   const headline = change === null ? "—" : (change > 0 ? "+" : "") + change.toFixed(1) + "%";
@@ -69,7 +70,7 @@ export function spotlight(requested: string | null): string {
     <p class="plot-unit">${esc(s.unit)} · ${s.freq} levels</p>
     ${graph(s,id)}
     <p class="meta">${stamp(s.source)}${last.released ? " · Released " + fmtDate(last.released) : ""}</p>
-    <div class="spot-actions"><a href="#/indicators?item=${id}">Read the indicator →</a><a href="#/case/${caseId}">Try a related case →</a></div>
+    <div class="spot-actions"><a href="#/indicators?item=${id}">Read the indicator →</a>${check ? `<a href="#/validation?signal=${check}">Test past warnings →</a>` : ""}<a href="#/case/${caseId}">Try a related case →</a></div>
   </section>`;
 }
 

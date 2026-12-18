@@ -75,10 +75,14 @@ test("all five demonstrations lead to matching exercises and timelines @responsi
     await page.locator("#example").selectOption({index:i});
     await expect(demo.locator(".brief-body")).toHaveAttribute("data-example",id);
     await expect(demo.locator(".demo-bar")).toHaveCount(3);
-    await expect(demo.getByText("Make the call")).toHaveAttribute("href","#/case/"+id);
+    await expect(demo.getByText("Make the call")).toHaveAttribute("href","#/case/"+id+"?step=4");
     await expect(demo.getByText("Change the arrival day")).toHaveAttribute("href","#/timelines?c="+id);
     await expect(demo).not.toContainText(/undefined|NaN/);
   }
+  await demo.getByText("Make the call").click();
+  await expect(page.locator("[data-choice]")).toHaveCount(3);
+  await page.goBack();
+  await expect(demo.locator(".brief-body")).toHaveAttribute("data-example","north");
   await demo.getByText("Change the arrival day").click();
   await expect(page.locator(".tl-case")).toHaveCount(1);
   await expect(page.locator("#arrival-north")).toBeVisible();
@@ -105,5 +109,31 @@ test("small map and unavailable release retain an explicit missing state",async(
     await expect(page.locator(".map-fact")).toContainText(layer==="places" ? "863 farms" : layer==="hay" ? "No estimate" : "No reading");
     await fit(page);
     await expect(page.locator(".brief-body")).toContainText("No recent comparison");
+  }
+});
+
+test("readings and profiles open the matching historical test, threat and timeline",async({page},info)=>{
+  await page.goto("/#/?topic=diesel_tor");
+  await page.getByText("Test past warnings").click();
+  await expect(page.locator("#signal")).toHaveValue("diesel");
+  await page.goto("/#/indicators?item=diesel_tor");
+  const paths = page.locator("#ind-diesel_tor .ind-case a");
+  await expect(paths).toHaveCount(2);
+  await paths.last().click();
+  await expect(page.locator("#threat-north")).toBeVisible();
+  await page.goto("/#/?layer=hay&p=Thunder+Bay");
+  await page.locator(".map-question").getByText("Test the July warning").click();
+  await expect(page.locator("#area")).toHaveValue("Thunder Bay");
+  await page.getByText("Open regional profile").click();
+  await expect(page.locator("#region-title")).toHaveText("Thunder Bay");
+  await page.getByText("See a related timeline").click();
+  await expect(page.locator("#tl-north")).toBeVisible();
+  await page.goto("/#/about");
+  await page.getByText("See a sample briefing").click();
+  await expect(page.locator(".pilot i")).toHaveCount(36);
+  await expect(page.locator(".pilot .gap")).toHaveCount(9);
+  if(process.env.LAB_PREVIEWS){
+    await mkdir("previews",{recursive:true});
+    await page.locator(".mock").screenshot({path:`previews/pilot-${info.project.name}.jpg`,quality:85});
   }
 });

@@ -48,8 +48,9 @@ function detail(r: RegionRow): string {
       </article>
     </div>
     ${release()?.hay?.counties.some((c) => c.county === r.profile) ? `<section aria-labelledby="hay-now"><h3 id="hay-now">${esc(enLive.monitor.hayTitle)}: ${esc(r.profile)} ${badge("observed")}</h3><p class="meta">${esc(enLive.monitor.hayIntro(release()!.hay!.year))}</p>${hayTable([r.profile, "Ontario"])}</section>` : ""}
+    ${["Peterborough","Thunder Bay"].includes(r.profile) ? `<p><a href="#/forage?area=${encodeURIComponent(r.profile)}">Did July river flows warn of a poor hay harvest in ${esc(r.profile)}? →</a></p>` : ""}
     ${r.profile === "Peterborough" ? `<p class="notice">${esc(R.geoNote)}</p>` : ""}
-    ${caseId ? `<p><a class="btn" href="#/case/${caseId}">${esc(R.toCase)} →</a> <span class="meta">${esc(R.toCaseNote)}</span></p>` : ""}
+    ${caseId ? `<p><a class="btn" href="#/timelines?c=${caseId}">${esc(R.toCase)} →</a> <span class="meta">${esc(R.toCaseNote)}</span></p>` : ""}
   </section>`;
 }
 
