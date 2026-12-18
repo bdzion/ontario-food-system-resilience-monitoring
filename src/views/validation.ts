@@ -44,7 +44,7 @@ export function validationView(route: Route): View {
   const counts = [["Hits",x.tp,"hit"],["False alarms",x.fp,"false"],["Misses",x.fn,"miss"],["Quiet",x.tn,"quiet"]] as const;
   const tag = wk ? "Toronto · Fixed historical sample" : "Ontario · Updated with the data release";
   const rule = wk ? "After a weekly increase of at least "+cut+"%, did the same produce package rise another 10% or more the following week?" :
-    "When "+item.name+" rose at least "+cut+"% year over year, was Ontario grocery inflation at least 5% in the month "+horizon+" months after the decision?";
+    "When "+item.name+" rose at least "+cut+"% year over year, was Ontario grocery inflation at least 5% "+horizon+" months after the decision?";
   const heading = "Historical validation of warning thresholds";
   const caption = wk ? "product-weeks" : "decision months";
   const decision = wk ? "Check supply and ask for a firm quote before reserving stock." : "Check orders, household budgets and local access before treating a price signal as a supply problem.";
@@ -53,8 +53,8 @@ export function validationView(route: Route): View {
   const body = !rows.length ? `<div class="notice"><h2>No eligible comparisons</h2><p>Dates, values or release records are missing for this selection. The fixed Toronto sample is available even when the daily data cannot be loaded.</p><a href="#/validation?signal=quotes">Open the Toronto test →</a></div>` :
     `<div class="result-panel">
       <p class="folio">${esc(tag)} · ${fmtDate(rows[0].decision)} to ${fmtDate(rows[rows.length-1].decision)}</p>
-      <h2>${x.flags?`${x.tp} of ${x.flags} warnings were followed by the specified rise.`:"The rule issued no warnings."}</h2>
-      <p>${x.events?`The rule missed ${x.fn} of ${x.events} events. `:"There were no events in this sample. "}${decision}</p>
+      <h2>${x.flags?`${x.tp} of ${x.flags} warning${x.flags===1?"":"s"} ${x.tp===1?"was":"were"} followed by the specified outcome.`:"The rule issued no warnings."}</h2>
+      <p>${x.events?`The rule missed ${x.fn} of ${x.events} event${x.events===1?"":"s"}. `:"There were no events in this sample. "}${decision}</p>
       <dl class="metrics">${figure("Precision",rate(x.precision),x.tp+" hits / "+x.flags+" warnings")}${figure("Sensitivity",rate(x.recall),x.tp+" hits / "+x.events+" events")}${figure("Event frequency",rate(x.rate),x.events+" events / "+x.n+" "+caption)}${figure("False positive rate",rate(x.falseRate),x.fp+" alarms / "+(x.n-x.events)+" non-events")}</dl>
       <div class="split-bar" aria-hidden="true">${counts.map(([,n,c])=>`<i class="${c}" style="width:${100*n/x.n}%"></i>`).join("")}</div>
       <div class="breakdown">${counts.map(([name,n,c])=>`<span><i class="${c}"></i>${name} <b>${n}</b></span>`).join("")}</div>
@@ -77,6 +77,7 @@ export function validationView(route: Route): View {
       ${picker("cut","Warn at or above",cut,item.cuts.map(c=>[c,c+"%"]))}
       ${wk?"":picker("lead","Look ahead",horizon,[[3,"3 months"],[6,"6 months"]])+picker("period","Decision sample",period,[["all","All eligible months"],["before","Before 2020"],["after","2020 onwards"],["below","Prior inflation below 5%"]])}</div>
     <p class="rule">${esc(rule)}</p>
+    ${!wk && full.length ? `<p class="meta">Based on ${full.length} eligible decision months across the full period. ${trial.omitted.missing + trial.omitted.unpublished} months excluded for gaps or publication timing. ${trial.omitted.pending} awaiting follow-up.</p>` : ""}
     ${body}
     <h2>What this test can establish</h2>
     ${wk ? `<p>Toronto wholesale asking prices for three Ontario products. We compare three adjacent Monday to Friday weeks, each with five quoted midpoints. The signal uses the first two weeks. The third week determines the outcome. ${cite([41,42])}</p>

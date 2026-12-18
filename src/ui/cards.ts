@@ -73,7 +73,7 @@ export function riversTable(stations?: string[], showLive = false): string {
 export function alertsBlock(): string {
   const a = release()?.alerts;
   if (!a) return `<p class="notice">${esc(L.unavailable)}</p>`;
-  return `<div data-region="alerts">${alertsList(a.alerts)}</div><p class="meta">${esc(L.alertsNote)}</p>${sourceLine("ON-13")}`;
+  return `<div data-region="alerts"><p class="meta">Collected ${esc(a.retrieved.replace("T"," ").replace("Z"," UTC"))}</p>${alertsList(a.alerts)}</div><p class="meta">${esc(L.alertsNote)}</p>${sourceLine("ON-13")}`;
 }
 
 export function alertsList(alerts: { name: string; type: string; areas: string[] }[]): string {

@@ -89,7 +89,8 @@ function shell(): void {
     <header>
       <div class="site-head">
         <a class="site-name" href="#/"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="23" fill="#f7d48b"/><g fill="none" stroke="#123f3a" stroke-width="2.5"><path d="M4 28Q25 25 42 39M9 37Q23 29 45 27M14 43L27 34L35 44M25 30V13"/><path fill="#123f3a" d="M25 23Q15 23 15 16Q25 16 25 23M25 19Q36 19 36 12Q25 12 25 19M25 14Q19 10 25 6Q31 10 25 14"/></g></svg><span>${esc(en.lab.short)}<span class="site-sub">${esc(enLive.brand)}</span></span></a>
-        <nav class="site-nav" aria-label="${esc(en.nav.label)}"><ul>${NAV.map(([k, href, label, n]) => `<li><a href="${href}" data-nav="${k}">${n ? `<span class="nav-n" aria-hidden="true">${n}</span>` : ""}${esc(label)}</a></li>`).join("")}</ul></nav>
+        <button id="menu" aria-controls="navigation" aria-expanded="false" type="button">Menu</button>
+        <nav id="navigation" class="site-nav" aria-label="${esc(en.nav.label)}"><ul>${NAV.map(([k, href, label, n]) => `<li><a href="${href}" data-nav="${k}">${n ? `<span class="nav-n" aria-hidden="true">${n}</span>` : ""}${esc(label)}</a></li>`).join("")}</ul></nav>
       </div>
     </header>
     <div class="print-head"><strong>${esc(en.lab.full)}</strong><br>${esc(en.lab.status)}</div>
@@ -132,7 +133,7 @@ function focusToken(): string | null {
 function render(rerender = false): void {
   const route = parseHash();
   const key = keyOf(route);
-  const samePage = rerender || key === pageKey;
+  const samePage = rerender || (key === pageKey && !(route.path[0] === "evidence" && route.params.has("panel")));
   const token = samePage ? focusToken() : null;
   const scroll = window.scrollY;
 
@@ -155,7 +156,7 @@ function render(rerender = false): void {
     el?.focus({ preventScroll: true });
   } else {
     window.scrollTo(0, 0);
-    if (pageKey !== "__initial__") document.getElementById("page-title")?.focus({ preventScroll: true });
+    if (pageKey !== "__initial__" && !(route.path[0]==="evidence" && route.params.has("panel"))) document.getElementById("page-title")?.focus({ preventScroll: true });
   }
   pageKey = key;
 }
@@ -163,6 +164,20 @@ function render(rerender = false): void {
 function init(): void {
   shell();
   installGlobalHandlers();
+  const menu = document.querySelector<HTMLButtonElement>("#menu")!;
+  const toggle = (open: boolean) => {
+    menu.setAttribute("aria-expanded",String(open));
+    menu.textContent = open ? "Close" : "Menu";
+  };
+  menu.addEventListener("click",()=>toggle(menu.getAttribute("aria-expanded")!=="true"));
+  document.querySelector(".site-head")!.addEventListener("click",e=>{
+    if((e.target as Element).closest("a")) toggle(false);
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && menu.getAttribute("aria-expanded")==="true"){
+      toggle(false); menu.focus();
+    }
+  });
   window.addEventListener("hashchange", () => render());
   window.addEventListener("ofl:rerender", () => render(true));
   // The daily release is read once. Pages render as soon as it arrives, or

@@ -59,6 +59,7 @@ test("the examples keep empirical comparisons separate from assumed costs @respo
   await expect(page.locator("#balance")).toContainText("−$3.80");
   await page.locator("#group").selectOption("Nepal");
   await expect(page.locator("#trial .result-panel h3")).toContainText("+8.3");
+  await expect(page.locator("#expense")).toHaveValue("8");
   await page.locator("#product").selectOption("peppers-red-on");
   await expect(page.locator("#replay .result-panel")).toContainText("Red peppers");
   await page.locator("#fee").selectOption("2");
@@ -116,5 +117,29 @@ test("the two forage areas use their own years and scores",async({page})=>{
     console.log("Forage replay",area,await panel.innerText());
     const table=page.locator(".years");
     if(await table.count()) await expect(table.locator("caption")).toContainText(area);
+  }
+});
+
+test("compact navigation and exhibits at 320 pixels",async({page})=>{
+  await page.setViewportSize({width:320,height:750});
+  await open(page,"");
+  const menu=page.locator("#menu");
+  await menu.click();
+  await page.locator('[data-nav="evidence"]').click();
+  await expect(menu).toHaveAttribute("aria-expanded","false");
+  await expect(page.locator("#signal")).toBeVisible();
+  for (const path of ["","indicators","validation","action","forage","timelines","regions","system","about"]){
+    await open(page,path);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),path).toBeLessThanOrEqual(1);
+  }
+});
+
+test("the selected signal is carried to the paired subset and denominator",async({page})=>{
+  for(const key of ["vegetables","farm","diesel"]){
+    await open(page,"validation?signal="+key);
+    await expect(page.locator("#signal")).toHaveValue(key);
+    const panel = page.locator(".result-panel,.notice").first();
+    await expect(panel).toBeVisible();
+    console.log("Matched months",key,(await panel.innerText()).slice(0,148));
   }
 });

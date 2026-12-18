@@ -3,7 +3,7 @@ import { bindChart, spotlight } from "../ui/trend";
 import type { Route } from "../ui/router";
 import { en } from "../lang/en";
 import { enLive } from "../lang/en-live";
-import { release, series } from "../data/live";
+import { release, series, sourceStatus } from "../data/live";
 import { fmtDate, fmtPct } from "../lib/format";
 import { changeText, periodText } from "../lib/indicators";
 import { cite, esc, legend } from "../ui/dom";
@@ -16,22 +16,29 @@ function nowPanel(): string {
   const r = release();
   if (!r) return "";
   const items: [string, string, string][] = [];
+  const note = (id:string) => {
+    const src = sourceStatus(id);
+    if (src?.status === "stale") return "Last good reading · ";
+    if (src?.late) return "Past expected update · ";
+    if (src?.note) return "Partial coverage · ";
+    return "";
+  };
   const g = series("cpi_food_stores_on");
-  if (g?.latest) items.push([H.groceries, changeText(g.change_pct).replace(/ from a year earlier$/, ""), `${periodText(g.freq, g.latest.t)}, against a year earlier`]);
+  if (g?.latest) items.push([H.groceries, changeText(g.change_pct).replace(/ from a year earlier$/, ""), note(g.source)+`${periodText(g.freq, g.latest.t)}, year over year`]);
   const pb = r.hay?.counties.find((c) => c.county === "Peterborough");
-  if (pb?.pct_of_baseline != null) items.push([H.hay, fmtPct(pb.pct_of_baseline, 0), H.hayShare("", pb.year).trim()]);
+  if (pb?.pct_of_baseline != null) items.push(["Peterborough hay yield", fmtPct(pb.pct_of_baseline, 0), note("ON-16")+H.hayShare("", pb.year).trim()]);
   const st = r.rivers?.stations ?? [];
   if (st.length) {
     const valid = st.filter(s=>s.class!=="unknown");
     const low = valid.filter((s) => s.class === "below" || s.class === "much_below").length;
-    if (valid.length) items.push([H.rivers, H.riversOf(low, valid.length), `last seven days, to ${fmtDate(r.rivers!.latest_period)}`]);
+    if (valid.length) items.push([H.rivers, H.riversOf(low, valid.length), note("ON-12")+`seven-day means to ${fmtDate(r.rivers!.latest_period)}`]);
   }
-  if (r.alerts) items.push(["Weather alert types at update", String(r.alerts.alerts.length), `${H.alertsCount(r.alerts.alerts.length)} on ${fmtDate(r.generated_at.slice(0, 10))}`]);
+  if (r.alerts) items.push(["Weather alert types at update", String(r.alerts.alerts.length), note("ON-13")+`recorded ${fmtDate(r.alerts.retrieved.slice(0,10))} UTC`]);
   return `<aside class="now" aria-labelledby="now-title">
     <h2 id="now-title">Ontario readings · ${fmtDate(r.generated_at.slice(0,10))} UTC</h2>
     <dl class="now-list">${items.map(([k, v, note]) => `<div><dt>${esc(k)}</dt><dd><span class="now-v">${esc(v)}</span><span class="meta">${esc(note)}</span></dd></div>`).join("")}</dl>
     <p class="meta">${r.sources_ok} of ${r.sources_total} sources reported. <a href="#/evidence?panel=sources">Check dates and gaps</a></p>
-    <p><a href="#/indicators">${esc(enPages.home.nowMore)} →</a></p>
+    <p class="now-more"><a href="#/indicators">Explore all indicators →</a></p>
   </aside>`;
 }
 

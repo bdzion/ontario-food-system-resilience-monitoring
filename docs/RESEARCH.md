@@ -1,0 +1,37 @@
+# Reviewing a warning and evaluating an action
+
+## What changed in the interface
+
+The former opening gave a mission statement, four readings, a glossary and four economic figures similar weight. The indicators page required readers to scan every stage. A fixed price screen sat among references, separated from the decisions it might inform. A reader could easily take the difference between two invented deliveries for an observed benefit.
+
+The opening now leads with a question and one selectable chart. The catalogue can be filtered by stage or searched by product, place and source. All five timelines pass a selected arrival day into the waiting option. An evidence menu connects historical tests, action studies and the methods archive. Descriptions distinguish public readings, retrospective comparisons, estimated effects and exercises. The six regional profiles and earlier deep links remain available.
+
+## Reproducing a comparison
+
+1. Record the code commit, all hash parameters, and the release ID printed with the results. Save `data/latest.json` from the deployed site. The `data` branch stores a dated archive and a full file for fallback. A new run on the same UTC day can replace the archive entry. Use the matching branch commit for an earlier run.
+2. For an exact reconstruction place that JSON in `public/data/latest.json`, run `npm ci` and `npm run build`, then serve the built site using `node scripts/serve.mjs`. Reopen the saved hash and compare the CSV. Exercise assumptions, historical quotes and study coefficients are versioned with the code.
+3. Run `npm run verify`, `npm test` and `npm run test:e2e`. Pipeline tests run with `python -m pytest -q` in `pipeline`. The frozen price comparisons must match the independent, integer-based price screen for every cutoff.
+
+## Price warnings
+
+Statistics Canada tables 18-10-0004-01, 18-10-0001-01 and 32-10-0098-01 provide up to 228 monthly observations per series. Table 18-10-0258-01 supplies up to 72 quarters of input cost context. Table 18-10-0245-01 adds up to 60 months of retail package prices. Product labels and Ontario must resolve uniquely in the provider metadata. Average retail prices can vary with product mix. Use the CPI for inflation.
+
+At the end of month m, the candidate signal is year-over-year change at m−1 for grocery, fresh vegetable and diesel prices or m−3 for farm product prices. The reference rule flags the m−1 grocery CPI change at or above 5%. The outcome is grocery price growth of at least 5% year over year in m+3 or m+6. Each change uses two exact calendar months one year apart. Signal and reference levels require reported release dates by month end. Outcomes must be available in the release and dated later than the decision. Exclusions are counted before filtering. Candidate thresholds are exploratory choices. No outcome is used to fit them.
+
+Compare rules on the same eligible dates. Different series and leads can have different eligible samples. Rates for months from 2020 onwards are a calendar split, without a claim of independent holdout validation. Restricting the sample to earlier inflation below 5% helps separate newly elevated readings from persistence. Consecutive elevated months can reflect one shock. Current release metadata cannot reconstruct every initially published value. Prospective assessment would preserve first releases, register the rule before use and follow individual events.
+
+The Toronto sample uses three Ontario products from the existing fixed December 2026 extract. Each product-week needs a complete preceding, current and following Monday-to-Friday week. The outcome is a further 10% weekly rise. The buying exercise has a different endpoint. A warning after Friday's close leads to a hypothetical purchase at the next Monday midpoint instead of that week's Friday midpoint. The net difference is Friday less Monday less assumed carrying cost. The no-warning difference is zero. Always buying on Monday uses that same difference every week. Never add packages of different sizes. Transaction prices, order availability, physical spoilage and actual holding costs are unknown.
+
+## Water and forage
+
+The July exercise links Jackson Creek at Peterborough (02HJ001) and the Kaministiquia River (02AB006) separately to the same-named county or district in [Ontario's hay workbook](https://data.ontario.ca/dataset/ontario-field-crop-area-and-production-estimates-by-county/resource/d24af1a6-6fa9-4890-9398-26e48e9eeca4). The existing ECCC approved daily download is reused. For each year require all seven daily values ending July 31. Compare that mean with July 24 through August 7 averages in earlier years, requiring at least seven days per comparison and ten prior years. Count half of ties. The record begins with the rolling data request, so the sample can change each year.
+
+Compare percentiles strictly below 10, 25 or 40 against annual yield strictly below 80% of the mean of at least three positive yields in the preceding five calendar years. These choices examine the existing low-flow and low-yield categories. This is a same-season association. Watershed boundaries, management, harvest dates and retrospective revisions limit interpretation. No operational lead time or causal effect follows from it.
+
+## Evidence for earlier action
+
+- [OMAFA Field Crop Team, 17 July 2025, Table 1](https://fieldcropnews.com/2025/07/optimizing-winter-wheat-quality-at-harvest-2/) reports Ontario winter wheat yield, test weight and sprouting by harvest date, credited to Johnson et al. (2011). The calculator multiplies the yield difference by a user-specified common price, then subtracts incremental costs. It excludes quality premiums. Sample sizes and intervals are unavailable in the table.
+- [Christian et al., Fast Action for Floods, BFI working paper 2025-140, Table A11](https://bfi.uchicago.edu/wp-content/uploads/2025/11/BFI_WP_2025-140.pdf#page=36) supplies randomized timing comparisons. Columns 1, 4 and 7 give the acceptable Food Consumption Score estimates. Multiply coefficients and standard errors by 100 to obtain percentage points. The plotted intervals use the normal approximation on rounded estimates. The pooled row uses the authors' inverse-variance weighting. Country results are not directly transferable to Ontario.
+- [Agricorp annual report 2021–22](https://ero.ontario.ca/public/public_uploads/2023-08/Agricorp-AnnualReport-2022-en.pdf#page=31) records transported feed spending. Administrative expenditure does not measure the losses averted. The evaluation section identifies the remaining comparison data required.
+
+The empirical tables are curated. The daily pipeline updates only the public series, water and hay records and derived comparisons. Keep studies and scenario assumptions under explicit review when new evidence becomes available.

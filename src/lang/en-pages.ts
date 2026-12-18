@@ -182,8 +182,8 @@ export const enPages = {
 
   timelines: {
     title: "Possible timelines",
-    lede: "For each threat, we show what happens when the people in charge act on the first warning, and what happens when they wait a few days. The numbers come from worked examples, not real farms or businesses.",
-    intro: "Each timeline counts days from the first warning, which we call day 0. These are not forecasts. They show how much difference a few days can make, and what each example assumes.",
+    lede: "Choose a disruption. Compare acting early, waiting and losing the backup. Then change the delivery day and make the call.",
+    intro: "Day 0 marks the first warning. Quantities and deadlines are assumptions for the exercise. Each case lists the observations separately.",
     keyTitle: "How to read the timelines",
     key: {
       warning: "First warning",

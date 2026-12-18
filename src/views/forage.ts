@@ -25,8 +25,8 @@ export function forageView(route: Route): View {
   const body = !rows.length ? `<p class="notice">No matched years for this selection in the current release. Missing records cannot establish that conditions were normal.</p>` :
     `<div class="result-panel">
       <p class="folio">${esc(station!.name)} · ${station!.station} · ${rows[0].year}–${rows.at(-1)!.year}</p>
-      <h2>${x.flags?`${x.hits} of ${x.flags} warnings coincided with a poor hay year.`:"The rule gave no warnings."}</h2>
-      <p>${x.falseAlarms} false alarms, ${x.missed} missed poor harvests and ${x.quiet} quiet years.</p>
+      <h2>${x.flags?`${x.hits} of ${x.flags} warning${x.flags===1?"":"s"} coincided with a poor hay year.`:"The rule gave no warnings."}</h2>
+      <p>${x.falseAlarms} false alarm${x.falseAlarms===1?"":"s"}, ${x.missed} missed poor harvest${x.missed===1?"":"s"} and ${x.quiet} quiet year${x.quiet===1?"":"s"}.</p>
       <dl class="metrics">${figure("Precision",fraction(x.hits,x.flags),x.hits+" hits / "+x.flags+" warnings")}${figure("Sensitivity",fraction(x.hits,x.events),x.hits+" hits / "+x.events+" poor years")}${figure("Event frequency",fraction(x.events,rows.length),x.events+" poor years / "+rows.length+" paired years")}</dl>
       <p class="meta">A dash means the denominator is zero. ${(station!.july??[]).length-rows.length} flow records lacked a usable yield or baseline.</p>
     </div>

@@ -22,12 +22,13 @@
   .btn.primary { background:var(--field); border-color:var(--field) }
   .btn.primary:hover,.jump a:hover { color:white; background:var(--field-2) }
   .site-head { background:#103e39; padding:1.05rem max(3.6vw, calc((100vw - 74rem)/2)); gap:1.1rem; justify-content:space-between; border-bottom:3px solid #edc075 }
+  #menu { display:none }
   .site-name { display:flex; gap:.75rem; align-items:center; font-size:1.16rem; letter-spacing:-.02em; min-width:0 }
   .site-name svg { width:2.9rem; flex:none }
   .site-sub { display:block; margin-top:.27rem; font-size:.79rem; color:#cde8e0 }
   .site-nav { margin:0 }
-  .site-nav ul { gap:.4rem clamp(.52rem,1.25vw,1.22rem); align-items:baseline }
-  .site-nav a { display:inline-block; color:#f5fbf7; line-height:1.35; font-size:.91rem; font-weight:550; padding:.55rem 0 }
+  .site-nav ul { gap:.4rem clamp(.52rem,.89vw,.85rem); align-items:baseline }
+  .site-nav a { display:inline-block; color:#f5fbf7; line-height:1.35; font-size:.885rem; font-weight:550; padding:.55rem 0 }
   .site-nav .nav-n { color:#f8ce83; font-size:.8rem; margin-right:.3rem }
   .site-nav a[aria-current=page] { color:#ffda97 }
   .site-head a:focus-visible { outline:3px solid #ffda97; outline-offset:4px }
@@ -69,7 +70,7 @@
   .now-v { font:500 2rem/1.4 var(--serif); color:#ffda97 }
   .now p,.now .meta { margin:0; color:#d4e7de; font-size:.84rem }
   .now a { font-weight:600; color:white }
-  .now > p:last-child { order:4; display:none }
+  .now-more { font-weight:500 }
   .research-paths { display:grid; grid-template-columns:1fr 1fr; margin:1.65rem 0; gap:1.35rem }
   .research-paths a { padding:1.4rem 1.5rem; display:block; border-radius:var(--radius); background:#e5efeb; text-decoration:none; color:var(--ink); line-height:1.48; border-left:4px solid #38786a }
   .research-paths a + a { background:#f8ecd6; border-color:#b97827 }
@@ -110,10 +111,20 @@
     .site-nav a { font-size:.86rem; display:block }
   }
   @media(max-width:36rem) {
-    .site-head { padding:.84rem 1rem .45rem }
-    .site-name { font-size:1.04rem }
-    .site-name svg { width:2.35rem }
-    .site-sub { font-size:.72rem }
+    .site-head { padding:.8rem 1rem; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem }
+    #menu { display:block; padding:.52rem .75rem; color:white; background:transparent; border:1px solid #8eb4aa; font:600 .88rem var(--sans); border-radius:6px; min-height:44px }
+    #menu:focus-visible { outline:3px solid var(--wheat) }
+    #menu[aria-expanded=false] + .site-nav { display:none }
+    .site-nav { grid-column:1/-1 }
+    .site-sub { font-size:.7rem }
+    .site-name { gap:.5rem; font-size:1rem }
+    .site-name svg { width:2rem }
+    .start-links { gap:.8rem }
+    .start-links .btn { padding:.74rem; font-size:.91rem }
+    .start-links a { font-size:.92rem }
+    .jump .btn { font-size:.88rem; padding:.5rem }
+    .now p { order:4 }
+    .now .meta { font-size:.8rem }
     .site-nav ul { grid-template-columns:1fr 1fr }
     .site-nav a { padding:.43rem 0 }
     .opening { padding-top:.4rem }

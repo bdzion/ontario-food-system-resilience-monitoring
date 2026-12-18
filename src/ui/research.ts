@@ -15,6 +15,9 @@ export function bindPicks(root: HTMLElement, path: string): void {
       if(s.id === "signal" && el.id !== "signal") continue;
       params.set(el.id,el.value);
     }
+    if (path === "action") root.querySelectorAll<HTMLInputElement>(".inline-cost input").forEach(el=>{
+      if(el.value!=="" && el.validity.valid) params.set(el.id,el.value);
+    });
     location.hash="#/"+path+"?"+params;
   }));
 }

@@ -22,11 +22,15 @@ export function visionView(): View {
     <section aria-labelledby="loop-title">
       <h2 id="loop-title">${esc(V.loopTitle)}</h2>
       <ol class="loop">${V.loop
-        .map(([h, d, now], i) => `<li><span class="loop-n" aria-hidden="true">${i + 1}</span><h3>${esc(h)}</h3><p>${esc(d)}</p><p class="loop-now">${esc(i === 0 && r ? now.replace("18", String(r.sources_total)) : now)}</p></li>`)
+        .map(([h, d, now], i) => `<li><span class="loop-n" aria-hidden="true">${i + 1}</span><h3>${esc(h)}</h3><p>${esc(d)}</p><p class="loop-now">${esc(now)}</p></li>`)
         .join("")}</ol>
-      <p class="meta">Sources reporting today: ${esc(live)}. <a href="#/evidence?panel=sources">See every source</a></p>
+      <p class="meta">Sources reporting at the last update · ${esc(live)}. <a href="#/evidence?panel=sources">See every source</a></p>
     </section>
 
+    <section class="research-paths" aria-label="Evaluate early action">
+      <a href="#/validation"><span>Test a warning</span><strong>What did earlier signals tell us? →</strong>Explore dated comparisons for prices, river flow and hay production.</a>
+      <a href="#/action"><span>Evaluate an intervention</span><strong>What changed when people acted? →</strong>Compare harvest dates, household outcomes and the cost of waiting.</a>
+    </section>
     <section aria-labelledby="levels-title">
       <h2 id="levels-title">${esc(V.levelsTitle)}</h2>
       <ol class="levels">${V.levels

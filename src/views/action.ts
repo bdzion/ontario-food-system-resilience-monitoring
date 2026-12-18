@@ -18,6 +18,10 @@ const valid = (p:URLSearchParams,key:string,list:number[],fallback:number) => {
 
 export function actionView(route: Route): View {
   const p = route.params;
+  const amount = (key:string, fallback:number, max:number) => {
+    const n = Number(p.get(key));
+    return p.get(key)?.trim() && Number.isFinite(n) && n>=0 && n<=max ? n : fallback;
+  };
   const later = valid(p,"later",[1,2,3],3);
   const a = harvest[0], b = harvest[later], diff = a.yieldBu-b.yieldBu;
   const group = (Object.hasOwn(floods,p.get("group")??"") ? p.get("group") : "Pooled") as keyof typeof floods;
@@ -55,7 +59,7 @@ export function actionView(route: Route): View {
     <div class="assumption">
       <h3>How much extra drying cost could that cover?</h3>
       <p>Illustrative prices only. Assume both harvests receive the same price and ignore any quality premium.</p>
-      <div class="controls inline-cost"><label>Wheat price (CAD/bu)<input id="price" type="number" min="0" max="1000" step="any" value="7"></label><label>Extra cost (CAD/acre)<input id="expense" type="number" min="0" max="100000" step="any" value="15"></label></div>
+      <div class="controls inline-cost"><label>Wheat price (CAD/bu)<input id="price" type="number" min="0" max="1000" step="any" value="${amount("price",7,1000)}"></label><label>Extra cost (CAD/acre)<input id="expense" type="number" min="0" max="100000" step="any" value="${amount("expense",15,100000)}"></label></div>
       <output id="balance" aria-live="polite"></output>
     </div>
     <p class="meta"><a href="${ontarioStudy}">OMAFA Field Crop Team, 17 July 2025, Table 1</a> · Johnson et al. (2011). Differences calculated from the published levels.</p>
@@ -94,7 +98,7 @@ export function actionView(route: Route): View {
     <div class="result-panel">
       <p class="folio">${esc(meta[product].label)} · ${esc(meta[product].package)}</p>
       <h3>${flags.length?fmtCad(Math.abs(value))+(Math.abs(value)<.005?" net difference":value>0?" less spent":" more spent")+" across "+rows.length+" weeks":"The rule never triggered in these weeks."}</h3>
-      <p>${gains} earlier purchases cost less, ${losses} cost more and ${flags.length-gains-losses} broke even. The rule waited in ${rows.length-flags.length} weeks.</p>
+      <p>${gains} early purchase${gains===1?"":"s"} cost less, ${losses} cost more and ${flags.length-gains-losses} broke even. The rule waited in ${rows.length-flags.length} of ${rows.length} weeks.</p>
       <dl class="metrics">${figure("Always wait","$0.00","reference")}${figure("Follow the signal",fmtCad(value),flags.length+" early purchases")}${figure("Always buy early",fmtCad(always),rows.length+" early purchases")}</dl>
       <p class="meta">Total difference in CAD relative to waiting. Positive means spending less. Negative means spending more.</p>
     </div>
@@ -132,8 +136,16 @@ export function actionView(route: Route): View {
       const gross = diff*price.valueAsNumber, net = gross-cost.valueAsNumber;
       balance.textContent = valid ? "Break-even extra cost is "+fmtCad(gross)+" per acre. After the assumed cost, the difference is "+fmtCad(net)+" per acre." : "Enter non-negative values within the fields’ limits.";
     };
-    price.addEventListener("input",update);
-    cost.addEventListener("input",update);
+    const changeCost = () => {
+      update();
+      const q = new URLSearchParams(location.hash.split("?")[1]??"");
+      for(const el of [price,cost]){
+        if(el.validity.valid && el.value!=="") q.set(el.id,el.value); else q.delete(el.id);
+      }
+      history.replaceState(null,"","#/action?"+q);
+    };
+    price.addEventListener("input",changeCost);
+    cost.addEventListener("input",changeCost);
     update();
     root.querySelector("#harvest-file")!.addEventListener("click",()=>download("wheat-harvest.csv",toCsv(["date","delay_days","bu_per_acre","lb_per_bu","sprouts_pct","source"],harvest.map(h=>[h.date,h.day,h.yieldBu,h.weight,h.sprouts,ontarioStudy]))));
     root.querySelector("#trial-file")!.addEventListener("click",()=>download("cash-timing.csv",toCsv(["group","round","n","effect_pp","se_pp","low95_pp","high95_pp","source"],estimates.map(z=>[group,z.round,z.n,z.effect,z.se,z.low,z.high,floodStudy]))));

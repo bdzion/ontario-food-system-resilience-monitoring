@@ -94,6 +94,7 @@ export function monitorView(route: Route): View {
     };
   }
   const ids = Object.keys(enLive.indicators).filter((id) => r.series[id]);
+  const missing = r.sources.filter(s=>s.status==="failed" || s.status==="stale" || s.late || s.note);
   const stageBlocks = ORDER.map((stage) => {
     const cards = ids.filter((id) => enLive.indicators[id].stage === stage);
     const extra =
@@ -123,6 +124,7 @@ export function monitorView(route: Route): View {
     <p class="lede">${esc(L.intro)}</p>
     <details class="reading-note"><summary>How to interpret the readings</summary><p>${esc(L.intro2)}</p></details>
     <p class="release-line">${badge("observed")} ${esc(L.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} <a href="#/evidence?panel=sources">${esc(L.sourcesLink)}</a></p>
+    ${missing.length ? `<details class="reading-note"><summary>Check coverage for ${missing.length} source${missing.length===1?"":"s"}</summary><ul>${missing.map(s=>`<li><strong>${esc(s.label)}</strong> · ${esc(s.note??"Past the expected update date")}</li>`).join("")}</ul></details>`:""}
     <div class="finder no-print">
       <label for="look">Find a reading</label>
       <input id="look" type="search" placeholder="Try milk, fuel or hay" autocomplete="off">

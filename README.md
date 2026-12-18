@@ -16,19 +16,23 @@ The site is written for a reader who is new to the topic, such as a ministry off
 
 | Route | What a visitor finds |
 | --- | --- |
-| `#/` | What the Lab is and why it matters, four key Ontario figures, today's readings, the four steps, five terms and how to read the labels. |
+| `#/` | Interactive Ontario price trends, the date and coverage of the latest release, the four steps and links to the research evidence. |
 | `#/system` | **1 · The system.** How food moves through Ontario in six stages, what can break at each one, the four lines of defence, the global → Canada → Ontario chain, and a closer look at each stage. |
 | `#/indicators` | **2 · The indicators.** Public figures refreshed every morning, grouped by stage. Each card says what the figure shows, what it cannot tell you and what to ask next. River flow, county hay harvests, weather warnings and the global and Canadian figures are here too. |
 | `#/threats` | **3 · The threats.** Five kinds of disruption: drought and livestock feed, a wet harvest during a rail or fuel disruption, a fresh-food order that falls short, a milk plant that cannot take the full collection, and a northern delivery window that closes early. Each card says whether it has happened in Ontario, how fast it bites and which indicators to watch. |
 | `#/timelines` | **4 · Possible timelines.** For each threat, the same worked example played three ways: act on the first warning, wait, or rely on a backup that falls through. |
 | `#/case/<id>` | The worked example behind each timeline, in seven steps, with a one-page printable summary. |
+| `#/validation` | Historical price tests with selectable thresholds, leads, an explicit benchmark, excluded months and downloadable results. |
+| `#/forage` | July river flow versus annual hay yield in Peterborough and Thunder Bay. |
+| `#/action` | Ontario harvest timing, experimental evidence on household food consumption, a purchasing exercise and an evaluation plan. |
+| `#/evidence` | Source status, methods, fixed evidence, raw files and the original weekly screen. |
 | `#/about` | What the Lab would do, what runs now and what needs partners, a 90-day to three-year plan, and links to the partnership proposal, sources and methods, longer-term fixes and six places to start. |
 
 Older addresses (`#/monitor`, `#/ontario`, `#/vision`) still open the matching new pages.
 
 ### A three-minute demonstration
 
-1. Open the home page and read the box "Why a lab, and why now".
+1. On the home page choose **Feed** and move the slider to see earlier readings.
 2. Select **The threats** and read the first card, on drought and livestock feed.
 3. Select **See the possible timelines**. Acting on the first warning means no shortfall. Waiting five days leaves the animals 2 tonnes short. If the backup load was already promised elsewhere, they are 4 tonnes short.
 4. Select **Work through this example step by step** to see what was publicly known on each date in summer 2025, change the numbers and print a one-page summary.
@@ -99,6 +103,8 @@ Rules the pipeline follows:
 | ON-14 | US dollar exchange rate | Bank of Canada | each business day |
 | ON-15 | Weekly corn, fed steer and hog prices | OMAFA (Farm Market News data) | weekly |
 | ON-16 | Hay area and production by county | OMAFA | annual |
+| ON-17 | [Retail prices for milk, eggs, apples and tomatoes](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501) | Statistics Canada | monthly |
+| ON-18 | [Farm prices for all products, crops, grains, oilseeds and livestock](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210009801) | Statistics Canada | monthly |
 | CA-REL | Canada Food System Observatory release | University of Guelph | several times a day |
 | GL-REL | Global Food System Observatory release | University of Guelph | daily |
 
@@ -106,7 +112,7 @@ Source definitions (tables, coordinates, gauges and URLs) are in `pipeline/confi
 
 ### Daily refresh
 
-`.github/workflows/refresh-and-deploy.yml` runs every day at 10:23 UTC and on request. It:
+`.github/workflows/refresh-and-deploy.yml` runs daily at 10:23 UTC, on updates to main and on request. Pull requests have a separate read-only check with tests and layout previews. The publication workflow
 
 1. runs the pipeline tests and builds a release, starting from the previous one;
 2. archives the release on the `data` branch (`data/latest.json`, `data/release-full.json`, `data/archive/`);
@@ -152,10 +158,12 @@ The release in `data/` is a dated snapshot. Keep it intact so earlier results st
 
 The site is served at https://bdzion.github.io/ontario-food-system-resilience-monitoring/.
 
+See [the research notes](docs/RESEARCH.md) for calculations, intervention sources, uncertainty and how to reproduce a release.
+
 ## Known limitations
 
 - The daily readings are public aggregates. They can point to where to look; they cannot show whether a specific farm, buyer or community can still act.
-- River flow uses provisional data and a 30-year comparison. A low reading is not a low-water declaration; those come from conservation authorities.
+- River flow uses provisional data and a historical comparison. The number of reference years varies by gauge. A low reading is not a low-water declaration; those come from conservation authorities.
 - Some sources are annual (hay, food insecurity) or published months after the period they cover. Each card shows its period and publication date.
 - Live browser checks depend on the providers allowing cross-site requests. If they do not answer, the daily release is shown instead.
 - All exercise quantities are invented. No farm, buyer, elevator, processor or community is represented.

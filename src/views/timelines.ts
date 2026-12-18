@@ -103,10 +103,10 @@ function caseBlock(c: Scenario, i: number): string {
     <p class="tl-lesson">${esc(fill(k.lesson, { ...f.vals, eu: amount(c, f.outcomes.early.unmet), wu: amount(c, f.outcomes.wait.unmet) }))}</p>
     <p class="meta">${esc(TL.failsNote)}</p>
     <div class="try-day">
-      <label for="arrival-${c.id}">Test a different arrival day</label>
+      <label for="arrival-${c.id}">If you wait, when does the backup arrive?</label>
       <input type="range" id="arrival-${c.id}" data-arrival="${c.id}" min="${c.early_day}" max="${Math.max(c.late_day,f.horizon)}" value="${c.late_day}" step="1">
       <output for="arrival-${c.id}" id="result-${c.id}"></output>
-      <p class="meta">Move the slider to change delivery timing only. The comparison above keeps the original assumptions.</p>
+      <p class="meta">“Make the call” uses the selected day for the waiting option. The comparison above keeps its original dates.</p>
     </div>
     ${realStrip(c)}
     <p class="threat-links"><a class="btn primary" href="#/case/${c.id}">${esc(TL.exercise)} →</a> <a href="#/case/${c.id}?step=4" class="call-link" id="call-${c.id}">Make the call →</a> <span class="meta">${esc(TL.exerciseNote)}</span></p>
@@ -121,8 +121,8 @@ export function timelinesView(route?: Route): View {
     <h1 id="page-title" tabindex="-1">${esc(TL.title)}</h1>
     <p class="lede">${esc(TL.lede)}</p>
     <p>${esc(TL.intro)}</p>
-    <section class="tl-key" aria-labelledby="key-title">
-      <h2 id="key-title" class="small-h">${esc(TL.keyTitle)}</h2>
+    <details class="tl-key">
+      <summary>${esc(TL.keyTitle)}</summary>
       <ul class="tl-key-list">
         <li><span class="mk warn" aria-hidden="true">◆</span> ${esc(K.warning)}</li>
         <li><span class="tl-day win sample" aria-hidden="true">3</span> ${esc(K.window)}</li>
@@ -131,7 +131,7 @@ export function timelinesView(route?: Route): View {
         <li><span class="tl-cell short sample" aria-hidden="true"></span> ${esc(K.short)}</li>
         <li><span class="mk due" aria-hidden="true">⚑</span> Deadline</li>
       </ul>
-    </section>
+    </details>
     <nav class="jump" aria-label="Threats"><ul>${THREAT_ORDER.map((id, i) => `<li><a href="#/timelines?c=${id}">${i + 1}. ${esc(enPages.threats.cards[id].name)}</a></li>`).join("")}</ul></nav>
     ${THREAT_ORDER.map((id, i) => caseBlock(all.find((x) => x.id === id)!, i)).join("")}
     <div class="research-paths"><a href="#/validation"><span>Historical validation</span><strong>Check the warning rules →</strong>Compare hits and misses against observed prices.</a><a href="#/action"><span>Empirical assessment</span><strong>Examine the benefits of acting early →</strong>See which outcomes have been measured.</a></div>
