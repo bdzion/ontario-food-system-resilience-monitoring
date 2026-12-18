@@ -1,0 +1,109 @@
+import { test, expect, type Page } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+import geo from "../../data/ontario-map.json";
+import config from "../../pipeline/config.json";
+
+test("cartography covers the provincial divisions and configured stations",()=>{
+  expect(Object.keys(geo.divisions)).toHaveLength(49);
+  expect(Object.keys(geo.stations).sort()).toEqual(config.rivers.map(r=>r.station).sort());
+  for (const [key,area] of Object.entries(geo.divisions)){
+    expect(key).toMatch(/^35\d{2}$/);
+    expect(area.label.length).toBeGreaterThan(0);
+    expect(area.d).toMatch(/^M[-0-9, MZ]+Z$/);
+  }
+});
+
+async function fit(page:Page){
+  const crowded = await page.locator(".map-field").evaluate(root=>{
+    const labels = [...root.querySelectorAll(".map-label,.map-fact")].map(el=>el.getBoundingClientRect());
+    const field = root.getBoundingClientRect();
+    return labels.some((a,i)=>a.left<field.left-1 || a.right>field.right+1 || a.bottom>field.bottom+1 ||
+      labels.slice(i+1).some(b=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1 && Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1));
+  });
+  expect(crowded).toBe(false);
+}
+
+test("region, crop, station and trend selections can be shared @responsive",async({page},info)=>{
+  const shot = async (name:string,selector:string) => {
+    if(!process.env.LAB_PREVIEWS) return;
+    await mkdir("previews",{recursive:true});
+    await page.locator(selector).screenshot({path:`previews/${name}-${info.project.name}.jpg`,quality:85});
+  };
+  await page.goto("/#/");
+  await expect(page.locator(".map-label")).toHaveCount(6);
+  await fit(page);
+  await page.locator("#loc-Thunder-Bay").click();
+  await expect(page.locator(".map-fact")).toContainText("150 farms");
+  await expect(page.locator(".brief-body")).toHaveAttribute("data-example","north");
+  await page.getByRole("link",{name:"Hay yield",exact:true}).click();
+  await expect(page.locator(".map-fact")).toContainText("yield vs");
+  await expect(page.locator(".map-question")).toContainText("tons per acre");
+  await fit(page);
+  await shot("hay",".atlas");
+  await page.getByRole("link",{name:"River flow",exact:true}).click();
+  await expect(page.locator(".map-label")).toHaveCount(7);
+  await page.locator("#loc-02AB006").press("Enter");
+  await expect(page.locator("#loc-02AB006")).toBeFocused();
+  await expect(page.locator(".map-question a").first()).toHaveAttribute("href",/#\/forage\?area=Thunder\+Bay/);
+  await fit(page);
+  await shot("rivers",".atlas");
+  await page.reload();
+  await expect(page.locator("#loc-02AB006")).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("link",{name:"Groceries",exact:true}).click();
+  await expect(page.locator("#spot-title")).toBeVisible();
+  await shot("topic",".spread");
+  await page.locator(".focus-strip a").first().click();
+  await expect(page.locator("#loc-02AB006")).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("link",{name:"Places",exact:true}).click();
+  await page.locator("#map-select").selectOption({label:"Huron"});
+  await expect(page.locator("#loc-Huron")).toHaveAttribute("aria-pressed","true");
+  await page.locator(".map-question a").first().click();
+  await expect(page.locator("#region-title")).toHaveText("Huron");
+  await page.locator("#loc-Essex").click();
+  await expect(page.locator("#region-title")).toHaveText("Essex");
+});
+
+test("all five demonstrations lead to matching exercises and timelines @responsive",async({page},info)=>{
+  await page.goto("/#/");
+  const demo=page.locator(".decision-demo");
+  await expect(demo).toContainText("Confirm by day 3");
+  if(process.env.LAB_PREVIEWS){
+    await mkdir("previews",{recursive:true});
+    await demo.screenshot({path:`previews/decision-${info.project.name}.jpg`,quality:85});
+  }
+  for(const [i,id] of ["forage","grain","produce","dairy","north"].entries()){
+    await page.locator("#example").selectOption({index:i});
+    await expect(demo.locator(".brief-body")).toHaveAttribute("data-example",id);
+    await expect(demo.locator(".demo-bar")).toHaveCount(3);
+    await expect(demo.getByText("Make the call")).toHaveAttribute("href","#/case/"+id);
+    await expect(demo.getByText("Change the arrival day")).toHaveAttribute("href","#/timelines?c="+id);
+    await expect(demo).not.toContainText(/undefined|NaN/);
+  }
+  await demo.getByText("Change the arrival day").click();
+  await expect(page.locator(".tl-case")).toHaveCount(1);
+  await expect(page.locator("#arrival-north")).toBeVisible();
+  await page.locator("#pick-dairy").click();
+  await page.getByText("Read the threat and its indicators").click();
+  await expect(page.locator("#threat-dairy")).toBeVisible();
+  await expect(page.locator("#threat-forage")).toHaveCount(0);
+});
+
+test("system diagram links a stage with the data and example @responsive",async({page})=>{
+  await page.goto("/#/system");
+  await page.locator("#node-handling").click();
+  await expect(page.locator(".stage-readout")).toContainText("Grain drying");
+  await expect(page.locator("#stage-title")).toContainText(/processing/i);
+  await page.getByText("Explore a reading",{exact:false}).first().click();
+  await expect(page.locator("#ind-foodmfg_on")).toBeVisible();
+});
+
+test("small map and unavailable release retain an explicit missing state",async({page})=>{
+  await page.route("**/data/latest.json",r=>r.fulfill({status:404,body:""}));
+  await page.setViewportSize({width:320,height:680});
+  for(const layer of ["places","hay","flow"]){
+    await page.goto("/#/?layer="+layer+"&p=constructor&gauge=bogus");
+    await expect(page.locator(".map-fact")).toContainText(layer==="places" ? "863 farms" : layer==="hay" ? "No estimate" : "No reading");
+    await fit(page);
+    await expect(page.locator(".brief-body")).toContainText("No recent comparison");
+  }
+});

@@ -2,7 +2,7 @@
 import geo from "../../data/ontario-map.json";
 import { regions } from "../data";
 import { release, sourceStatus } from "../data/live";
-import { en as copy } from "../lang/en";
+import { en } from "../lang/en";
 import { enLive } from "../lang/en-live";
 import { fmtDate, fmtNum, fmtPct } from "../lib/format";
 import { esc } from "./dom";
@@ -79,6 +79,7 @@ type State = ReturnType<typeof mapState>;
 
 function href(route: Route, params: Record<string,string>): string {
   const q = new URLSearchParams(route.params);
+  q.delete("example");
   Object.entries(params).forEach(([key,v]) => v ? q.set(key,v) : q.delete(key));
   return esc(buildHash(route.path,q));
 }
@@ -112,7 +113,7 @@ export function atlas(route:Route, state:State):string {
           const match = layer==="flow" ? null : items.find(m=>m.id===div.label);
           return `<path fill="${match?.color ?? "#bdd6c9"}" d="${div.d}"/>`;
         }).join("")}</g>
-        <text x="510" y="495" text-anchor="middle" fill="#365f56" font-size="36" letter-spacing="7">ONTARIO</text>
+        <text x="509" y="402" text-anchor="middle" fill="#365f56" font-size="32" letter-spacing="6">ONTARIO</text>
         ${items.map(m=>{
           const [cx,cy]=m.coord;
           return `<g stroke="${m===active ? "#193d37" : "#53776f"}" stroke-width="${m===active?5:3}">
@@ -135,7 +136,7 @@ export function mapQuestion(route:Route, state:State):string {
   const { layer, active, items } = state;
   const flow = layer==="flow";
   const opts = items.map(m=>`<option value="${href(route,flow?{gauge:m.id}:{p:m.id})}" ${active===m?"selected":""}>${esc(m.name)}</option>`).join("");
-  const scenario = flow ? undefined : copy.regions.caseFor[active.id];
+  const scenario = flow ? undefined : en.regions.caseFor[active.id];
   const tag = layer==="places" ? "Ask local partners" : layer==="hay" ? "Harvest and reserves" : "Seasonal comparison";
   return `<section class="map-question" aria-label="Selected reading">
     <label for="map-select">${flow ? "River gauge" : "Study area"}</label>

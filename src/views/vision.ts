@@ -15,9 +15,9 @@ function glance(): string {
   const groc = r?.series.cpi_food_stores_on?.points ?? [];
   const from = groc[0]?.t.slice(0, 4);
   const items: [string, string][] = [
-    [r ? `${r.sources_ok} of ${r.sources_total}` : "—", "public sources read every morning"],
-    [from ? `${from}–today` : "—", "monthly price history used to test past warnings"],
-    [String(r?.rivers?.stations.length ?? 7), "river gauges compared with earlier years"],
+    [r ? `${r.sources_ok} of ${r.sources_total}` : "—", "public sources that responded at the last check"],
+    [from ? `${from}–${groc[groc.length-1].t.slice(0,4)}` : "—", "monthly price history used to test past warnings"],
+    [String(r?.rivers?.stations.length ?? "—"), "river gauges compared with earlier years"],
     ["5", "threats worked through as timelines"],
   ];
   return `<h2 class="small-h">${esc(A.glanceTitle)}</h2>
@@ -29,6 +29,9 @@ export function visionView(): View {
   const html = `
     ${pageHead({ eyebrow: "About the Lab", title: A.title, lede: A.lede, aside: glance() })}
 
+    <nav class="lab-jumps text-links" aria-label="Explore the Lab">
+      <a href="#mock-title" data-jump="mock-title">See a sample briefing ↓</a><a href="#need-title" data-jump="need-title">What it would take ↓</a><a href="#/?example=forage">Test an early decision →</a>
+    </nav>
     <section aria-labelledby="loop-title">
       <h2 id="loop-title">${esc(V.title)}</h2>
       <p>${esc(V.intro)}</p>
@@ -37,7 +40,7 @@ export function visionView(): View {
         .join("")}</ol>
     </section>
 
-    ${split("levels-title", V.levelsTitle, `<p>A shock abroad reaches an Ontario farm through prices, suppliers and transport. The Lab reads the Global and Canada observatories and adds what only Ontario partners can see.</p>`,
+    ${split("levels-title", V.levelsTitle, `<p>A shock abroad can reach an Ontario farm through prices, suppliers and transport. Compare the <a href="https://bdzion.github.io/global-food-system-observatory/">global</a> and <a href="https://bdzion.github.io/canada-food-system-observatory/">Canadian</a> observatories with <a href="#/regions">Ontario’s regional profiles</a>. The <a href="https://bdzion.github.io/food_system_resilience_lab/">Food System Resilience Lab</a> explains the approach.</p>`,
       `<ol class="levels">${V.levels.map(([lvl, what, status], i) => `<li class="lvl-${i}"><strong>${esc(lvl)}</strong><span>${esc(what)}</span><span class="meta">${esc(status)}</span></li>`).join("")}</ol>`)}
 
     <section aria-labelledby="layers-title">
@@ -56,11 +59,16 @@ export function visionView(): View {
         <p>${esc(V.mockIntro)}</p>
       </div>
       <div class="split-body">
+        <h3 class="pilot-head">Which farms could run out before delivery?</h3>
+        <p class="meta">Each block represents one participating farm. Amber marks a gap between feed on hand and delivery time.</p>
+        <div class="pilot">${V.mockRows.map(([name,n,,risk])=>`<div><strong>${esc(name)}</strong><span aria-hidden="true" style="grid-template-columns:repeat(${Math.max(...V.mockRows.map(r=>Number(r[1])))},1fr)">${Array.from({length:Number(n)},(_,i)=>`<i class="${i<Number(risk)?"gap":""}"></i>`).join("")}</span><b>${esc(risk)} of ${esc(n)}<span class="sr-only"> farms below delivery time</span></b></div>`).join("")}</div>
+        <p><strong>Who to call first?</strong> In this example, over half the farms reporting in County B could run out before the next delivery. A coordinator could check which loads are booked and whether another carrier can help.</p>
+        <details><summary>Read the figures for these three examples</summary>
         <div class="table-wrap"><table class="mock-table">
           <caption class="sr-only">${esc(V.mockTitle)}. ${esc(V.mockTag)}</caption>
           <thead><tr>${V.mockCols.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
           <tbody>${V.mockRows.map((row) => `<tr><th scope="row">${esc(row[0])}</th>${row.slice(1).map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
-        </table></div>
+        </table></div></details>
         <p class="meta">${esc(V.mockNote)}</p>
       </div>
     </section>

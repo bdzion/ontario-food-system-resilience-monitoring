@@ -49,7 +49,7 @@ function viewFor(route: Route): View {
     case "ontario":
       return ontarioView(route);
     case "threats":
-      return threatsView();
+      return threatsView(route);
     case "timelines":
       return timelinesView(route);
     case "regions":

@@ -68,7 +68,7 @@ export const enPages = {
     title: "The system",
     lede: "Ontario's food system is the chain of land, people, businesses and public services that gets food from fields to tables. A disruption at any link can travel down the chain.",
     mapTitle: "How food moves through Ontario",
-    mapIntro: "Each box is a stage. Under each one we list what can break there and the indicators that watch it.",
+    mapIntro: "Choose a stage to see what can break, which signals to watch and how it connects to the rest of the system.",
     mapNote: "A simplified picture for discussion. Food also moves backwards (returns, recalls) and sideways (imports and exports at every stage).",
     canBreak: "What can break",
     watched: "Watched by",
@@ -233,7 +233,7 @@ export const enPages = {
 
   about: {
     title: "What the Lab can do",
-    lede: "Given data partners and a small team, the Lab could give Ontario a standing view of its food supply: where pressure is building, how much time is left, and which early actions are worth taking.",
+    lede: "With a small team and data partners, the Lab could help OMAFA and the Government of Ontario see where pressure is building, how much time is left and which actions are still possible.",
     glanceTitle: "Running on this site today",
     moreTitle: "Look closer",
     more: [

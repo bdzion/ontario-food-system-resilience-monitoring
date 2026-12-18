@@ -3,6 +3,7 @@
  * played three ways: act on the first warning, wait, or rely on a backup that
  * falls through. Every day and amount is recalculated from data/scenarios.json.
  */
+import { disruptions } from "../ui/disruptions";
 import { enPages } from "../lang/en-pages";
 import { en } from "../lang/en";
 import { scenarios, type Scenario } from "../data";
@@ -116,9 +117,9 @@ function caseBlock(c: Scenario, i: number): string {
 
 export function timelinesView(route?: Route): View {
   const all = scenarios();
-  const target = route?.params.get("c") ?? null;
+  const { choices, visible, related } = disruptions("timelines",route);
   const html = `
-    ${pageHead({ eyebrow: "Step 4 of 4", title: TL.title, lede: TL.lede, aside: `<h2 class="small-h">How the timelines work</h2><p>${esc(TL.intro)}</p><p>Each timeline compares three paths: act on the first warning, wait, or rely on a backup that falls through.</p>` })}
+    ${pageHead({ eyebrow: "Step 4 of 4", title: TL.title, lede: TL.lede, aside: `<h2 class="small-h">How the timelines work</h2><p>${esc(TL.intro)}</p><p><a href="${related}">Read the threat and its indicators →</a></p>` })}
     <details class="tl-key">
       <summary>${esc(TL.keyTitle)}</summary>
       <ul class="tl-key-list">
@@ -130,8 +131,8 @@ export function timelinesView(route?: Route): View {
         <li><span class="mk due" aria-hidden="true">⚑</span> Deadline</li>
       </ul>
     </details>
-    <nav class="jump" aria-label="Threats"><ul>${THREAT_ORDER.map((id, i) => `<li><a href="#/timelines?c=${id}">${i + 1}. ${esc(enPages.threats.cards[id].name)}</a></li>`).join("")}</ul></nav>
-    ${THREAT_ORDER.map((id, i) => caseBlock(all.find((x) => x.id === id)!, i)).join("")}
+    ${choices}
+    ${THREAT_ORDER.map((id, i) => visible(id) ? caseBlock(all.find((x) => x.id === id)!, i) : "").join("")}
     <div class="research-paths"><a href="#/validation"><span>Evidence 1 · Past warnings</span><strong>Did past warnings come true? →</strong>How often price and river warnings were followed by trouble, and how often they were false alarms.</a><a href="#/action"><span>Evidence 2 · Early action</span><strong>Does acting early help? →</strong>What studies show about the benefit of acting sooner, and what is still unknown.</a></div>
     `;
   return {
@@ -156,9 +157,6 @@ export function timelinesView(route?: Route): View {
         input.addEventListener("input",update);
         update();
       });
-      if (!target) return;
-      const el = root.querySelector<HTMLElement>(`#tl-${CSS.escape(target)}`);
-      if (el) requestAnimationFrame(() => el.scrollIntoView());
     },
   };
 }

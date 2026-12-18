@@ -50,9 +50,11 @@ export function homeView(route: Route): View {
   const current = available.find(([id])=>id===route.params.get("topic"));
   const map = mapState(route);
   const indicator = current && enLive.indicators[current[0]];
-  const target = current?.[2] ?? (map.layer==="flow" ? "forage" : en.regions.caseFor[map.active.id]);
+  const riverExample = release()?.rivers?.stations.find(s=>s.station===map.active.id)?.exercise;
+  const target = current?.[2] ?? (map.layer==="flow" ? riverExample ?? "forage" : en.regions.caseFor[map.active.id]);
   const links = [["","Ontario map"],...available].map(([id,name])=>{
     const q = new URLSearchParams(route.params);
+    q.delete("example");
     if (id) q.set("topic",id);
     else q.delete("topic");
     return `<a href="${esc(buildHash([],q))}" ${(current?.[0]??"")===id?'aria-current="true"':""}>${esc(name)}</a>`;
@@ -66,7 +68,7 @@ export function homeView(route: Route): View {
       <p class="intro">${esc(P.lede)}</p>
     </div>
     ${current ? spotlight(current[0]) : atlas(route,map)}
-    <div class="choices">
+    <div class="opening-choices">
       ${indicator ? `<div class="map-question"><strong>What to check next</strong><p>${esc(indicator.next)}</p><span class="meta">This reading cannot tell us ${esc(indicator.cannot.charAt(0).toLowerCase()+indicator.cannot.slice(1))}</span></div>` : mapQuestion(route,map)}
       <div class="start-links"><a class="btn primary" href="#/system">${esc(P.start)} →</a><a href="#brief-title" data-jump="brief-title">Test a decision ↓</a></div>
     </div>

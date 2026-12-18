@@ -1,4 +1,6 @@
 /** Section 3: the threats. Five kinds of disruption, each linked to its indicators and timeline. */
+import { disruptions } from "../ui/disruptions";
+import type { Route } from "../ui/router";
 import { enPages } from "../lang/en-pages";
 import { scenarios } from "../data";
 import { LINKED, THREAT_ORDER } from "../data/links";
@@ -11,9 +13,11 @@ import { pageHead } from "../ui/layout";
 
 const T = enPages.threats;
 
-export function threatsView(): View {
+export function threatsView(route?:Route): View {
+  const { choices, visible, related } = disruptions("threats",route);
   const all = scenarios();
   const cards = THREAT_ORDER.map((id, i) => {
+    if (!visible(id)) return "";
     const c = all.find((x) => x.id === id)!;
     const k = T.cards[id];
     const f = facts(c);
@@ -40,13 +44,14 @@ export function threatsView(): View {
   }).join("");
 
   const html = `
-    ${pageHead({ eyebrow: "Step 3 of 4", title: T.title, lede: T.lede, extra: `<p>${esc(T.intro)}</p>`, aside: `<h2 class="small-h">Five threats</h2><ol class="toc">${THREAT_ORDER.map((id) => `<li><a href="#threat-${id}" data-jump="threat-${id}">${esc(T.cards[id].name)}</a></li>`).join("")}</ol>` })}
-    <div class="threats">${cards}</div>
+    ${pageHead({ eyebrow: "Step 3 of 4", title: T.title, lede: T.lede, aside: `<h2 class="small-h">How to read these cases</h2><p>${esc(T.intro)}</p>` })}
+    ${choices}
+    <div class="threats" aria-live="polite">${cards}</div>
     <section class="callout" aria-labelledby="other-title">
       <h2 id="other-title">${esc(T.otherTitle)}</h2>
       <dl class="other-dl">${T.others.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
     </section>
-    <p class="next-section"><a class="btn primary" href="#/timelines">Next: 4 · ${esc(enPages.nav.timelines)} →</a></p>`;
+    <p class="next-section"><a class="btn primary" href="${related}">Next · 4 · ${esc(enPages.nav.timelines)} →</a></p>`;
   return { title: T.title, crumbs: [[T.title]], html, nav: "threats" };
 }
 

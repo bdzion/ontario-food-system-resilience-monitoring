@@ -29,7 +29,7 @@
   .opening .eyebrow { margin:0; display:flex; align-items:center; gap:.62rem }
   .opening .eyebrow::before { content:""; width:1.65rem; height:3px; background:#c68c3e }
   .opening .intro,.regional-intro .lede { font-size:clamp(1rem,1.4vw,1.16rem); line-height:1.48; margin:0 }
-  .choices { align-self:start }
+  .opening-choices { align-self:start; min-width:0 }
   .spread .atlas,.spread .spot { grid-column:2; grid-row:1 / span 2; min-width:0 }
   .spread .spot { align-self:stretch; border-radius:10px; box-shadow:none }
   .spot h2 { margin-top:0 }
@@ -68,7 +68,7 @@
   .regional-intro .stage-list a { height:100%; font-size:.94rem }
   .regional-intro .stage-list .meta { display:none }
   .regional-tabs { padding:0 0 1.2rem; border-bottom:1px solid var(--line) }
-  .brief { background:#fff; border:1px solid var(--line); border-radius:10px; margin:2rem 0; overflow:hidden }
+  .decision-demo { background:#fff; border:1px solid var(--line); border-radius:10px; margin:2rem 0; overflow:hidden }
   .brief-head,.brief-body { padding:clamp(1rem,2.2vw,1.8rem) }
   .brief-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.94rem; background:var(--cedar); color:white }
   .brief-head h2 { color:#fff; font:500 clamp(1.52rem,2.8vw,2.26rem)/1.15 var(--serif); margin:.3rem 0 0; letter-spacing:-.026em }
@@ -84,12 +84,12 @@
   .brief-body p { margin:.24rem 0 0; font-size:.96rem; line-height:1.48 }
   .brief-body .meta { font-size:.86rem; margin-top:.45rem }
   .estimate { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem; padding:1.45rem 0; border-bottom:1px solid var(--line); margin-bottom:1rem }
-  .bar-row { display:grid; grid-template-columns:7em 1fr 8.5em; gap:.4rem; align-items:center; font-size:.9rem; line-height:1.9 }
-  .bar-row b { text-align:right; font-weight:600 }
-  .bar-row i { background:#edf1ef; display:block; height:.66rem; border-radius:3px }
-  .bar-row i i { background:var(--field-2) }
-  .bar-row.wait i i { background:#c07d21 }
-  .bar-row.fails i i { background:#994730 }
+  .demo-bar { margin:.32rem 0; display:grid; grid-template-columns:7em 1fr 8.5em; gap:.4rem; align-items:center; font-size:.9rem; line-height:1.9 }
+  .demo-bar b { text-align:right; font-weight:600 }
+  .demo-bar i { background:#edf1ef; display:block; height:.66rem; border-radius:3px }
+  .demo-bar i i { background:var(--field-2) }
+  .demo-bar.wait i i { background:#c07d21 }
+  .demo-bar.fails i i { background:#994730 }
   .home-guide { margin-top:1.8rem }
   .home-foot { margin-top:1rem }
   @container (max-width:29rem) {
@@ -104,8 +104,9 @@
     .map-fact strong { font-size:1.07rem }
     .map-fact small { font-size:.64rem }
   }
-  @media(max-width:65rem) {
+  @media(max-width:69rem) {
     .site-nav a { font-size:.86rem }
+    .site-nav .nav-n { display:none }
     .site-nav ul { gap:.5rem }
   }
   @media(max-width:58rem) {
@@ -119,6 +120,10 @@
     .decision-flow { gap:1.25rem }
     .decision-flow li+li::before { left:-.625rem; font-size:1.02rem }
     .brief-head label { font-size:.69rem }
+  }
+  @media(min-width:47.01rem) and (max-width:58rem) {
+    .site-nav ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 .5rem }
+    .site-nav a { justify-content:center; padding:.65rem .1rem .52rem }
   }
   @media(max-width:47rem) {
     .site-head { padding:0; gap:0 }
@@ -137,9 +142,9 @@
     .spread { gap:1.05rem; margin-bottom:1.5rem }
     .decision-flow,.estimate { grid-template-columns:minmax(0,1fr); gap:1.65rem }
     .decision-flow li+li::before { top:-.8rem; left:50%; transform:translate(-50%,-50%) rotate(90deg); font-size:1.25rem }
-    .bar-row { font-size:.83rem }
+    .demo-bar { font-size:.83rem }
     .brief-head label { display:grid; gap:.38rem; width:100% }
-    .brief .text-links { display:grid }
+    .decision-demo .text-links { display:grid }
   }
   @media(max-width:24rem) {
     .site-name { font-size:.98rem }
@@ -157,4 +162,65 @@
   .map-fact { position:absolute; right:0; top:8%; width:34%; display:grid }
   .map-legend,.focus-strip,.layers-nav,.map-note:not([open]) { display:none }
   .atlas,.estimate,.decision-flow { break-inside:avoid }
+}
+
+/* The diagram and the two scenario pages share one selection per view. */
+@media screen {
+  .flow-map { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1.45rem; margin:1.1rem 0 0 }
+  .flow-map .flow-node { margin:0; padding:0; border:none; background:transparent; min-width:0 }
+  .flow-map .flow-node:not(:last-child)::after { right:-1.15rem; top:43%; bottom:auto; left:auto; content:"→"; font-size:1rem }
+  .flow-node a { text-decoration:none; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:.55rem; height:100%; padding:1rem .4rem; background:white; border:1px solid var(--line); border-radius:8px; color:var(--field); font:600 .94rem/1.32 var(--sans); text-align:center }
+  .flow-node a svg { display:block; width:4.3rem; max-width:85% }
+  .flow-node a:hover,.disruptions a:hover { background:var(--field-soft); border-color:var(--field-2) }
+  .flow-node a[aria-current],.disruptions a[aria-current] { background:var(--field); border-color:var(--field); color:white }
+  .flow-node small { display:block; font-size:.76rem; margin-bottom:.25rem; color:var(--soil) }
+  .flow-node [aria-current] small,.disruptions [aria-current] span { color:var(--saffron) }
+  .stage-readout { display:grid; grid-template-columns:.9fr 1.55fr 1.5fr 1fr; align-items:center; gap:1.4rem; padding:1.3rem; margin:.95rem 0; background:#e6f0ea; border-radius:8px; line-height:1.4; font-size:.96rem }
+  .stage-readout h3,.stage-readout p { margin:0 }
+  .stage-readout p { margin-top:.25rem }
+  .stage-readout h3 { font:600 1.3rem/1.25 var(--serif); color:var(--field) }
+  .disruptions { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.55rem; margin-block:1rem }
+  .disruptions a { display:flex; justify-content:center; align-items:center; gap:.48rem; text-align:center; padding:.78rem .36rem; background:white; border:1px solid var(--line); border-radius:7px; color:var(--field); font:610 .94rem/1.3 var(--sans); text-decoration:none }
+  .disruptions span { font-size:.74rem; color:var(--soil) }
+  .disruptions a:last-child:not([aria-current]) { background:transparent }
+  .threat-links a { font-weight:620 }
+  .threats .threat,.tl-case { border-top:3px solid var(--field-2); margin-top:0 }
+  .threat-dl dd { line-height:1.51 }
+  .tl-figure { font-variant-numeric:tabular-nums }
+  .pilot { display:grid; gap:1.1rem; margin:1rem 0 1.4rem }
+  .pilot div { display:grid; grid-template-columns:minmax(5rem,auto) 1fr minmax(6rem,auto); gap:.8rem; align-items:center; font-size:.92rem }
+  .pilot div>span { display:grid; grid-template-columns:repeat(18,1fr); gap:2px }
+  .pilot i { width:100%; height:1.6rem; background:#c7ded5; border-radius:2px }
+  .pilot .gap { background:#a35418 }
+  .pilot b { text-align:right }
+  .pilot-head { margin:.4rem 0; font-size:1.05rem }
+  .mock .table-wrap { margin-top:.8rem }
+  @media(max-width:66rem) {
+    .disruptions { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .flow-map { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:.7rem }
+    .flow-map .flow-node:nth-child(3)::after { display:none }
+    .flow-node a { flex-direction:row; text-align:left; padding:.68rem .6rem; align-items:center }
+    .flow-node a svg { width:3.5rem; flex:none }
+    .stage-readout { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  }
+  @media(max-width:47rem) {
+    .disruptions { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .disruptions a { font-size:.86rem; gap:.3rem; padding:.68rem .25rem }
+    .flow-map { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem }
+    .flow-map .flow-node::after { display:none }
+    .flow-node a { gap:.38rem; font-size:.84rem; padding:.55rem }
+    .flow-node a svg { width:2.6rem }
+    .stage-readout { grid-template-columns:auto; gap:.78rem }
+    .pilot div { grid-template-columns:1fr 1fr; gap:.3rem }
+    .pilot div>span { grid-column:1/-1; grid-row:2 }
+  }
+  @media(max-width:25rem) {
+    .flow-node a { flex-direction:column; text-align:center; font-size:.82rem }
+    .flow-node small { display:inline }
+    .disruptions span { display:none }
+  }
+}
+@media print {
+  .flow-node a svg { width:15mm }
+  .disruptions { display:none }
 }

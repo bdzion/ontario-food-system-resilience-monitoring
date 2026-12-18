@@ -1,4 +1,5 @@
 /** Section 1: the system. How food moves through Ontario and where it can break. */
+import { chain } from "../ui/chain";
 import { enPages } from "../lang/en-pages";
 import { esc } from "../ui/dom";
 import type { Route } from "../ui/router";
@@ -16,17 +17,7 @@ export function systemView(route: Route): View {
     <section aria-labelledby="map-title">
       <h2 id="map-title">${esc(S.mapTitle)}</h2>
       <p>${esc(S.mapIntro)}</p>
-      <ol class="flow-map">${S.nodes
-        .map(
-          (n, i) => `<li class="flow-node">
-            <h3><span class="flow-n" aria-hidden="true">${i + 1}</span> ${esc(n.name)}</h3>
-            <p class="flow-k">${esc(S.canBreak)}</p>
-            <ul>${n.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-            <p class="flow-k">${esc(S.watched)}</p>
-            <p class="flow-ind">${n.ind.map((x) => esc(x)).join(" · ")}</p>
-          </li>`,
-        )
-        .join("")}</ol>
+      ${chain(route)}
       <p class="meta">${esc(S.mapNote)}</p>
     </section>
 

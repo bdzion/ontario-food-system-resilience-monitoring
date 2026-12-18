@@ -329,7 +329,7 @@ export const enLive = {
   vision: {
     title: "What the Lab does",
     lede: "",
-    intro: "The Lab repeats four steps every season. This website already runs the first one on public data and shows the others through worked examples.",
+    intro: "The Lab would repeat four steps each season. This prototype monitors public data and demonstrates the other three steps through worked examples.",
     loopTitle: "Four steps, repeated every season",
     loop: [
       ["Watch", "Follow public signs of pressure: rivers, harvests, prices, fuel and weather warnings.", "Public sources are checked daily."],
@@ -357,9 +357,9 @@ export const enLive = {
       ["Money and relationships", "Farm costs; farm income; the dollar", "Trucks available; payment terms; timing of insurance payments", "Who can pay for a fix, and who cannot"],
       ["Public institutions", "Grocery prices; household food insecurity; food plant sales", "Use of government programs; needs defined by communities; records of recovery", "Where help is needed and whether it arrived"],
     ],
-    mockTitle: "What partner information could look like",
+    mockTitle: "A weekly feed briefing for OMAFA",
     mockTag: "Example only: invented numbers",
-    mockIntro: "If farmers who agree to take part reported how many days of stored feed they have each week, the Lab could show how many are below the time it takes to bring in a load. The numbers below are invented to show the idea.",
+    mockIntro: "A county average can hide farms that will run short. With consent, the Lab could compare each farm’s remaining days of feed with its delivery time and report the number facing a gap.",
     mockCols: ["County", "Farms reporting", "Typical days of feed", "Farms below delivery time"],
     mockRows: [
       ["County A", "18", "24", "3"],

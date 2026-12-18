@@ -441,6 +441,8 @@ test.describe("live monitoring layer", () => {
     await page.goto("/#/indicators");
     await expect(main(page)).toContainText("could not be loaded");
     await page.goto("/#/threats");
+    await expect(page.locator(".threat")).toHaveCount(1);
+    await page.locator("#pick-all").click();
     await expect(page.locator(".threat")).toHaveCount(5);
     await page.goto("/#/case/forage?step=5&choice=early");
     await expect(page.locator("table.outcomes tbody tr").nth(1)).toContainText("0 tonnes");
@@ -466,6 +468,8 @@ test.describe("threats and timelines", () => {
 
   test("each timeline compares acting early, waiting and a failed backup", async ({ page }) => {
     await page.goto("/#/timelines");
+    await expect(page.locator(".tl-case")).toHaveCount(1);
+    await page.locator("#pick-all").click();
     await expect(page.locator(".tl-case")).toHaveCount(5);
     const forage = page.locator("#tl-forage");
     await expect(forage.locator(".tl-early .tl-result")).toContainText("no shortfall");

@@ -37,7 +37,7 @@ export function brief(route:Route, preferred?:string):string {
   const worst = Math.max(1,...paths.map(([k])=>f.outcomes[k].unmet));
   const premise = c.model==="daily_stock" ? `${quantity(c.stock!)} in reserve, ${c.daily_need} used per day`
     : `${quantity(c.regular!)} available for an order of ${quantity(c.demand!)}`;
-  return `<section class="brief" aria-labelledby="brief-title">
+  return `<section class="decision-demo" aria-labelledby="brief-title">
     <div class="brief-head">
       <div><p class="eyebrow">Early action · Worked example</p>
         <h2 id="brief-title">What could OMAFA see in time?</h2></div>
@@ -49,7 +49,7 @@ export function brief(route:Route, preferred?:string):string {
         }).join("")}</select>
       </label>
     </div>
-    <div class="brief-body" aria-live="polite" aria-atomic="true">
+    <div class="brief-body" data-example="${id}" aria-live="polite" aria-atomic="true">
       <h3>${esc(question)}</h3>
       <ol class="decision-flow">
         <li><strong>Public reading</strong>
@@ -66,7 +66,7 @@ export function brief(route:Route, preferred?:string):string {
         <div class="comparison"><strong>Shortfall in this example</strong>
           ${paths.map(([k,title])=>{
             const n=f.outcomes[k].unmet;
-            return `<div class="bar-row ${k}"><span>${title}</span><i aria-hidden="true"><i style="width:${100*n/worst}%"></i></i><b>${n===0 ? "None" : quantity(n)}</b></div>`;
+            return `<div class="demo-bar ${k}"><span>${title}</span><i aria-hidden="true"><i style="width:${100*n/worst}%"></i></i><b>${n===0 ? "None" : quantity(n)}</b></div>`;
           }).join("")}</div>
       </div>
       <div class="text-links"><a href="#/timelines?c=${id}">Change the arrival day →</a><a href="#/case/${id}">Make the call →</a><a href="#/action">What does the evidence show? →</a></div>
