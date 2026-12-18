@@ -16,7 +16,8 @@ The site is written for a reader who is new to the topic, such as a ministry off
 
 | Route | What a visitor finds |
 | --- | --- |
-| `#/` | Interactive Ontario price trends, the date and coverage of the latest release, the four steps and links to the research evidence. |
+| `#/` | A map of six places, hay yield and river gauges, four price charts and a worked example of a decision. |
+| `#/regions` | Six regional profiles, including Census of Agriculture totals, insured corn reporting and the local question to check. |
 | `#/system` | **1 · The system.** How food moves through Ontario in six stages, what can break at each one, the four lines of defence, the global → Canada → Ontario chain, and a closer look at each stage. |
 | `#/indicators` | **2 · The indicators.** Public figures refreshed every morning, grouped by stage. Each card says what the figure shows, what it cannot tell you and what to ask next. River flow, county hay harvests, weather warnings and the global and Canadian figures are here too. |
 | `#/threats` | **3 · The threats.** Five kinds of disruption: drought and livestock feed, a wet harvest during a rail or fuel disruption, a fresh-food order that falls short, a milk plant that cannot take the full collection, and a northern delivery window that closes early. Each card says whether it has happened in Ontario, how fast it bites and which indicators to watch. |
@@ -27,13 +28,14 @@ The site is written for a reader who is new to the topic, such as a ministry off
 | `#/action` | Ontario harvest timing, experimental evidence on household food consumption, a purchasing exercise and an evaluation plan. |
 | `#/evidence` | Source status, methods, fixed evidence, raw files and the original weekly screen. |
 | `#/about` | What the Lab can do: the four steps it repeats each season, the levels from global to the farm gate, what public data show now and what partner data would add, an example of partner information, and what it would take. |
-| `#/validation`, `#/forage`, `#/action` | The evidence: whether past price and river warnings came true, and whether acting early helps. |
+
+Select one threat at a time, or choose **Show all five**. Share `#/?p=Huron&layer=hay`, `#/?layer=flow&gauge=02AB006`, `#/?example=produce` or `#/timelines?c=north` to reproduce a selection. Data update with the current release. Download a dated series to preserve the underlying observations.
 
 Older addresses (`#/monitor`, `#/ontario`, `#/vision`) still open the matching new pages.
 
 ### A three-minute demonstration
 
-1. On the home page choose **Feed** and move the slider to see earlier readings.
+1. Choose **Hay yield** and select Peterborough. Ask what this harvest estimate leaves out. Confirming reserves and transport requires a local report. Select **Test a decision** for the illustrative comparison.
 2. Select **The threats** and read the first card, on drought and livestock feed.
 3. Select **See the possible timelines**. Acting on the first warning means no shortfall. Waiting five days leaves the animals 2 tonnes short. If the backup load was already promised elsewhere, they are 4 tonnes short.
 4. Select **Work through this example step by step** to see what was publicly known on each date in summer 2025, change the numbers and print a one-page summary.
@@ -170,7 +172,7 @@ See [the research notes](docs/RESEARCH.md) for calculations, intervention source
 - All exercise quantities are invented. No farm, buyer, elevator, processor or community is represented.
 - Water for the forage case is not calculated: usable litres, daily need and delivery options are not in the release.
 - The price screen tests price continuation only, on a small, overlapping sample. It cannot set a threshold, show shortages or estimate avoided losses.
-- Six regional profiles cannot represent the province. No map is shown because no verified, reusable boundary file is included.
+- The locator covers six study profiles and seven river gauges. Only selected areas have comparisons. It does not estimate values for their neighbours or rank regional risk. See [map methods](docs/RESEARCH.md#ontario-map).
 - Source links point to publishers' pages and may change. Reuse terms for each source remain under review before wider distribution.
 - Interface text is English only. French content needs qualified review.
 

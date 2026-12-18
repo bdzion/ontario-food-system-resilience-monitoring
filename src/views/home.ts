@@ -14,7 +14,7 @@ import type { View } from "./types";
 
 const H = enLive.home;
 
-function nowPanel(): string {
+function nowPanel(place:string): string {
   const r = release();
   if (!r) return "";
   const items: [string, string, string][] = [];
@@ -27,8 +27,8 @@ function nowPanel(): string {
   };
   const g = series("cpi_food_stores_on");
   if (g?.latest) items.push([H.groceries, changeText(g.change_pct).replace(/ from a year earlier$/, ""), note(g.source)+`${periodText(g.freq, g.latest.t)}, year over year`]);
-  const pb = r.hay?.counties.find((c) => c.county === "Peterborough");
-  if (pb?.pct_of_baseline != null) items.push(["Peterborough hay yield", fmtPct(pb.pct_of_baseline, 0), note("ON-16")+H.hayShare("", pb.year).trim()]);
+  const pb = r.hay?.counties.find((c) => c.county === place);
+  if (pb?.pct_of_baseline != null) items.push([place+" hay yield", fmtPct(pb.pct_of_baseline, 1), note("ON-16")+`of the prior mean (${pb.baseline_years} years), ${pb.year}`]);
   const st = r.rivers?.stations ?? [];
   if (st.length) {
     const valid = st.filter(s=>s.class!=="unknown" && !s.retained);
@@ -78,7 +78,7 @@ export function homeView(route: Route): View {
     <div class="band-head"><p class="eyebrow">Ontario decision support</p><h2 id="why-title">${esc(P.whyTitle)}</h2><p>${esc(P.why[0])}</p></div>
     <div class="band-body">${P.why.slice(1).map((x) => `<p>${esc(x)}</p>`).join("")}<p><a href="#/about">What the Lab could do with partners →</a></p></div>
   </section>
-  ${nowPanel()}
+  ${nowPanel(current || map.layer==="flow" ? "Ontario" : map.active.id)}
   <section class="research-paths" aria-label="Test the evidence">
     <a href="#/validation"><span>Evidence 1 · Past warnings</span><strong>Did past warnings come true? →</strong>Go back over the public record: how often a price or river warning was followed by trouble, and how often it was a false alarm.</a>
     <a href="#/action"><span>Evidence 2 · Early action</span><strong>Does acting early help? →</strong>What studies from Ontario and abroad show about the benefit of acting sooner, and what is still unknown.</a>

@@ -1,9 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
-import geo from "../../data/ontario-map.json";
-import config from "../../pipeline/config.json";
+import { mkdir, readFile } from "node:fs/promises";
 
-test("cartography covers the provincial divisions and configured stations",()=>{
+test("cartography covers the provincial divisions and configured stations",async()=>{
+  const geo = JSON.parse(await readFile("data/ontario-map.json","utf8")) as typeof import("../../data/ontario-map.json");
+  const config = JSON.parse(await readFile("pipeline/config.json","utf8")) as typeof import("../../pipeline/config.json");
   expect(Object.keys(geo.divisions)).toHaveLength(49);
   expect(Object.keys(geo.stations).sort()).toEqual(config.rivers.map(r=>r.station).sort());
   for (const [key,area] of Object.entries(geo.divisions)){

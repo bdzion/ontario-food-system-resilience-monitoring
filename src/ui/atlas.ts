@@ -59,7 +59,7 @@ function markers(layer: Layer): Marker[] {
     const crop = layer==="hay";
     const color = !crop ? forest : pct == null ? grey : pct<100 ? gold : forest;
     const value = crop ? pct == null ? "No estimate" : fmtPct(pct,1) : fmtNum(row.farms)+" farms";
-    const caption = crop ? hay ? `${hay.year} yield vs ${hay.year-5}–${hay.year-1} mean` : "Hay yield" : row.census_year+" Census of Agriculture";
+    const caption = crop ? hay ? `${hay.year} yield vs ${hay.year-5}–${hay.year-1} mean${hay.baseline_years===5 ? "" : " ("+hay.baseline_years+" years)"}` : "Hay yield" : row.census_year+" Census of Agriculture";
     const context = crop ? pct==null ? "This release has no comparison for this area."
       : `Yield was ${fmtNum(hay!.yield)} tons per acre against a mean of ${fmtNum(hay!.baseline_yield)}. ${pct > 150 || pct < 40 ? "Unusual estimate. Check with OMAFA." : "Check feed reserves locally."}`
       : row.research_question.split(" The Otonabee")[0];
@@ -90,7 +90,8 @@ function provenance(layer:Layer): string {
   const caution = !src ? "" : src.status!=="ok" ? "Last available data" : src.late ? "Update overdue" : src.note ? "Partial coverage" : "";
   return `<details class="map-note">
     <summary>Map sources &amp; coverage</summary>
-    <p>Six suggested study areas and seven stations cover only part of Ontario. A point marks a gauge or an area label. Counties and watersheds have different boundaries. Shading shows where we have selected a profile, never a risk rating.</p>
+    <p>Six suggested study areas and seven stations cover only part of Ontario. A point marks a gauge or an area label. Counties and watersheds have different boundaries. The colours describe observations only.</p>
+    ${layer==="hay" ? "<p>OMAFA’s yield estimate is divided by the mean of available yields from the prior five years. At least three years are required. 100% means the latest yield equals that mean.</p>" : layer==="flow" ? "<p>Compare the latest seven-day mean with past flows at the same station and season. Below usual is below the 25th percentile. Above usual is above the 75th. Missing comparisons and retained readings are grey.</p>" : "<p>Each marker identifies a study area. The Census of Agriculture counts farms, without measuring their reserves. See the regional profile for the original Ontario source.</p>"}
     <p>Adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/92-160-g/92-160-g2021002-eng.htm">Census Division Boundary File, 2021 Census</a>. This does not constitute an endorsement by Statistics Canada of this product. Simplified Ontario MNR Lambert projection. Lakes from <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/">Natural Earth</a>. Gauge locations from <a href="https://api.weather.gc.ca/collections/hydrometric-stations?f=html">Water Survey of Canada</a>.</p>
     <p>${src ? `<a href="${esc(src.url)}">${esc(src.owner)}</a> · ` : ""}<a href="#/evidence?panel=sources">Review data sources and dates</a></p>
   </details>${caution ? `<a class="map-caution" href="#/evidence?panel=sources">${caution}</a>` : ""}`;
