@@ -11,6 +11,8 @@ const num = (v:number) => v.toFixed(1).replace("-","−");
 const pp = (v:number) => (v>0?"+":"")+num(v);
 const cropDates = harvest.map((h,i)=>[i,h.date]);
 const table = "https://ero.ontario.ca/public/public_uploads/2023-08/Agricorp-AnnualReport-2022-en.pdf#page=31";
+const announce = "https://agricorp.com/en-ca/News/2021/Pages/Agricorp-helping-farmers-affected-by-dry-weather.aspx";
+const opened = "https://www.agricorp.com/en-ca/News/2021/Pages/AgriRecovery-Apply-Now-Canada-Ontario-Transported-Feed-Initiative.aspx";
 const valid = (p:URLSearchParams,key:string,list:number[],fallback:number) => {
   const n = Number(p.get(key));
   return p.has(key) && list.includes(n) ? n : fallback;
@@ -38,24 +40,39 @@ export function actionView(route: Route): View {
   const gains = flags.filter(x=>x.net>0).length;
   const losses = flags.filter(x=>x.net<0).length;
   const first = estimates[0];
-  const heading = "Did acting early help?";
+  const won = flags.filter(x=>x.net>0).reduce((t,x)=>t+x.net,0);
+  const lost = flags.filter(x=>x.net<0).reduce((t,x)=>t+x.net,0);
+  const best = flags.reduce((m,x)=>Math.max(m,x.net),0);
+  const pooled = effects("Pooled")[0];
+  const products = Object.keys(meta).map(k=>purchase(m.triples,m.quotes,k,10,.5).reduce((t,x)=>t+x.net,0));
+  const ahead = products.filter(v=>v>0.005).length;
+  const heading = "Does acting early help?";
   const html = `${researchNav("action")}
-  <p class="eyebrow">Research question 02 · Anticipatory action</p>
+  <p class="eyebrow">Evidence 2 of 2 · Early action</p>
   <h1 id="page-title" tabindex="-1">${heading}</h1>
-  <p class="lede">An early warning is useful if someone can still act. Compare an Ontario harvest, a randomized trial of cash payments and a buying rule tested against historical prices.</p>
+  <p class="lede">A warning is worth something only if someone can still act on it, and acting sooner leaves them better off. We looked for evidence of that in four places. The answer so far is: sometimes, by a modest amount, and we do not yet have direct evidence for Ontario food supply.</p>
+  <section class="callout finding" aria-labelledby="action-finding">
+    <h2 id="action-finding">What the evidence says so far</h2>
+    <ol class="findings">
+      <li><strong>Ontario wheat.</strong> In one Ontario study, wheat harvested on July 13 yielded ${num(harvest[0].yieldBu-harvest[3].yieldBu)} more bushels an acre than wheat harvested on August 1, with almost no sprouted grain. Acting quickly at harvest protected both yield and quality.</li>
+      <li><strong>Cash before a flood.</strong> In a randomized trial in Nepal and Bangladesh, families paid around the flood peak were more likely to be eating an acceptable diet at the first survey (${pp(pooled.effect)} percentage points) than families paid a month or more later. By later surveys, the two groups looked the same on this measure. The authors conclude that timely cash brought overall gains in food security and well-being, and on this measure the gain came in the first weeks.</li>
+      <li><strong>Buying produce early.</strong> A simple rule of buying early after a price jump at the Toronto wholesale market spent less than waiting for ${ahead} of ${products.length} products, by small amounts. This tests price timing only. It cannot show whether anyone avoided running short.</li>
+      <li><strong>Ontario feed support.</strong> Governments paid for transported feed in the 2021 drought in northwestern Ontario. No one has measured whether getting that help to farms sooner would have reduced losses. This is the gap the Lab would fill.</li>
+    </ol>
+  </section>
   <nav class="jump" aria-label="Types of evidence"><ul>${[["harvest","Ontario harvest"],["trial","Household outcomes"],["replay","Buying decisions"],["local","Ontario evidence gaps"]].map(([k,v])=>`<li><button class="btn" data-section="${k}">${v}</button></li>`).join("")}</ul></nav>
   <section class="study" id="harvest" tabindex="-1">
     <p class="folio">01 · Ontario · Observed comparison</p>
     <h2>Harvest wheat before quality falls</h2>
-    <p>Rain can cause ripe grain to sprout in the field. Could arranging drying capacity let a farm harvest sooner? Compare the first date in the Ontario field report with a later one.</p>
+    <p>Rain on ripe wheat can make the grain sprout in the head, which cuts both yield and price. Harvesting as soon as the crop is ready, and drying it, avoids most of that damage. A rain forecast is the warning; booking a combine and dryer space is the early action. Compare the first harvest date in the Ontario study with a later one.</p>
     <div class="controls">${picker("later","Compare July 13 with",later,cropDates.slice(1))}</div>
     <div class="result-panel">
-      <h3>Harvesting ${b.day} days earlier</h3>
+      <h3>Harvesting on July 13 instead of ${esc(b.date)} (${b.day} days earlier)</h3>
       <dl class="metrics">${figure("Yield","+"+num(diff),"bushels per acre")}${figure("Test weight","+"+num(a.weight-b.weight),"pounds per bushel")}${figure("Sprouted grain",num(a.sprouts-b.sprouts),"percentage points")}</dl>
       <div class="table-wrap" tabindex="0"><table><caption>Ontario winter wheat · All reported dates</caption><thead><tr><th>Harvest</th><th>Yield (bu/ac)</th><th>Weight (lb/bu)</th><th>Sprouts</th></tr></thead>
       <tbody>${harvest.map((h,i)=>`<tr class="${i===0||i===later?"chosen":""}"><th scope="row">${h.date}</th><td>${num(h.yieldBu)}</td><td>${num(h.weight)}</td><td>${num(h.sprouts)}%</td></tr>`).join("")}</tbody></table></div>
     </div>
-    <p>The earlier harvest yielded ${num(diff)} more bushels per acre in this comparison. The report provides no sample sizes or uncertainty for this table. Weather, variety and field conditions can change the result. The study did not test dryer reservations.</p>
+    <p>The earlier harvest yielded ${num(diff)} more bushels per acre in this comparison. This is one study, and the published table gives no sample size or margin of error, so treat it as a sense of scale rather than a firm estimate. Weather, variety and field conditions change the result. The study compared harvest dates; it did not test booking a dryer in advance.</p>
     <div class="assumption">
       <h3>How much extra drying cost could that cover?</h3>
       <p>Illustrative prices only. Assume both harvests receive the same price and ignore any quality premium.</p>
@@ -68,11 +85,11 @@ export function actionView(route: Route): View {
   <section class="study" id="trial" tabindex="-1">
     <p class="folio">02 · Nepal and Bangladesh · Randomized evidence</p>
     <h2>Deliver cash closer to a flood</h2>
-    <p>Researchers randomly assigned villages to earlier or later transfers of equal value. Both groups received warnings. The outcome was the share of households with an acceptable Food Consumption Score, a measure of the variety and frequency of foods eaten.</p>
+    <p>Researchers randomly chose which villages received cash around the time of a flood and which received the same amount a month or more later. This is the strongest kind of evidence on timing, because chance, not need, decided who was paid first. The outcome was the share of households eating an acceptable diet, measured with the Food Consumption Score (how many kinds of food a household eats, and how often).</p>
     <div class="controls">${picker("group","Study sample",group,Object.keys(floods).map(k=>[k,k==="Pooled"?"Both countries":k]))}</div>
     <div class="result-panel">
       <h3>${pp(first.effect)} percentage points at the first survey</h3>
-      <p>${first.low>0?"The first estimate favours earlier payment.":"The first interval includes zero, so the direction is uncertain."} Later estimates are consistent with no difference.</p>
+      <p>${first.low>0?`About ${num(Math.abs(first.effect))} more households in every 100 were eating an acceptable diet when paid early.`:"At the first survey the difference could be zero, so the direction is uncertain."} By the later surveys, the two groups looked the same.</p>
       <p class="meta">Early minus later payments · Estimated difference and approximate 95% interval, percentage points</p>
       <div class="forest">${estimates.map(z=>`<div><strong>${z.round}</strong>
         <span class="whisker" aria-hidden="true"><i style="left:${(z.low+15)/.3}%;width:${(z.high-z.low)/.3}%"></i></span>
@@ -81,7 +98,7 @@ export function actionView(route: Route): View {
       <p class="meta">The vertical line marks no difference. Positive values favour earlier payment.</p>
     </div>
     <details><summary>How timing, uncertainty and transferability affect the result</summary>
-      <p>In Bangladesh, the early group received cash two days before peak flooding. In Nepal many received it after the peak. The comparison groups received transfers about one to one and a half months after the peak. Final follow-up came six months after the comparison payment in Nepal and one and a half months after it in Bangladesh.</p>
+      <p>In Bangladesh, the early group received cash on July 4, 2024, two days before the flood peaked. In Nepal, early payments began on October 11, 2022, two days after the peak. The comparison groups received transfers about one to one and a half months after the peak. Final follow-up came six months after the comparison payment in Nepal and one and a half months after it in Bangladesh.</p>
       <p>The authors pooled country estimates using inverse variance weights. Each interval here equals the reported estimate plus or minus 1.96 standard errors, using rounded coefficients. Sample sizes are observations in each round. This trial estimates the effect of timing in those settings. It cannot establish a dollar return or an Ontario effect.</p>
     </details>
     <div class="spot-actions"><a href="${floodStudy}">Christian et al. (2025), working paper, Table A11 ↗</a><button class="btn" id="trial-file">Study estimates · CSV</button></div>
@@ -98,7 +115,8 @@ export function actionView(route: Route): View {
     <div class="result-panel">
       <p class="folio">${esc(meta[product].label)} · ${esc(meta[product].package)}</p>
       <h3>${flags.length?fmtCad(Math.abs(value))+(Math.abs(value)<.005?" net difference":value>0?" less spent":" more spent")+" across "+rows.length+" weeks":"The rule never triggered in these weeks."}</h3>
-      <p>${gains} early purchase${gains===1?"":"s"} cost less, ${losses} cost more and ${flags.length-gains-losses} broke even. The rule waited in ${rows.length-flags.length} of ${rows.length} weeks.</p>
+      <p>${gains} early purchase${gains===1?"":"s"} cost less (${fmtCad(won)} saved in total${gains?`, ${fmtCad(best)} of it in the best week`:""}), ${losses} cost more (${fmtCad(Math.abs(lost))} in total) and ${flags.length-gains-losses} broke even. The rule waited in ${rows.length-flags.length} of ${rows.length} weeks.</p>
+      <p>${Math.abs(value)<.005?"Following the warning made no difference overall.":value>0?"The saving is small, and a few weeks decide whether the rule comes out ahead.":"Following the warning cost more than waiting."} A test of price timing cannot show whether anyone avoided running short.</p>
       <dl class="metrics">${figure("Always wait","$0.00","reference")}${figure("Follow the signal",fmtCad(value),flags.length+" early purchases")}${figure("Always buy early",fmtCad(always),rows.length+" early purchases")}</dl>
       <p class="meta">Total difference in CAD relative to waiting. Positive means spending less. Negative means spending more.</p>
     </div>
@@ -111,8 +129,9 @@ export function actionView(route: Route): View {
   <section class="study" id="local" tabindex="-1">
     <p class="folio">04 · Ontario · What is still unknown</p>
     <h2>Did earlier support prevent feed shortages?</h2>
-    <p>Agricorp reported $3 million in transported feed payments for northwestern Ontario in 2021–22. The payments helped cover feed sourcing or moving livestock during drought. The public totals cannot tell us what losses earlier delivery would have prevented.</p>
-    <p><a href="${table}">Agricorp annual report, 2021–22 ↗</a> · <a href="#/forage">Test a historical forage warning →</a></p>
+    <p>In the 2021 drought in northwestern Ontario, Agricorp paid $3 million through the Canada-Ontario Transported Feed AgriRecovery Initiative, which helped livestock farmers pay to bring in feed or move animals to feed. Two smaller programs paid $0.6 million for emergency water and fencing and $0.3 million for water. All three totals are for 2021–22.</p>
+    <p>The timing is the question the Lab would study. The province announced emergency support on July 27, 2021. Applications for the transported-feed program opened on September 16 and closed on November 1. These records show how much was paid. They cannot tell us what losses earlier help would have prevented, or which farms were already short of feed by the time support arrived.</p>
+    <p><a href="${table}">Agricorp annual report 2021–22, pages 29–30 ↗</a> · <a href="${announce}">Agricorp notice, July 29, 2021 ↗</a> · <a href="${opened}">Agricorp notice, September 16, 2021 ↗</a> · <a href="#/forage">Test a historical forage warning →</a></p>
     <details><summary>How an Ontario evaluation could measure the benefit</summary>
       <ol><li>Agree on the warning rule before a season. Log every alert and non-alert, initial stocks, available alternatives and time to delivery.</li>
       <li>Compare similar operations facing the same shock. Record the action date, who could act, who paid and whether the backup arrived. Account for severity, size and prior reserves.</li>

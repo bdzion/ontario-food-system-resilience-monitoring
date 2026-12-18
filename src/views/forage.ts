@@ -25,30 +25,31 @@ export function forageView(route: Route): View {
   const body = !rows.length ? `<p class="notice">No matched years for this selection in the current release. Missing records cannot establish that conditions were normal.</p>` :
     `<div class="result-panel">
       <p class="folio">${esc(station!.name)} · ${station!.station} · ${rows[0].year}–${rows.at(-1)!.year}</p>
-      <h2>${x.flags?`${x.hits} of ${x.flags} warning${x.flags===1?"":"s"} coincided with a poor hay year.`:"The rule gave no warnings."}</h2>
-      <p>${x.falseAlarms} false alarm${x.falseAlarms===1?"":"s"}, ${x.missed} missed poor harvest${x.missed===1?"":"s"} and ${x.quiet} quiet year${x.quiet===1?"":"s"}.</p>
-      <dl class="metrics">${figure("Precision",fraction(x.hits,x.flags),x.hits+" hits / "+x.flags+" warnings")}${figure("Sensitivity",fraction(x.hits,x.events),x.hits+" hits / "+x.events+" poor years")}${figure("Event frequency",fraction(x.events,rows.length),x.events+" poor years / "+rows.length+" paired years")}</dl>
-      <p class="meta">A dash means the denominator is zero. ${(station!.july??[]).length-rows.length} flow records lacked a usable yield or baseline.</p>
+      <h2>${x.flags?`${x.hits} of ${x.flags} low-flow warning${x.flags===1?"":"s"} came in a poor hay year.`:"Flow was never low enough to warn."}</h2>
+      <p>${x.falseAlarms} false alarm${x.falseAlarms===1?"":"s"}, ${x.missed} poor hay year${x.missed===1?"":"s"} missed and ${x.quiet} quiet year${x.quiet===1?"":"s"}.</p>
+      <dl class="metrics">${figure("Warnings that came true",fraction(x.hits,x.flags),"precision · "+x.hits+" of "+x.flags+" warnings")}${figure("Poor years caught",fraction(x.hits,x.events),"sensitivity · "+x.hits+" of "+x.events+" poor years")}${figure("How often a poor year happens anyway",fraction(x.events,rows.length),x.events+" of "+rows.length+" years")}</dl>
+      <p class="meta">A dash means there was nothing to divide by. ${(station!.july??[]).length-rows.length} years of flow had no usable hay figure to compare with.</p>
+      ${x.events ? `<p class="small-sample"><strong>Read with care.</strong> There ${x.events===1?"was":"were"} only ${x.events} poor hay year${x.events===1?"":"s"} in ${rows.length} years. One year more or less would move the share of poor years caught by about ${fmtNum(100/x.events,0)} percentage points.</p>` : ""}
     </div>
     <h2>Compare warning thresholds</h2>
     <div class="table-wrap" tabindex="0"><table><thead><tr><th>Below percentile</th><th>Warnings</th><th>Hits</th><th>False alarms</th><th>Misses</th><th>Quiet</th></tr></thead>
       <tbody>${cuts.map(t=>{const z=forageScore(rows,t);return `<tr class="${t===cut?"chosen":""}"><th scope="row">${t}${t===cut?" · selected":""}</th><td>${z.flags}</td><td>${z.hits}</td><td>${z.falseAlarms}</td><td>${z.missed}</td><td>${z.quiet}</td></tr>`;}).join("")}</tbody></table></div>
-    <h2>Which years did it miss?</h2>
+    <h2>Year by year</h2>
     <div class="table-wrap" tabindex="0"><table class="years"><caption>Flow and hay yield · ${area}</caption>
       <thead><tr><th>Year</th><th>Flow (m³/s)</th><th>Percentile</th><th>Yield as share of prior average</th><th>Reading</th></tr></thead>
       <tbody>${[...rows].reverse().map(z=>`<tr><th scope="row">${z.year}</th><td>${fmtNum(z.flow,3)}</td><td>${fmtNum(z.percentile,1)}</td><td><div class="yield-band" aria-hidden="true"><i style="width:${Math.min(100,z.share/2)}%"></i></div> ${fmtPct(z.share,1)}</td><td>${classify(z.percentile<cut,z.event)}</td></tr>`).join("")}</tbody></table></div>
     <p class="meta">The marker shows 80% of the local average. Bars stop at 200%. The numbers show the full values.</p>
     <button id="years-download" class="btn">Download paired years · CSV</button>`;
   const html = `${researchNav("validation")}
-    <p class="eyebrow">Historical validation · Forage</p><h1 id="page-title" tabindex="-1">${title}</h1>
-    <p class="lede">The indicator page flags low flow and below-usual hay yields. Check whether those signals occurred in the same years.</p>
-    <a href="#/validation">Compare price warnings instead →</a>
+    <p class="eyebrow">Evidence 1 of 2 · River flow and hay</p><h1 id="page-title" tabindex="-1">${title}</h1>
+    <p class="lede">A dry summer shows up in rivers before it shows up in the county hay estimates, which OMAFA publishes months later. If low river flow at the end of July tended to come in poor hay years, it could prompt an earlier conversation with livestock farmers about winter feed.</p>
+    <a href="#/validation">Back to the price warnings →</a>
     <div class="controls">${picker("area","County or district",area,areas.map(a=>[a,a]))}${picker("flow","July flow below",cut,cuts.map(t=>[t,t+"th percentile"]))}</div>
     <p class="rule">Flag a year if the seven-day mean flow on July 31 was below the ${cut}th percentile. Compare it with annual hay yield below 80% of its prior average.</p>
     ${station?.retained?`<p class="notice">The latest station request failed. This test uses the previous approved record.</p>`:""}
     ${body}
     <h2>What this comparison means</h2>
-    <p>A gauge drains one watershed. It cannot describe soil moisture across a county or district. Some hay may already have been cut by July. This is an association using approved historical data, with no demonstrated operational lead time.</p>
+    <p>One river gauge measures one watershed. It cannot describe soil moisture across a whole county or district. Some hay, often the first cut, is already harvested by the end of July, so low flow speaks mainly to later cuts and pasture. This shows whether low flow and poor hay years tended to come together. It does not show that a July warning would have given farmers time to act, or that acting would have helped.</p>
     <details><summary>Reproduce the comparison</summary>
       <p>Require discharge on every day from July 25 to 31. Rank that mean against earlier years in the downloaded record, using July 24 to August 7 with at least seven days per reference year. Require at least ten earlier years. Ties count half. Exclude the year under test and every later year.</p>
       <p>For each annual yield use only the previous five calendar years, requiring at least three positive observations. Missing years stay missing. Classify before rounding. The Lab uses the 10th and 25th percentiles for unusually low flow. The 40th is a sensitivity check. The 80% yield threshold is a screening convention.</p>

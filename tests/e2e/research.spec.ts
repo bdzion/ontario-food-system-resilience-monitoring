@@ -34,7 +34,8 @@ test("explore trends, filter, read and export an indicator @responsive",async ({
 test("warning results are reproducible and exportable @responsive", async ({page})=>{
   await open(page,"validation");
   await expect(page.locator(".result-panel")).toContainText("decision months");
-  await expect(page.locator(".compare")).toContainText("Carry forward");
+  await expect(page.locator(".compare")).toContainText("Simple rule (carry forward)");
+  await expect(page.locator(".finding")).toContainText("What we found so far");
   await page.locator("#lead").selectOption("6");
   await expect(page.locator(".rule")).toContainText("6 months");
   await page.locator("#period").selectOption("after");

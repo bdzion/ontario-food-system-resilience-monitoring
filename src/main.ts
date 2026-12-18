@@ -97,8 +97,8 @@ function shell(): void {
     <main id="main" tabindex="-1"></main>
     <footer class="site-foot">
       <nav class="foot-map" aria-label="Research tools">
-        <a href="#/regions">Ontario regions</a><a href="#/validation">Warning thresholds</a>
-        <a href="#/action">Benefits of early action</a><a href="#/evidence?panel=sources">Data and methods</a>
+        <a href="#/regions">Ontario regions</a><a href="#/validation">Past warnings</a>
+        <a href="#/action">Early action</a><a href="#/evidence?panel=sources">Data and methods</a>
         <a href="#/partnership">Partnership</a>
       </nav>
       <p>${esc(en.foot.note)}</p>

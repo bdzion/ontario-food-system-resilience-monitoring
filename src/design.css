@@ -214,3 +214,11 @@
 .yield-band { display:inline-block; position:relative; height:.7rem; width:min(9rem,23vw); background:#e4e9e8; margin-right:.6rem }
 .yield-band i { display:block; height:100%; background:#378373 }
 .yield-band::after { content:""; position:absolute; left:40%; top:-.2rem; height:1.1rem; width:2px; background:#692d12 }
+
+/* evidence summaries */
+.callout.finding { border-left-color: var(--field, #1f4d3a); margin: 1.2rem 0 1.6rem; }
+.callout.finding h2 { margin-top: 0; }
+.callout.finding table { font-size: 0.9rem; width: 100%; }
+.findings { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+.findings li { margin: 0 0 0.7rem; max-width: 48rem; }
+.small-sample { background: var(--wheat-soft, #f6ecd3); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.93rem; }

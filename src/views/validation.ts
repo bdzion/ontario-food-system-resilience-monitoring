@@ -28,6 +28,31 @@ function archive(rows: Pair[], cut: number, isWeekly: boolean): string {
     </tbody></table></div></details>`;
 }
 
+/** One line per monthly signal: its default rule against the simple grocery rule, 3 months ahead. */
+function summary(asOf: string): string {
+  const groc = series(signals.groceries.id)?.points ?? [];
+  const lines = (["groceries","vegetables","diesel"] as Signal[]).map(k=>{
+    const s = signals[k];
+    const t = monthly(s.id, series(s.id)?.points ?? [], groc, s.lag, 3, asOf).rows;
+    const fresh = t.filter(x=>!x.baseline);
+    const a = assess(t,s.initial), base = assess(t,null), f = assess(fresh,s.initial);
+    return { k, s, n:t.length, a, base, f, freshN:fresh.length };
+  }).filter(x=>x.n);
+  if (!lines.length) return "";
+  const pct = (v:number|null) => v==null ? "—" : fmtPct(v,0);
+  const beats = lines.filter(x=>x.k!=="groceries" && x.a.precision!=null && x.base.precision!=null && x.a.precision>x.base.precision && (x.a.recall??0)>=(x.base.recall??0));
+  return `<section class="callout finding" aria-labelledby="finding-title">
+    <h2 id="finding-title">What we found so far</h2>
+    <p>${beats.length ? "At least one upstream price signal did better than simply watching grocery prices. Check its sample size before relying on it." : "Neither fresh vegetable prices nor diesel prices gave more reliable notice than simply watching grocery prices themselves."} The test below looks three months ahead from the end of each month.</p>
+    <div class="table-wrap" tabindex="0"><table class="summary-compare"><caption>Each signal at its default threshold, compared with the simple rule</caption>
+      <thead><tr><th scope="col">Signal</th><th scope="col">Months tested</th><th scope="col">How often high grocery inflation followed anyway</th><th scope="col">Warnings that came true</th><th scope="col">High-inflation months it caught</th><th scope="col">Simple rule: warnings that came true / months caught</th><th scope="col">New episodes caught</th></tr></thead>
+      <tbody>${lines.map(x=>`<tr><th scope="row"><a href="#/validation?signal=${x.k}">${esc(x.s.name)}</a> · ${x.s.initial}%</th><td>${x.n}</td><td>${pct(x.a.rate)}</td><td>${pct(x.a.precision)}</td><td>${pct(x.a.recall)}</td><td>${pct(x.base.precision)} / ${pct(x.base.recall)}</td><td>${x.f.events ? `${x.f.tp} of ${x.f.events}` : "none in sample"}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="meta">The simple rule warns when last month's grocery inflation was already 5% or more. "New episodes" are high-inflation months that followed a month below 5%, which the simple rule cannot catch. Farm prices have too few usable release dates for this test; see that signal for a separate comparison.</p>
+    <p>For a decision-maker, this matters. Public price figures can confirm that pressure is building, but they gave little extra notice. Earlier notice would have to come from information closer to the farm and the warehouse: stocks, orders and delivery times.</p>
+  </section>`;
+}
+
 export function validationView(route: Route): View {
   const p = route.params;
   const key = p.get("signal") as Signal;
@@ -42,56 +67,63 @@ export function validationView(route: Route): View {
   const full = wk ? weekly(market().triples) : trial.rows;
   const rows = full.filter(x=>period==="before"?x.decision<"2020":period==="after"?x.decision>="2020":period==="below"?!x.baseline:true);
   const x = assess(rows,cut);
-  const counts = [["Hits",x.tp,"hit"],["False alarms",x.fp,"false"],["Misses",x.fn,"miss"],["Quiet",x.tn,"quiet"]] as const;
+  const counts = [["Came true",x.tp,"hit"],["False alarms",x.fp,"false"],["Missed",x.fn,"miss"],["Quiet",x.tn,"quiet"]] as const;
+  const simple = wk ? assess(rows,10) : assess(rows,null);
+  const verdict = !x.flags ? "" : wk
+    ? `Prices rose another 10% in ${rate(x.rate)} of all weeks. After a warning, they did so ${rate(x.precision)} of the time.`
+    : `High grocery inflation followed in ${rate(x.rate)} of all months. After a warning, it followed ${rate(x.precision)} of the time. ${simple.flags ? `The simple rule of watching last month's grocery inflation was right ${rate(simple.precision)} of the time and caught ${rate(simple.recall)} of those months.` : "The simple rule issues no warnings in this sample, because every month here started below 5%."}`;
   const tag = wk ? "Toronto · Fixed historical sample" : "Ontario · Updated with the data release";
   const rule = wk ? "After a weekly increase of at least "+cut+"%, did the same produce package rise another 10% or more the following week?" :
     "When "+item.name+" rose at least "+cut+"% year over year, was Ontario grocery inflation at least 5% "+horizon+" months after the decision?";
-  const heading = "Historical validation of warning thresholds";
+  const heading = "Did past warnings come true?";
   const caption = wk ? "product-weeks" : "decision months";
   const decision = wk ? "Check supply and ask for a firm quote before reserving stock." : "Check orders, household budgets and local access before treating a price signal as a supply problem.";
   const byGroup = wk ? Object.entries(quoteMeta().series).map(([k,v])=>scoreRow(v.commodity,rows.filter(x=>x.series===k),cut)).join("") :
     (period==="all"||period==="below" ? scoreRow("Before 2020",rows.filter(x=>x.decision<"2020"),cut)+scoreRow("2020 onwards",rows.filter(x=>x.decision>="2020"),cut) : "");
   const farm = signal==="farm"?farmReview(r,horizon,cut):null;
-  const body = !rows.length ? `<div class="notice"><h2>No eligible comparisons</h2><p>${farm?.html?"No pair met all the release-date and sample requirements. The warning score is unavailable. See the separate revised comparison and prospective check below.":"No observations met the date, sample and data requirements. The fixed Toronto sample is available even when the daily data cannot be loaded."}</p><a href="#/validation?signal=quotes">Open the Toronto test →</a></div>` :
+  const body = !rows.length ? `<div class="notice"><h2>${farm?.html?"Why farm prices have no score":"No months to test"}</h2><p>${farm?.html?"Statistics Canada often republishes several years of farm prices on one date. We therefore cannot tell what a buyer would have known at the end of each month, so a fair test is not possible. Below we show two other things: the pattern in the revised figures, and a record that starts now and will allow a fair test in future.":"No months met the date and data requirements. The Toronto test uses a fixed sample and works even when the daily data cannot be loaded."}</p><a href="#/validation?signal=quotes">Open the Toronto test →</a></div>` :
     `<div class="result-panel">
       <p class="folio">${esc(tag)} · ${fmtDate(rows[0].decision)} to ${fmtDate(rows[rows.length-1].decision)}</p>
-      <h2>${x.flags?`${x.tp} of ${x.flags} warning${x.flags===1?"":"s"} ${x.tp===1?"was":"were"} followed by the specified outcome.`:"The rule issued no warnings."}</h2>
-      <p>${x.events?`The rule missed ${x.fn} of ${x.events} event${x.events===1?"":"s"}. `:"There were no events in this sample. "}${decision}</p>
-      <dl class="metrics">${figure("Precision",rate(x.precision),x.tp+" hits / "+x.flags+" warnings")}${figure("Sensitivity",rate(x.recall),x.tp+" hits / "+x.events+" events")}${figure("Event frequency",rate(x.rate),x.events+" events / "+x.n+" "+caption)}${figure("False positive rate",rate(x.falseRate),x.fp+" alarms / "+(x.n-x.events)+" non-events")}</dl>
+      <h2>${x.flags?`${x.tp} of ${x.flags} warning${x.flags===1?"":"s"} came true.`:"The rule issued no warnings."}</h2>
+      <p>${x.events?`It missed ${x.fn} of the ${x.events} ${wk?"weeks with a further rise":"months with high grocery inflation"}. `:"Nothing it was looking for happened in this sample. "}${esc(verdict)}</p>
+      <p>${decision}</p>
+      <dl class="metrics">${figure("Warnings that came true",rate(x.precision),"precision · "+x.tp+" of "+x.flags+" warnings")}${figure("Events caught",rate(x.recall),"sensitivity · "+x.tp+" of "+x.events+" events")}${figure("How often it happens anyway",rate(x.rate),x.events+" of "+x.n+" "+caption)}${figure("False alarm rate",rate(x.falseRate),x.fp+" of "+(x.n-x.events)+" quiet "+(wk?"weeks":"months"))}</dl>
       <div class="split-bar" aria-hidden="true">${counts.map(([,n,c])=>`<i class="${c}" style="width:${100*n/x.n}%"></i>`).join("")}</div>
       <div class="breakdown">${counts.map(([name,n,c])=>`<span><i class="${c}"></i>${name} <b>${n}</b></span>`).join("")}</div>
     </div>
     <h2>What changes if you raise the threshold?</h2>
-    <p>Read across each row. A stricter rule can reduce false alarms and still miss more events. ${wk?"The reference rule uses the same 10% rise in both weeks.":"The reference rule simply carries forward the last known grocery inflation reading. It flags a month if that reading was already at least 5%."}</p>
+    <p>Read across each row. A stricter rule raises fewer false alarms but misses more events. ${wk?"The reference rule warns after a 10% rise, the same size as the rise it is looking for.":"The last row is the simple rule: warn if last month's grocery inflation was already 5% or more. A signal is worth watching only if it does better than this."}</p>
     <div class="table-wrap" tabindex="0"><table class="compare"><caption>${x.n} ${caption} · Same outcome for all rules</caption>
-      <thead><tr><th>Rule or subset</th><th>Pairs</th><th>Warnings</th><th>Hits</th><th>False alarms</th><th>Misses</th><th>Quiet</th><th>Precision</th><th>Sensitivity</th><th>False positive rate</th></tr></thead>
-      <tbody>${item.cuts.map(t=>scoreRow(t+"%"+(wk&&t===10?" reference":""),rows,t,cut===t)).join("")}${wk?"":scoreRow("Carry forward",rows,null)}</tbody>
+      <thead><tr><th>Rule or subset</th><th>${wk?"Weeks":"Months"}</th><th>Warnings</th><th>Came true</th><th>False alarms</th><th>Missed</th><th>Quiet</th><th>Warnings that came true</th><th>Events caught</th><th>False alarm rate</th></tr></thead>
+      <tbody>${item.cuts.map(t=>scoreRow(t+"%"+(wk&&t===10?" reference":""),rows,t,cut===t)).join("")}${wk?"":scoreRow("Simple rule (carry forward)",rows,null)}</tbody>
       ${byGroup?`<tbody><tr><th colspan="10">Selected rule by ${wk?"product":"decision period"}</th></tr>${byGroup}</tbody>`:""}
     </table></div>
-    <p class="meta">A dash means there is no denominator. A quiet period has neither a warning nor an event. Rates use unrounded changes.</p>
+    <p class="meta">A dash means there was nothing to divide by. A quiet ${wk?"week":"month"} had no warning and no event. Rates use unrounded changes.</p>
     <button class="btn" id="pairs-download">Download paired results · CSV</button>
     ${archive(rows,cut,wk)}`;
   const html = `${researchNav("validation")}
-    <p class="eyebrow">Research question 01</p><h1 id="page-title" tabindex="-1">${heading}</h1>
-    <p class="lede">Did a signal give useful notice, and how often did it get the call wrong? Choose a signal and compare it with what followed.</p>
-    <p><a href="#/forage">Test July river flow against local hay yields →</a></p>
+    <p class="eyebrow">Evidence 1 of 2 · Historical test of warning thresholds</p><h1 id="page-title" tabindex="-1">${heading}</h1>
+    <p class="lede">A warning is only useful if it comes before the problem and is right often enough to act on. Here we go back over the public record and check how often a price warning was followed by high grocery inflation, and how often it was a false alarm.</p>
+    ${summary(r?.generated_at.slice(0,10)??"")}
+    <h2>Test a signal yourself</h2>
+    <p>Choose a signal and a threshold. <a href="#/forage">Or test whether low river flow in July flagged a poor hay year →</a></p>
     <div class="controls">${picker("signal","Warning signal",signal,Object.entries(signals).map(([k,v])=>[k,v.name]))}
       ${picker("cut","Warn at or above",cut,item.cuts.map(c=>[c,c+"%"]))}
-      ${wk?"":picker("lead","Look ahead",horizon,[[3,"3 months"],[6,"6 months"]])+picker("period","Decision sample",period,[["all","All eligible months"],["before","Before 2020"],["after","2020 onwards"],["below","Prior inflation below 5%"]])}</div>
+      ${wk?"":picker("lead","Look ahead",horizon,[[3,"3 months"],[6,"6 months"]])+picker("period","Months to include",period,[["all","All months"],["before","Before 2020"],["after","2020 onwards"],["below","New episodes only (last month below 5%)"]])}</div>
     <p class="rule">${esc(rule)}</p>
-    ${!wk && full.length ? `<p class="meta">Based on ${full.length} eligible decision months across the full period. ${trial.omitted.missing + trial.omitted.unpublished} months excluded for gaps or publication timing. ${trial.omitted.pending} awaiting follow-up.</p>` : ""}
+    ${!wk && full.length ? `<p class="meta">${full.length} months could be tested. ${trial.omitted.missing + trial.omitted.unpublished} were left out because a figure was missing or had not been published by the end of the month. ${trial.omitted.pending} are too recent to know the outcome.</p>` : ""}
     ${body}
     ${farm?.html??""}
-    <h2>What the publication-date test can establish</h2>
+    <h2>How the test works, and its limits</h2>
     ${wk ? `<p>Toronto wholesale asking prices for three Ontario products. We compare three adjacent Monday to Friday weeks, each with five quoted midpoints. The signal uses the first two weeks. The third week determines the outcome. ${cite([41,42])}</p>
       <p>Quote dates stand in for availability. Publication times and completed sales are unavailable. A missing day excludes the affected window. This fixed December 2026 sample tests price continuation only.</p>
       <a href="#/evidence?panel=screen&t=${cut}">See the original screen and source files →</a>` :
       `<p>The decision falls on the last day of each month. The signal uses the month ${item.lag===1?"immediately before it":"three months earlier"} and the same month a year earlier. The comparison rule uses the previous month’s grocery index. We require both levels for each change to have release dates on or before the decision. The outcome uses the later month’s grocery index and its year-earlier value.</p>
       <p>Across the full overlap, we excluded ${trial.omitted.missing} missing pairs, ${trial.omitted.unpublished} with unavailable or incompatible release dates and ${trial.omitted.pending} awaiting later observations. These counts precede the sample filter.</p>
-      <p>This is a retrospective check with current data and reported release dates. Revisions can exclude earlier years. We cannot reconstruct every original release. Repeated high months may belong to one episode. Choose “Prior inflation below 5%” to remove months already above or at the outcome threshold.</p>
+      <p>This is a look back using today's figures and their recorded release dates. Statistics Canada sometimes revises figures, and we cannot rebuild every figure exactly as first published. Several high months in a row may be one episode, so counts can overstate how many separate warnings there were. Choose “New episodes only” to drop months when grocery inflation was already 5% or more.</p>
       <p class="meta">${stamp("ON-01")} ${signal==="farm"?" · "+stamp("ON-18"):signal==="diesel"?" · "+stamp("ON-02"):""} · ${esc(r?.release_id??"Release unavailable")}</p>`}
-    <p class="notice">These are exploratory price thresholds. Overlapping observations are related. There is no independent prospective test here. Price increases alone cannot establish a shortage or validate the delivery deadlines in the five exercises.</p>
-    <a class="btn primary" href="#/action${wk?"?trigger="+cut:""}">What did acting early change? →</a>`;
+    <p class="notice">These thresholds are for exploration. They were not set in advance, and the months overlap. A fair test needs rules fixed before the season, which the record below the farm prices has started. A price rise on its own does not show a shortage, and it says nothing about the delivery times in the five examples.</p>
+    <a class="btn primary" href="#/action${wk?"?trigger="+cut:""}">Evidence 2: Does acting early help? →</a>`;
   return {title:heading,nav:"evidence",crumbs:[[heading]],html,mount(root) {
     bindPicks(root,"validation");
     farm?.mount(root);

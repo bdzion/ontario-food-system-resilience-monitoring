@@ -57,8 +57,8 @@ export function homeView(route: Route): View {
   </section>
   ${nowPanel()}
   <section class="research-paths" aria-label="Test the evidence">
-    <a href="#/validation"><span>Historical validation</span><strong>Did the warnings come in time? →</strong>Check which warnings were followed by price pressure and which events they missed.</a>
-    <a href="#/action"><span>Anticipatory action</span><strong>What did acting early change? →</strong>Compare measured outcomes and try a decision using Ontario wholesale prices.</a>
+    <a href="#/validation"><span>Evidence 1 · Past warnings</span><strong>Did past warnings come true? →</strong>Go back over the public record: how often a price or river warning was followed by trouble, and how often it was a false alarm.</a>
+    <a href="#/action"><span>Evidence 2 · Early action</span><strong>Does acting early help? →</strong>What studies from Ontario and abroad show about the benefit of acting sooner, and what is still unknown.</a>
   </section>
   <details class="context"><summary>Ontario’s agri-food economy in four figures</summary>
     <ul class="tiles">${P.tiles

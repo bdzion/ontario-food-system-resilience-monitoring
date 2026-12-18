@@ -6,6 +6,12 @@ The former opening gave a mission statement, four readings, a glossary and four 
 
 The opening now leads with a question and one selectable chart. The catalogue can be filtered by stage or searched by product, place and source. All five timelines pass a selected arrival day into the waiting option. An evidence menu connects historical tests, action studies and the methods archive. Descriptions distinguish public readings, retrospective comparisons, estimated effects and exercises. The six regional profiles and earlier deep links remain available.
 
+## What the tests show so far
+
+- Price warnings are compared with two benchmarks on the same months: how often the outcome happens anyway, and the simple rule of warning when last month's grocery inflation was already at least 5%. In the December 18, 2026 release, neither fresh vegetable prices nor diesel prices beat the simple rule at three months. The site computes this summary from the current release, so it can change as data are added.
+- The early-action page summarizes four sources in plain words and states the overall answer: earlier action sometimes helps by a modest amount, and there is no direct Ontario evidence yet for food supply.
+- Pages are named consistently as "Evidence 1 · Past warnings" (`#/validation`, `#/forage`) and "Evidence 2 · Early action" (`#/action`).
+
 ## Reproducing a comparison
 
 1. Record the code commit, all hash parameters, and the release ID printed with the results. Save `data/latest.json` from the deployed site. The `data` branch stores a dated archive and a full file for fallback. A new run on the same UTC day can replace the archive entry. Use the matching branch commit for an earlier run.

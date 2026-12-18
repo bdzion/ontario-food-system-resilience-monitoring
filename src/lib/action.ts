@@ -18,7 +18,7 @@ export const floods = {
   Nepal:[[8.3,2.5,2212],[-0.9,2.7,2365],[1.4,2.5,2408]],
   Bangladesh:[[2.2,1.7,4721],[1.2,1.8,4761],[0,1.1,4485]],
 };
-const rounds = ["Before later payments","After both groups received cash","Final follow-up"];
+const rounds = ["Short run (first survey)","Medium run (second survey)","Long run (final survey)"];
 export function effects(group: keyof typeof floods) {
   return floods[group].map(([effect,se,n],i)=>({
     round:rounds[i],effect,se,n,low:effect-1.96*se,high:effect+1.96*se

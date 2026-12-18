@@ -1,7 +1,7 @@
 import { esc } from "./dom";
 
 export function researchNav(page: "validation"|"action"|"evidence"): string {
-  return `<nav class="switcher research-nav" aria-label="Evidence and methods">${[["validation","Warning thresholds"],["action","Early action"],["evidence","Sources and methods"]].map(([k,title])=>`<a href="#/${k}" ${k===page?'aria-current="page"':""}>${title}</a>`).join("")}</nav>`;
+  return `<nav class="switcher research-nav" aria-label="Evidence and methods">${[["validation","1 · Past warnings"],["action","2 · Early action"],["evidence","Sources and methods"]].map(([k,title])=>`<a href="#/${k}" ${k===page?'aria-current="page"':""}>${title}</a>`).join("")}</nav>`;
 }
 
 export function picker(id: string, label: string, value: string|number, options: (string|number)[][]) {

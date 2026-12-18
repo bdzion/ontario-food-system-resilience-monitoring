@@ -134,8 +134,8 @@ export function timelinesView(route?: Route): View {
     </details>
     <nav class="jump" aria-label="Threats"><ul>${THREAT_ORDER.map((id, i) => `<li><a href="#/timelines?c=${id}">${i + 1}. ${esc(enPages.threats.cards[id].name)}</a></li>`).join("")}</ul></nav>
     ${THREAT_ORDER.map((id, i) => caseBlock(all.find((x) => x.id === id)!, i)).join("")}
-    <div class="research-paths"><a href="#/validation"><span>Historical validation</span><strong>Check the warning rules →</strong>Compare hits and misses against observed prices.</a><a href="#/action"><span>Empirical assessment</span><strong>Examine the benefits of acting early →</strong>See which outcomes have been measured.</a></div>
-    <p class="next-section"><a class="btn primary" href="#/about">${esc(enPages.nav.about)} →</a></p>`;
+    <div class="research-paths"><a href="#/validation"><span>Evidence 1 · Past warnings</span><strong>Did past warnings come true? →</strong>How often price and river warnings were followed by trouble, and how often they were false alarms.</a><a href="#/action"><span>Evidence 2 · Early action</span><strong>Does acting early help? →</strong>What studies show about the benefit of acting sooner, and what is still unknown.</a></div>
+    `;
   return {
     title: TL.title,
     crumbs: [[TL.title]],
