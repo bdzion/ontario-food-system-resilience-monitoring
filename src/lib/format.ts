@@ -10,7 +10,7 @@ export function fmtNum(x: number | null | undefined, maxDigits = 2): string {
 export function fmtCad(x: number | null | undefined, digits = 2): string {
   if (x === null || x === undefined || !Number.isFinite(x)) return "—";
   const s = nf(digits, digits).format(Math.abs(x));
-  return `${x < 0 ? "−" : ""}CAD ${s}`;
+  return `${x < 0 ? "−" : ""}$${s}`;
 }
 
 export function fmtPct(x: number | null | undefined, digits = 1, signed = false): string {

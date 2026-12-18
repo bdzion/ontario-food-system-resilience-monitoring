@@ -1,7 +1,7 @@
 import "./styles.css";
 import { en } from "./lang/en";
 import { RELEASE_LABEL } from "./data";
-import { announce, esc, installGlobalHandlers } from "./ui/dom";
+import { esc, installGlobalHandlers } from "./ui/dom";
 import { parseHash, type Route } from "./ui/router";
 import type { View } from "./views/types";
 import { homeView } from "./views/home";
@@ -16,15 +16,18 @@ import { enLive } from "./lang/en-live";
 import { changeView } from "./views/change";
 import { evidenceView } from "./views/evidence";
 import { partnershipView } from "./views/partnership";
+import { systemView } from "./views/system";
+import { threatsView } from "./views/threats";
+import { timelinesView } from "./views/timelines";
+import { enPages } from "./lang/en-pages";
 
-const NAV: [string, string, string][] = [
-  ["home", "#/", en.nav.home],
-  ["monitor", "#/monitor", en.nav.monitor],
-  ["decide", "#/case/forage", en.nav.decide],
-  ["ontario", "#/ontario", en.nav.ontario],
-  ["vision", "#/vision", en.nav.vision],
-  ["evidence", "#/evidence", en.nav.evidence],
-  ["partnership", "#/partnership", en.nav.partnership],
+const N = enPages.nav;
+const NAV: [string, string, string, number][] = [
+  ["system", "#/system", N.system, 1],
+  ["indicators", "#/indicators", N.indicators, 2],
+  ["threats", "#/threats", N.threats, 3],
+  ["timelines", "#/timelines", N.timelines, 4],
+  ["about", "#/about", N.about, 0],
 ];
 
 function viewFor(route: Route): View {
@@ -33,14 +36,22 @@ function viewFor(route: Route): View {
       return homeView();
     case "case":
       return caseView(route);
+    case "system":
+      return systemView(route);
     case "ontario":
       return ontarioView(route);
+    case "threats":
+      return threatsView();
+    case "timelines":
+      return timelinesView(route);
     case "regions":
       return regionsView(route);
+    case "indicators":
     case "monitor":
       return monitorView();
     case "snapshot":
       return snapshotView(route);
+    case "about":
     case "vision":
       return visionView();
     case "change":
@@ -54,7 +65,7 @@ function viewFor(route: Route): View {
         title: "Not found",
         crumbs: [["Not found"]],
         nav: "",
-        html: `<h1 id="page-title" tabindex="-1">Page not found</h1><p>${esc(en.errors.notFound)}</p><p><a class="btn primary" href="#/case/forage">${esc(en.nav.decide)}</a></p>`,
+        html: `<h1 id="page-title" tabindex="-1">Page not found</h1><p>${esc(en.errors.notFound)}</p><p><a class="btn primary" href="#/">${esc(en.nav.home)}</a></p>`,
       };
   }
 }
@@ -67,19 +78,10 @@ function shell(): void {
     <header>
       <div class="site-head">
         <a class="site-name" href="#/">${esc(en.lab.short)}<span class="site-sub">${esc(enLive.brand)}</span></a>
-        <nav class="site-nav" aria-label="${esc(en.nav.label)}"><ul>${NAV.map(([k, href, label]) => `<li><a href="${href}" data-nav="${k}"${k === "decide" ? ' class="nav-primary"' : ""}>${esc(label)}</a></li>`).join("")}</ul></nav>
+        <nav class="site-nav" aria-label="${esc(en.nav.label)}"><ul>${NAV.map(([k, href, label, n]) => `<li><a href="${href}" data-nav="${k}">${n ? `<span class="nav-n" aria-hidden="true">${n}</span>` : ""}${esc(label)}</a></li>`).join("")}</ul></nav>
       </div>
-      <p class="proto">${esc(en.lab.status)}</p>
     </header>
     <div class="print-head"><strong>${esc(en.lab.full)}</strong><br>${esc(en.lab.status)}</div>
-    <div class="crumb-bar">
-      <nav aria-label="${esc(en.nav.youAreHere)}"><ol class="crumbs" id="crumbs"></ol></nav>
-      <div class="page-actions">
-        <button type="button" class="linkish" data-page="back">← ${esc(en.nav.back)}</button>
-        <button type="button" class="linkish" data-page="reset">${esc(en.nav.reset)}</button>
-        <button type="button" class="linkish" data-page="print">${esc(en.nav.print)}</button>
-      </div>
-    </div>
     <main id="main" tabindex="-1"></main>
     <footer class="site-foot">
       <p>${esc(en.foot.note)}</p>
@@ -124,12 +126,6 @@ function render(rerender = false): void {
     if (a.dataset.nav === current!.nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  const crumbs = document.getElementById("crumbs")!;
-  const trail: [string, string?][] = [[en.nav.home, "#/"], ...current.crumbs];
-  crumbs.innerHTML = trail
-    .map(([label, href], i) => (i === trail.length - 1 ? `<li><span aria-current="location">${esc(label)}</span></li>` : `<li><a href="${esc(href ?? "#/")}">${esc(label)}</a></li>`))
-    .join("");
-
   const main = document.getElementById("main")!;
   const fresh = main.cloneNode(false) as HTMLElement;
   fresh.innerHTML = current.html;
@@ -150,16 +146,6 @@ function render(rerender = false): void {
 function init(): void {
   shell();
   installGlobalHandlers();
-  document.querySelector(".page-actions")!.addEventListener("click", (e) => {
-    const act = (e.target as HTMLElement).closest<HTMLElement>("[data-page]")?.dataset.page;
-    if (act === "back") history.back();
-    else if (act === "print") window.print();
-    else if (act === "reset") {
-      if (current?.reset) current.reset();
-      else location.hash = location.hash.split("?")[0] || "#/";
-      announce(en.nav.resetDone);
-    }
-  });
   window.addEventListener("hashchange", () => render());
   window.addEventListener("ofl:rerender", () => render(true));
   // The daily release is read once. Pages render as soon as it arrives, or

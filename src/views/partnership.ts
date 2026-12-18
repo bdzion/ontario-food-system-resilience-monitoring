@@ -64,5 +64,5 @@ export function partnershipView(): View {
       <h2 id="boundary-title">${esc(P.boundaryTitle)}</h2>
       <p>${rich(P.boundary)}</p>
     </section>`;
-  return { title: P.title, crumbs: [[P.title]], html, nav: "partnership" };
+  return { title: P.title, crumbs: [[P.title]], html, nav: "about" };
 }

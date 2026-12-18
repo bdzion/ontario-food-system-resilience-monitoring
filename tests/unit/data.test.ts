@@ -107,7 +107,7 @@ describe("data-state formatting", () => {
   it("formats missing values, signs, dates and operators", () => {
     expect(fmtNum(null)).toBe("—");
     expect(fmtPct(null)).toBe("not defined");
-    expect(fmtCad(-180, 0)).toBe("−CAD 180");
+    expect(fmtCad(-180, 0)).toBe("−$180");
     expect(fmtNum(1499028)).toBe("1,499,028");
     expect(fmtDate("2025-07-31")).toBe("July 31, 2025");
     expect([operatorWord("gt"), operatorWord("approx"), operatorWord("eq"), operatorWord("derived")]).toEqual(["more than", "about", "", "calculated"]);

@@ -3,6 +3,9 @@ import { release } from "../data/live";
 import { badge, esc } from "../ui/dom";
 import { catalogueSection, mountCatalogue } from "./catalogue";
 import type { View } from "./types";
+import { enPages } from "../lang/en-pages";
+
+const A = enPages.about;
 
 const V = enLive.vision;
 
@@ -10,17 +13,18 @@ export function visionView(): View {
   const r = release();
   const live = r ? `${r.sources_ok} of ${r.sources_total}` : "—";
   const html = `
-    <h1 id="page-title" tabindex="-1">${esc(V.title)}</h1>
-    <p class="lede big">${esc(V.lede)}</p>
+    <h1 id="page-title" tabindex="-1">${esc(A.title)}</h1>
+    <p class="lede">${esc(A.lede)}</p>
+    <h2>${esc(V.title)}</h2>
     <p>${esc(V.intro)}</p>
-    <p class="legend-inline">${badge("observed")} running on public data · ${badge("assumed")} illustration or fiction · ${badge("unknown")} needs partners</p>
+    <p class="legend-inline">${badge("observed")} running now on public figures · ${badge("assumed")} shown only as an example · ${badge("unknown")} needs partners</p>
 
     <section aria-labelledby="loop-title">
       <h2 id="loop-title">${esc(V.loopTitle)}</h2>
       <ol class="loop">${V.loop
         .map(([h, d, now], i) => `<li><span class="loop-n" aria-hidden="true">${i + 1}</span><h3>${esc(h)}</h3><p>${esc(d)}</p><p class="loop-now">${esc(i === 0 && r ? now.replace("18", String(r.sources_total)) : now)}</p></li>`)
         .join("")}</ol>
-      <p class="meta">Sources answering today: ${esc(live)}. <a href="#/evidence?panel=sources">Source status</a></p>
+      <p class="meta">Sources reporting today: ${esc(live)}. <a href="#/evidence?panel=sources">See every source</a></p>
     </section>
 
     <section aria-labelledby="levels-title">
@@ -59,9 +63,14 @@ export function visionView(): View {
 
     ${catalogueSection(V.measuresTitle, V.measuresIntro)}
 
+    <section aria-labelledby="more-title">
+      <h2 id="more-title">${esc(A.moreTitle)}</h2>
+      <ul class="more-cards">${A.more.map(([h, d, href]) => `<li><a href="${href}"><strong>${esc(h)}</strong><span>${esc(d)}</span></a></li>`).join("")}</ul>
+    </section>
+
     <section class="callout" aria-labelledby="limits-title">
       <h2 id="limits-title">${esc(V.limitsTitle)}</h2>
       <ul>${V.limits.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     </section>`;
-  return { title: V.title, crumbs: [[V.title]], html, nav: "vision", mount: (root) => mountCatalogue(root) };
+  return { title: A.title, crumbs: [[A.title]], html, nav: "about", mount: (root) => mountCatalogue(root) };
 }

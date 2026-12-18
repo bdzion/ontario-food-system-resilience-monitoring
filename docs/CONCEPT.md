@@ -36,6 +36,17 @@ The second version of the site adds what the Lab would watch every day, and keep
 
 What the prototype still lacks is the evidence that matters most: partner-held information on reserves, replacement times and alternatives. The "What we would build" page shows that layer as a mock with invented numbers.
 
+## Third version: four steps for a new reader
+
+The third version reorganizes the site around four questions that a ministry official new to the topic can follow in order:
+
+1. **The system.** How food moves through Ontario, what can break at each stage, and the four lines of defence.
+2. **The indicators.** The public figures that show where pressure may be building, each with what it cannot tell you.
+3. **The threats.** Five kinds of disruption, with a plain statement of whether each has happened in Ontario and how fast it bites. They are not ranked, because there is no evidence yet to rank them.
+4. **Possible timelines.** For each threat, the same worked example played three ways: act on the first warning, wait, or rely on a backup that falls through.
+
+All copy was rewritten in plain language. Technical terms (buffer, line of defence, indicator, threat, decision window) are defined once on the home page. The status banner and the back, reset and print bar were removed; the footer and the home page state once what the site is not.
+
 ## Research question and objectives
 
 Can verified information about reserves, replacement times and independent alternatives help a responsible person act while a feasible response is still available, compared with the usual briefing?

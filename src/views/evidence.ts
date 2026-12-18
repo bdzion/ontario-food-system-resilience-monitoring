@@ -25,7 +25,7 @@ function sourcesPanel(): string {
   return `<section id="sources" aria-labelledby="sources-status-title" tabindex="-1">
     <h2 id="sources-status-title">${esc(SRC.title)}</h2>
     <p>${esc(SRC.intro)}</p>
-    ${r ? `<p class="meta">${esc(enLive.monitor.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} Release ${esc(r.release_id)}.</p>
+    ${r ? `<p class="meta">${esc(enLive.monitor.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} Update ${esc(r.release_id)}.</p>
     <div class="table-wrap"><table class="sources-status"><thead><tr><th scope="col">${esc(SRC.colSource)}</th><th scope="col">${esc(SRC.colOwner)}</th><th scope="col">${esc(SRC.colStatus)}</th><th scope="col">${esc(SRC.colLatest)}</th><th scope="col">${esc(SRC.colAge)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="notice">${esc(enLive.monitor.unavailable)}</p>`}
     <h3>${esc(SRC.planned)}</h3>
     <div class="table-wrap"><table><thead><tr><th scope="col">${esc(SRC.colSource)}</th><th scope="col">${esc(SRC.colOwner)}</th><th scope="col">Why it is not connected yet</th></tr></thead><tbody>${SRC.plannedList.map(([a, b, c]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td><td>${rich(c)}</td></tr>`).join("")}</tbody></table></div>
@@ -145,7 +145,7 @@ export function evidenceView(route: Route): View {
       <div data-region="screen">${panel("price screen", () => screenPanel(h))}</div>
       <p class="meta">${esc(E.sample)}</p>
       <p class="notice">${esc(E.exploratory)}</p>
-      <p><button type="button" class="btn" data-dl="screen">${esc(E.downloadScreen)}</button> <a href="#/snapshot">Inspect the weekly snapshot behind the test</a></p>
+      <p><button type="button" class="btn" data-dl="screen">${esc(E.downloadScreen)}</button> <a href="#/snapshot">See the weekly prices behind the test</a></p>
     </section>
 
     ${holdPanel(hold)}
@@ -178,7 +178,7 @@ export function evidenceView(route: Route): View {
     title: E.title,
     crumbs: [[E.title]],
     html,
-    nav: "evidence",
+    nav: "about",
     reset: () => go(["evidence"]),
     mount: (root) => {
       const panelId = p.get("panel");

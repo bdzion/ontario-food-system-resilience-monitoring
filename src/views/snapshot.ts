@@ -43,7 +43,7 @@ function chart(ws: Week[], highlight: string | null): string {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="chart-t chart-d" preserveAspectRatio="xMidYMid meet">
     <title id="chart-t">${esc(M.chartTitle)}</title>
     <desc id="chart-d">${esc(M.chartNote)} A table of the same values follows the chart.</desc>
-    <text x="8" y="14" class="axis-title">CAD per package</text>
+    <text x="8" y="14" class="axis-title">$ per package</text>
     ${ticks.join("")}${gaps}
     ${segs.map((pts) => `<polyline class="line" points="${pts}"/>`).join("")}
     ${hlMark}${lastLabel}
@@ -90,7 +90,7 @@ export function snapshotView(route: Route): View {
       </article>
       ${m.problems.length ? `<p class="notice">${esc(en.evidence.rowProblems(m.problems.length))}</p>` : ""}
       <figure class="chart-fig">
-        <figcaption><strong>${esc(M.chartTitle)}</strong>, ${esc(sm.label)}, CAD per ${esc(sm.package.replace("Ctn", "carton,"))}. ${esc(M.chartNote)}</figcaption>
+        <figcaption><strong>${esc(M.chartTitle)}</strong>, ${esc(sm.label)}, dollars per ${esc(sm.package.replace("Ctn", "carton,"))}. ${esc(M.chartNote)}</figcaption>
         ${chart(ws, week.monday)}
       </figure>
       <div class="week-pick">
@@ -125,7 +125,7 @@ export function snapshotView(route: Route): View {
     title: M.snapshotTitle,
     crumbs: [[en.evidence.title, "#/evidence"], [M.snapshotTitle, "#/snapshot"], [sm.label]],
     html,
-    nav: "evidence",
+    nav: "about",
     reset: () => go(["snapshot"]),
     mount: (root) => {
       const state = () => ({ s: series, w: p.get("w"), from: fromCase });

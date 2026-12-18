@@ -69,7 +69,7 @@ function wholesaleBlock(): string {
   return `<section class="wholesale" aria-labelledby="ws-title">
     <h3 id="ws-title">${esc(L.wholesaleTitle)} ${badge("observed")}</h3>
     <p class="meta">${esc(L.wholesaleIntro)}</p>
-    <div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Latest asking midpoint</th><th scope="col">Four weeks earlier</th><th scope="col">Change</th></tr></thead><tbody>${w
+    <div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Latest asking price (middle of range)</th><th scope="col">Four weeks earlier</th><th scope="col">Change</th></tr></thead><tbody>${w
       .map((s) => {
         const last = s.points.at(-1);
         const earlier = last ? s.points.find((p) => Date.parse(p.t) >= Date.parse(last.t) - 30 * 86400000) : undefined;
@@ -77,7 +77,7 @@ function wholesaleBlock(): string {
         return `<tr><th scope="row">${esc(s.label)}<br><span class="meta">${esc(s.package)}</span></th><td>${last ? `$${fmtNum(last.mid, 2)} <span class="meta">(${esc(fmtDate(last.t))})</span>` : "—"}</td><td>${earlier ? `$${fmtNum(earlier.mid, 2)} <span class="meta">(${esc(fmtDate(earlier.t))})</span>` : "—"}</td><td>${pct === null ? "—" : fmtPct(pct, 1, true)}</td></tr>`;
       })
       .join("")}</tbody></table></div>
-    <p class="meta"><a href="#/snapshot">The frozen weekly snapshot used for the price test</a></p>
+    <p class="meta"><a href="#/snapshot">A fixed record of these prices, used in our price test</a></p>
   </section>`;
 }
 
@@ -87,8 +87,8 @@ export function monitorView(): View {
     return {
       title: L.title,
       crumbs: [[L.title]],
-      nav: "monitor",
-      html: `<h1 id="page-title" tabindex="-1">${esc(L.title)}</h1><p class="notice">${esc(L.unavailable)}</p><p><a class="btn primary" href="#/case/forage">Try a decision</a></p>`,
+      nav: "indicators",
+      html: `<h1 id="page-title" tabindex="-1">${esc(L.title)}</h1><p class="notice">${esc(L.unavailable)}</p><p><a class="btn primary" href="#/threats">The threats →</a></p>`,
     };
   }
   const ids = Object.keys(enLive.indicators).filter((id) => r.series[id]);
@@ -116,19 +116,22 @@ export function monitorView(): View {
   }).join("");
 
   const html = `
+    <p class="eyebrow">2 · ${esc(L.title)}</p>
     <h1 id="page-title" tabindex="-1">${esc(L.title)}</h1>
     <p class="lede">${esc(L.intro)}</p>
+    <p>${esc(L.intro2)}</p>
     <p class="release-line">${badge("observed")} ${esc(L.asOf(fmtDate(r.generated_at.slice(0, 10)), r.sources_ok, r.sources_total))} <a href="#/evidence?panel=sources">${esc(L.sourcesLink)}</a></p>
     <nav class="jump" aria-label="${esc(L.jump)}"><ul>${ORDER.map((s) => `<li><a href="#stage-${s}" data-jump="stage-${s}">${esc(S[s][0])}</a></li>`).join("")}<li><a href="#chain-title" data-jump="chain-title">${esc(L.chainTitle)}</a></li></ul></nav>
     <div id="monitor-stages">${stageBlocks}</div>
     ${chainBlock()}
-    <p class="meta">${esc(L.liveNote)}</p>`;
+    <p class="meta">${esc(L.liveNote)}</p>
+    <p class="next-section"><a class="btn primary" href="#/threats">Next: 3 · The threats →</a></p>`;
 
   return {
     title: L.title,
     crumbs: [[L.title]],
     html,
-    nav: "monitor",
+    nav: "indicators",
     mount: (root) => {
       // In-page jumps must not change the hash route.
       root.addEventListener("click", async (e) => {

@@ -32,15 +32,7 @@ import type { View } from "./types";
 import { enLive } from "../lang/en-live";
 import { release } from "../data/live";
 import { hayTable, indicatorCard, riversTable } from "../ui/cards";
-
-/** Live readings linked to each exercise. Shown only outside the replay (steps 1 and 6). */
-const LINKED: Record<string, { cards: string[]; rivers?: string[]; hay?: string[] }> = {
-  forage: { cards: ["crop_hay_on", "fipi_feed_on", "fed_steer"], rivers: ["02HJ001", "02FF002"], hay: ["Peterborough", "Kawartha Lakes", "Huron", "Ontario"] },
-  produce: { cards: ["cpi_fresh_veg_on", "usdcad", "diesel_tor"] },
-  grain: { cards: ["crop_corn_on", "corn_cash", "diesel_tor"] },
-  dairy: { cards: ["milk_on", "foodmfg_on"] },
-  north: { cards: ["cpi_all_tb", "gasoline_tb", "food_insecurity_on"], rivers: ["02AB006"] },
-};
+import { LINKED } from "../data/links";
 
 function todayPanel(id: string, title: string, note: string): string {
   const link = LINKED[id];
@@ -52,7 +44,7 @@ function todayPanel(id: string, title: string, note: string): string {
     ${link.hay ? hayTable(link.hay) : ""}
     <div class="ind-grid compact">${link.cards.map((x) => indicatorCard(x, true)).join("")}</div>
     ${link.rivers ? riversTable(link.rivers) : ""}
-    <p><a href="#/monitor">${esc(enLive.home.nowMore)} →</a></p>
+    <p><a href="#/indicators">${esc(enLive.home.nowMore)} →</a></p>
   </section>`;
 }
 
@@ -182,7 +174,7 @@ function stepper(c: Scenario, s: State): string {
 function stepNav(c: Scenario, s: State): string {
   const prev = s.step > 1 ? `<a class="btn" href="${esc(buildHash(["case", c.id], stateParams(c, s, { step: s.step - 1 })))}">← ${esc(D.prev)}</a>` : "";
   const next = s.step < STEPS ? `<a class="btn primary" href="${esc(buildHash(["case", c.id], stateParams(c, s, { step: s.step + 1 })))}">${esc(D.next)}: ${esc(en.steps[s.step])} →</a>` : "";
-  return `<div class="step-nav no-print">${prev}${next}<a class="quiet-link" href="#/">${esc(D.exit)}</a></div>`;
+  return `<div class="step-nav no-print">${prev}${next}<button type="button" class="linkish" data-act="restart">${esc(D.restart)}</button><a class="quiet-link" href="#/timelines?c=${c.id}">${esc(D.exit)}</a></div>`;
 }
 
 function fictionBanner(_c?: Scenario): string {
@@ -217,7 +209,7 @@ function step1(c: Scenario, s: State): string {
     <p>${esc(D.intro)}</p>
     <ul class="service-cards">${cards}</ul>
     <section class="case-intro" aria-labelledby="ci-title">
-      <h3 id="ci-title">${esc(t.service)}: ${esc(c.question)}</h3>
+      <h3 id="ci-title">${esc(t.card)}</h3>
       <dl class="facts-dl">
         <dt>${esc(D.who)}</dt><dd>${esc(t.who)}</dd>
         <dt>${esc(D.arrive)}</dt><dd>${esc(t.arrive)}</dd>
@@ -264,7 +256,7 @@ function snapshotTable(): string {
         <caption class="sr-only">${esc(D.snapshotTitle)}</caption>
         <thead><tr><th scope="col">Ontario-grown item</th><th scope="col">Nov 30–Dec 4, 2026</th><th scope="col">Dec 7–11, 2026</th><th scope="col">Change</th></tr></thead>
         <tbody>${rows}</tbody></table></div>
-      <p class="meta"><a href="#/monitor?s=tomatoes-otv-on&amp;from=produce">Inspect the daily quotes</a></p>
+      <p class="meta"><a href="#/snapshot?s=tomatoes-otv-on">See the daily prices</a></p>
     </section>`;
   });
 }
@@ -379,7 +371,7 @@ function checksBlock(c: Scenario, s: State): string {
   const statusFor = (i: number): [Status, string] => {
     if (i === 3) {
       const st: Status = s.elig === "verified" ? "assumed" : s.elig === "unavailable" ? "assumed" : "unknown";
-      const txt = s.elig === "verified" ? "Assumed independent in this exercise." : s.elig === "unavailable" ? `Not independent: ${c.constraint}` : "Not yet confirmed. Results show a range.";
+      const txt = s.elig === "verified" ? "In this example, the backup is treated as separate from what failed." : s.elig === "unavailable" ? `The backup shares the weak point: ${c.constraint}` : "Not confirmed yet. Results show a range.";
       return [st, txt];
     }
     if (i === 1) return ["calculated", c.model === "daily_stock" ? "Compared with the first short day below." : "Compared with the delivery deadline below."];
@@ -455,17 +447,17 @@ function timingLine(c: Scenario, s: State): string {
   const p = params(c, s);
   if (c.model === "daily_stock") {
     const fs = p.stock === null || p.daily_need === null ? undefined : firstShortfall(p);
-    const first = fs === undefined ? "Stock is unknown, so the first short day cannot be calculated." : fs === null ? "Stock lasts the whole exercise with no delivery." : `With no delivery, stock first falls short on day ${fs}.`;
+    const first = fs === undefined ? "The stock is unknown, so we cannot work out when it runs short." : fs === null ? "The stock lasts the whole example without a delivery." : `With no delivery, supply first runs short on day ${fs}.`;
     return `${first} A load secured now arrives on day ${p.early_day}; waiting moves it to day ${p.late_day}.`;
   }
-  return `The order is due by day ${p.due_day}. The backup arrives on day ${p.early_day} if secured now, or day ${p.late_day} if you wait.`;
+  return `The order is due by day ${p.due_day}. The backup arrives on day ${p.early_day} if ordered now, or day ${p.late_day} if they wait.`;
 }
 
 function step4(c: Scenario, s: State): string {
   return `
     <h2>${esc(D.callTitle)}</h2>
     <p>${esc(D.callIntro)}</p>
-    <p class="question-line"><strong>${esc(c.question)}</strong></p>
+    <p class="question-line"><strong>${esc(en.cases[c.id].card)}</strong></p>
     <p>${badge("calculated")} ${esc(timingLine(c, s))}</p>
     <fieldset class="choices">
       <legend>${esc(D.callTitle)}</legend>
@@ -546,7 +538,7 @@ function dailyStrip(c: Scenario, outs: ChoiceOutcome[]): string {
     })
     .join("");
   return `<figure class="strip-fig">
-    <figcaption><strong>${esc(D.stripTitle)}</strong>. Each cell is one day; the number is stock left at the end of the day, in ${esc(c.unit)}. Day 0 starts the exercise.</figcaption>
+    <figcaption><strong>${esc(D.stripTitle)}</strong>. Each box is one day; the number is the stock left at the end of that day, in ${esc(c.unit)}. Day 0 is the day of the first warning.</figcaption>
     <div class="table-wrap"><table class="strip"><thead><tr><th scope="col">Choice / day</th>${header}</tr></thead><tbody>${rows}</tbody></table></div>
     <ul class="legend small">
       <li><span class="sw met" aria-hidden="true"></span> ${esc(D.stripLegend.met)}</li>
@@ -665,10 +657,10 @@ function brief(c: Scenario, s: State): string {
     <header>
       <p class="brief-tag">${esc(D.briefTag)}</p>
       <h2 id="brief-title">${esc(D.briefTitle)}: ${esc(c.title)}</h2>
-      <p class="meta">${esc(en.lab.full)} · ${esc(D.version(RELEASE_LABEL))} · ${esc(D.briefCutoff)}: ${esc(s.date ? fmtDate(s.date) : "no dated evidence (fictional exercise)")}</p>
+      <p class="meta">${esc(en.lab.full)} · ${esc(D.version(RELEASE_LABEL))} · ${esc(D.briefCutoff)}: ${esc(s.date ? fmtDate(s.date) : "no dated reports (invented example)")}</p>
     </header>
     <dl class="brief-dl">
-      <dt>${esc(D.briefQuestion)}</dt><dd>${esc(c.question)}</dd>
+      <dt>${esc(D.briefQuestion)}</dt><dd>${esc(en.cases[c.id].card)}</dd>
       <dt>${esc(D.briefRole)}</dt><dd>${esc(t.who)}</dd>
       <dt>${esc(D.setting)}</dt><dd>${esc(t.setting)}</dd>
     </dl>
@@ -757,7 +749,7 @@ function ledgerCsv(c: Scenario, s: State): string {
 export function caseView(route: Route): View {
   const id = route.path[1] || "forage";
   const c = scenarios().find((x) => x.id === id);
-  if (!c) return { title: en.decide.title, crumbs: [[en.decide.title]], html: `<h1 id="page-title" tabindex="-1">${esc(en.decide.title)}</h1><p>${esc(en.errors.notFound)}</p>`, nav: "decide" };
+  if (!c) return { title: en.decide.title, crumbs: [[en.decide.title]], html: `<h1 id="page-title" tabindex="-1">${esc(en.decide.title)}</h1><p>${esc(en.errors.notFound)}</p>`, nav: "timelines" };
 
   // Keep the notice on re-renders of the same page; drop it once the reader moves to another step.
   const stepKey = `${c.id}:${route.params.get("step") ?? "1"}`;
@@ -791,7 +783,7 @@ export function caseView(route: Route): View {
     title: `${t.service} · ${en.decide.title}`,
     crumbs: [[en.decide.title, "#/case/forage"], [t.service, `#/case/${c.id}`], [D.stepOf(s.step, STEPS)]],
     html,
-    nav: "decide",
+    nav: "timelines",
     reset: () => {
       setNote(c.id, "");
       for (const k of Object.keys(invalid)) delete invalid[k as Field];
@@ -811,6 +803,11 @@ export function caseView(route: Route): View {
             go(["case", c.id], stateParams(c, s, { date: stops[i] }));
             announce(D.knownTitle(fmtDate(stops[i])));
           }
+        } else if (el.dataset.act === "restart") {
+          setNote(c.id, "");
+          for (const k of Object.keys(invalid)) delete invalid[k as Field];
+          go(["case", c.id]);
+          announce(D.restarted);
         } else if (el.dataset.act === "fiction") {
           go(["case", c.id], stateParams(c, s, { fiction: true }));
           announce(D.fictionOpened);

@@ -14,7 +14,7 @@ export function catalogueSection(title: string, intro: string): string {
   return `<section class="catalogue-box" aria-labelledby="cat-title">
     <h2 id="cat-title">${esc(title)}</h2>
     <p>${esc(intro)}</p>
-    <details class="table-alt cat-details"><summary>Show the 50 measures and filters</summary>
+    <details class="table-alt cat-details"><summary>Show the 50 figures and search</summary>
     <div class="filters">
       <label>${esc(M.search)} <input type="search" data-filter="q" value="${esc(filters.q)}"></label>
       <label>${esc(M.domain)} <select data-filter="d">${opt("", M.all, filters.d)}${domains.map((d) => opt(d, d, filters.d)).join("")}</select></label>

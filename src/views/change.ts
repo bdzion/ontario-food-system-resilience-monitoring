@@ -33,7 +33,7 @@ export function changeView(route: Route): View {
   const html = `
     <h1 id="page-title" tabindex="-1">${esc(C.title)}</h1>
     <p class="lede">${esc(C.intro)}</p>
-    ${from ? `<p class="meta">From the exercise: <a href="#/case/${from.id}?step=6">${esc(en.cases[from.id].service)}</a></p>` : ""}
+    ${from ? `<p class="meta">From the worked example: <a href="#/case/${from.id}?step=6">${esc(en.cases[from.id].service)}</a></p>` : ""}
     <div class="stage-layout">
       <nav aria-label="${esc(C.pick)}">
         <h2 class="small-h">${esc(C.pick)}</h2>
@@ -61,7 +61,7 @@ export function changeView(route: Route): View {
     title: C.title,
     crumbs: [[C.title, "#/change"], [pattern.name]],
     html,
-    nav: "vision",
+    nav: "about",
     reset: () => go(["change"]),
     mount: (root) => {
       root.addEventListener("change", (e) => {

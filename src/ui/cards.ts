@@ -50,7 +50,7 @@ export function riverRow(r: River, live?: { mean7: number | null; latestDay: str
     <td>${esc(r.area)}</td>
     <td>${r.current_7day_m3s === null ? "—" : `${fmtNum(r.current_7day_m3s, 1)} m³/s`}<br><span class="meta">to ${esc(r.latest_day ? fmtDateShort(r.latest_day) : "—")}</span></td>
     <td>${r.median_m3s === null ? "—" : `${fmtNum(r.median_m3s, 1)} m³/s`}</td>
-    <td><span class="flow ${cls}"><span aria-hidden="true">${shape}</span> ${esc(L.flow[cls])}</span>${r.percentile !== null ? `<br><span class="meta">${r.percentile >= 50 ? `higher than ${fmtNum(r.percentile, 0)}%` : `lower than ${fmtNum(100 - r.percentile, 0)}%`} of past years</span>` : ""}</td>
+    <td><span class="flow ${cls}"><span aria-hidden="true">${shape}</span> ${esc(L.flow[cls])}</span>${r.percentile !== null && cls !== "usual" ? `<br><span class="meta">${r.percentile >= 50 ? `higher than ${fmtNum(r.percentile, 0)}%` : `lower than ${fmtNum(100 - r.percentile, 0)}%`} of past years</span>` : ""}</td>
     ${showLive ? `<td class="live-cell">${liveCell}</td>` : ""}
   </tr>`;
 }

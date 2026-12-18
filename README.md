@@ -6,37 +6,32 @@ A research prototype from the Arrell Food Institute at the University of Guelph.
 
 > Ontario grows, processes and trades food. When one supply route is under pressure, how long can the people who depend on it manage, and what can they still do in time?
 
-The site has three layers:
-
-1. **Ontario this week.** Public readings refreshed every day from Statistics Canada, Environment and Climate Change Canada, the Bank of Canada and OMAFA's open data, grouped from land and water to households.
-2. **The chain from global to Canada to Ontario.** The Lab reads the releases of the [Global Food System Observatory](https://bdzion.github.io/global-food-system-observatory/) and the [Canada Food System Observatory](https://bdzion.github.io/canada-food-system-observatory/), so a world price or a rail problem can be followed to an Ontario decision.
-3. **Decisions.** Five exercises that replay dated evidence and ask whether a buffer is there, can arrive in time, can be claimed and is independent of what failed.
+The site steps a reader through four questions: how Ontario's food system works (the system), which public figures show pressure building (the indicators), what kinds of disruption can hit (the threats), and what difference acting early makes (possible timelines). It reads daily figures from Statistics Canada, Environment and Climate Change Canada, the Bank of Canada and OMAFA's open data, and links to the [Global Food System Observatory](https://bdzion.github.io/global-food-system-observatory/) and the [Canada Food System Observatory](https://bdzion.github.io/canada-food-system-observatory/).
 
 Public readings say where to look. They cannot show whether a farm, buyer or community can still act. That needs partner data, which this prototype does not hold. The site issues no alerts, forecasts or risk scores, and it implies no ministry endorsement or funding.
 
 ## What is in the site
 
-| Route | What a visitor can do |
+The site is written for a reader who is new to the topic, such as a ministry official. It walks through four steps, each with its own page in the main menu.
+
+| Route | What a visitor finds |
 | --- | --- |
-| `#/` | Read the question, see four current Ontario readings, follow the global → Canada → Ontario chain and start one decision. |
-| `#/monitor` | **Ontario this week.** Daily readings by stage, each with its date, change from a year earlier, what it cannot show and what to check next. River flow at seven gauges against the past 30 years, county hay yields, weather alerts, and optional live checks run from the browser. |
-| `#/case/<id>` | Work through seven steps for `forage`, `produce`, `grain`, `dairy` or `north`: choose the service, replay dated evidence, verify the buffer, make the call, compare outcomes, ask what should change and print a one-page brief with CSV. |
-| `#/ontario` | Follow food from land and inputs to households and surplus, one measure at a time, with a full table. |
-| `#/regions` | Compare six regional profiles: 2021 farm structure and separate 2025 insured corn evidence. |
-| `#/vision` | **What the Lab would build:** the watch–verify–act–learn loop, five levels from global to the farm gate, the data layers running now and with partners, a labelled mock of a partner reserve panel, a 90-day to three-year roadmap and the catalogue of 50 possible measures. |
-| `#/snapshot` | Inspect the frozen Toronto asking-price snapshot week by week. |
-| `#/change` | Compare two long-term options for a recurring constraint and choose an actor and an outcome to measure. |
-| `#/evidence` | See today's status for every daily source, switch the price-screen threshold, try the early-action hold example, download the data and filter 60 sources. |
-| `#/partnership` | See current OMAFA practice beside the proposed test, roles, a 90-day scope and first-meeting questions. |
+| `#/` | What the Lab is and why it matters, four key Ontario figures, today's readings, the four steps, five terms and how to read the labels. |
+| `#/system` | **1 · The system.** How food moves through Ontario in six stages, what can break at each one, the four lines of defence, the global → Canada → Ontario chain, and a closer look at each stage. |
+| `#/indicators` | **2 · The indicators.** Public figures refreshed every morning, grouped by stage. Each card says what the figure shows, what it cannot tell you and what to ask next. River flow, county hay harvests, weather warnings and the global and Canadian figures are here too. |
+| `#/threats` | **3 · The threats.** Five kinds of disruption: drought and livestock feed, a wet harvest during a rail or fuel disruption, a fresh-food order that falls short, a milk plant that cannot take the full collection, and a northern delivery window that closes early. Each card says whether it has happened in Ontario, how fast it bites and which indicators to watch. |
+| `#/timelines` | **4 · Possible timelines.** For each threat, the same worked example played three ways: act on the first warning, wait, or rely on a backup that falls through. |
+| `#/case/<id>` | The worked example behind each timeline, in seven steps, with a one-page printable summary. |
+| `#/about` | What the Lab would do, what runs now and what needs partners, a 90-day to three-year plan, and links to the partnership proposal, sources and methods, longer-term fixes and six places to start. |
+
+Older addresses (`#/monitor`, `#/ontario`, `#/vision`) still open the matching new pages.
 
 ### A three-minute demonstration
 
-1. Open the home page and select **Try a decision**.
-2. Step 2: only the July 31, 2025 crop report is visible. Select **August 7, 2025** to reveal the watershed notice, then step back to show it disappear.
-3. Step 3: read the four checks. Note that the farm's ability to pay for a load is unknown and water is not calculated.
-4. Step 4: choose **Reserve a load now**.
-5. Step 5: compare 4, 0 and 2 tonnes unmet. Switch to **Shares the failed constraint** and every choice returns to 4 tonnes.
-6. Step 7: print the brief. It lists only the evidence available on July 31, 2025.
+1. Open the home page and read the box "Why a lab, and why now".
+2. Select **The threats** and read the first card, on drought and livestock feed.
+3. Select **See the possible timelines**. Acting on the first warning means no shortfall. Waiting five days leaves the animals 2 tonnes short. If the backup load was already promised elsewhere, they are 4 tonnes short.
+4. Select **Work through this example step by step** to see what was publicly known on each date in summer 2025, change the numbers and print a one-page summary.
 
 ## Develop, test and build
 
@@ -127,7 +122,7 @@ pipeline/        Daily data pipeline (Python): config, connectors, build and tes
 public/data/     The seed daily release the site reads (replaced on each deploy)
 docs/            Discussion paper, data notes, concept refinements, specification, acceptance checks
 docs/original/   The dated PDF of the discussion paper
-src/lang/        All interface text (en.ts, en-live.ts), ready for a reviewed French copy
+src/lang/        All interface text (en.ts, en-live.ts, en-pages.ts), ready for a reviewed French copy
 src/data/        Frozen evidence, the daily release loader and the optional live checks
 src/ui/          Layout helpers and reading cards
 src/lib/         Calculations, price screen, date filtering, formatting
@@ -146,7 +141,7 @@ The release in `data/` is a dated snapshot. Keep it intact so earlier results st
 2. Add new observations as a new release. Record observation period, publication date, retrieval time, checksum and reviewer. Never replace a release date with the build date.
 3. For a new dated evidence item in an exercise, set `available_from` to the date it was first public. The replay hides it before that date.
 4. Run `npm run check`. `tools/verify.py` deliberately fails when frozen inputs change; update `tests/reference/expected.json` only for an intentional new release, and say so in the change log.
-5. Interface wording lives in `src/lang/en.ts` and `src/lang/en-live.ts`. A French version would be a reviewed copy of those files.
+5. Interface wording lives in `src/lang/en.ts`, `src/lang/en-live.ts` and `src/lang/en-pages.ts`. It is written in plain language for readers new to the topic. A French version would be a reviewed copy of those files.
 6. To add a daily source, add it to `pipeline/config.json`, write or reuse a connector in `pipeline/ofsl/connectors/`, add a test, and give the reading its *what it shows / cannot show / check next* text in `src/lang/en-live.ts`. The live readings never enter the exercises' replay or printed brief.
 
 ## Publishing on GitHub Pages

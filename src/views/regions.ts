@@ -81,5 +81,5 @@ export function regionsView(route: Route): View {
           .join("")}</tbody></table></div>
         <p class="meta">${esc(R.cornNote)} ${cite([37])}</p>`)}
     </details>`;
-  return { title: R.title, crumbs: [[R.title, "#/regions"], [r.profile]], html, nav: "ontario", reset: () => go(["regions"]) };
+  return { title: R.title, crumbs: [[R.title, "#/regions"], [r.profile]], html, nav: "system", reset: () => go(["regions"]) };
 }
