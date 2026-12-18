@@ -108,7 +108,7 @@ export function actionView(route: Route): View {
     <p class="folio">04 · Ontario · What is still unknown</p>
     <h2>Did earlier support prevent feed shortages?</h2>
     <p>Agricorp reported $3 million in transported feed payments for northwestern Ontario in 2021–22. The payments helped cover feed sourcing or moving livestock during drought. The public totals cannot tell us what losses earlier delivery would have prevented.</p>
-    <p><a href="${table}">Agricorp annual report, 2021–22 ↗</a> · <a href="#/case/forage">Work through a forage decision →</a></p>
+    <p><a href="${table}">Agricorp annual report, 2021–22 ↗</a> · <a href="#/forage">Test a historical forage warning →</a></p>
     <details><summary>How an Ontario evaluation could measure the benefit</summary>
       <ol><li>Agree on the warning rule before a season. Log every alert and non-alert, initial stocks, available alternatives and time to delivery.</li>
       <li>Compare similar operations facing the same shock. Record the action date, who could act, who paid and whether the backup arrived. Account for severity, size and prior reserves.</li>

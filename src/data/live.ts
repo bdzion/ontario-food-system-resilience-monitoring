@@ -42,7 +42,15 @@ export interface SourceStatus {
   late: boolean;
 }
 
+export interface JulyReading {
+  year: number;
+  flow: number;
+  percentile: number;
+  years: number;
+}
+
 export interface River {
+  july?: JulyReading[];
   station: string;
   name: string;
   area: string;
@@ -69,6 +77,7 @@ export interface Alert {
 }
 
 export interface HayCounty {
+  history?: { year: number; yield: number }[];
   county: string;
   year: number;
   yield: number | null;

@@ -1,3 +1,5 @@
+import { foragePairs, forageScore } from "../../src/lib/forage";
+import type { River, HayCounty } from "../../src/data/live";
 import { expect, it } from "vitest";
 import { market } from "../../src/data";
 import { assess, monthly, weekly, monthShift } from "../../src/lib/validation";
@@ -42,4 +44,15 @@ it("charges holding costs on triggered purchases only and uses strictly later pr
   a.forEach((row,i)=>expect(b[i].net).toBeCloseTo(row.flag?row.late-row.early-1:0));
   expect(effects("Pooled")[0].low).toBeCloseTo(1.456);
   expect(effects("Bangladesh")[0].low).toBeLessThan(0);
+});
+
+it("uses only earlier local hay records and excludes exact boundary ties",()=>{
+  const river={area:"A",july:[{year:2020,percentile:25,years:10,flow:3}]} as River;
+  const county={county:"A",history:[2016,2017,2018,2020,2022].map(year=>({year,yield:year===2020?8:year===2022?500:10}))} as HayCounty;
+  const pairs = foragePairs(river,county);
+  expect(pairs[0]).toMatchObject({base:10,share:80,event:false});
+  expect(forageScore(pairs,25).quiet).toBe(1);
+  expect(forageScore(pairs,40).falseAlarms).toBe(1);
+  expect(foragePairs(river,{...county, county:"B"})).toEqual([]);
+  expect(foragePairs(river,{...county, history:county.history!.slice(1)})).toEqual([]);
 });

@@ -195,3 +195,8 @@
   .metrics dd { margin:0 }
   .breakdown { display:grid; grid-template-columns:1fr 1fr; font-size:.85rem }
 }
+
+.stage-layout > * { min-width:0 }
+.yield-band { display:inline-block; position:relative; height:.7rem; width:min(9rem,23vw); background:#e4e9e8; margin-right:.6rem }
+.yield-band i { display:block; height:100%; background:#378373 }
+.yield-band::after { content:""; position:absolute; left:40%; top:-.2rem; height:1.1rem; width:2px; background:#692d12 }

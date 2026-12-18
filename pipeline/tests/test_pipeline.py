@@ -89,3 +89,17 @@ def test_validation_catches_disorder_and_bad_percentiles():
     rel = {"sources_ok": 1, "series": {"x": {"points": [{"t": "2026-02-01", "v": 1}, {"t": "2026-01-01", "v": 2}]}}, "rivers": {"stations": [{"station": "s", "percentile": 140}]}}
     problems = B.validate(rel)
     assert "x: points out of order" in problems and "s: percentile out of range" in problems
+
+
+def test_july_replay_excludes_future_years_and_requires_complete_current_week():
+    from datetime import timedelta
+    record = {date(y, 7, 31) + timedelta(days=k): float(y-2000)
+              for y in range(2001, 2014) for k in range(-7, 8)}
+    record.pop(date(2012, 7, 30))
+    result = eccc.july_history(record, 7, 10)
+    assert [row["year"] for row in result] == [2011, 2013]
+    assert result[0]["years"] == 10
+    assert result[0]["percentile"] == 100
+    # Extremely high future flow cannot alter the earlier percentile.
+    record[date(2013, 7, 28)] = 1000
+    assert eccc.july_history(record, 7, 10)[0] == result[0]

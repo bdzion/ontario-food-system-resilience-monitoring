@@ -37,7 +37,7 @@ jobs:
           old = json.loads(Path("../datastore/data/release-full.json").read_text())
           for src in config()["sources"]:
               sid = src["id"]
-              if sid not in {"ON-01", "ON-02", "ON-03", "ON-17", "ON-18"}:
+              if sid not in {"ON-01", "ON-02", "ON-03", "ON-12", "ON-16", "ON-17", "ON-18"}:
                   src["kind"] = sid
                   CONNECTORS[sid] = lambda key: old["sections"][key]
           release = build(old)
@@ -46,6 +46,10 @@ jobs:
           for key, s in release["series"].items():
               if s["source"] in {"ON-01", "ON-02", "ON-17", "ON-18"}:
                   print(key, len(s["points"]), s["points"][0], s["latest"])
+          for st in (release.get("rivers") or {}).get("stations", []):
+              print(st["station"], "July records", len(st.get("july", [])))
+          for county in (release.get("hay") or {}).get("counties", []):
+              print(county["county"], "Hay records", len(county.get("history", [])))
           assert not validate(release), validate(release)
           write(release, Path("../datastore/data"))
           PY

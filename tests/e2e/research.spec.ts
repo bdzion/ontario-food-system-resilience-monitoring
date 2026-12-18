@@ -34,7 +34,7 @@ test("explore trends, filter, read and export an indicator @responsive",async ({
 test("warning results are reproducible and exportable @responsive", async ({page})=>{
   await open(page,"validation");
   await expect(page.locator(".result-panel")).toContainText("decision months");
-  console.log("CHECK",await page.locator(".result-panel").innerText());
+  await expect(page.locator(".compare")).toContainText("Carry forward");
   await page.locator("#lead").selectOption("6");
   await expect(page.locator(".rule")).toContainText("6 months");
   await page.locator("#period").selectOption("after");
@@ -94,14 +94,27 @@ test("the opening spread and research exhibits fit small and large screens @resp
   const errors:string[]=[];
   page.on("pageerror",e=>errors.push(e.message));
   if(process.env.LAB_PREVIEWS) await mkdir("previews",{recursive:true});
-  for(const route of ["","indicators","validation","action","timelines","evidence","threats","system","regions","about"]){
+  for(const route of ["","indicators","validation","forage","action","timelines","evidence","threats","system","regions","about"]){
     await open(page,route);
     await expect(page.locator("#page-title")).toBeVisible();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     expect(overflow,route).toBeLessThanOrEqual(1);
-    if(process.env.LAB_PREVIEWS && ["","validation","action","indicators","timelines"].includes(route)){
+    if(process.env.LAB_PREVIEWS && ["","validation","forage","action","indicators","timelines"].includes(route)){
       await page.screenshot({path:`previews/${route||"home"}-${info.project.name}.jpg`,quality:83});
     }
   }
   expect(errors).toEqual([]);
+});
+
+test("the two forage areas use their own years and scores",async({page})=>{
+  await open(page,"forage");
+  for(const area of ["Peterborough","Thunder Bay"]){
+    await page.locator("#area").selectOption(area);
+    await expect(page.locator("#area")).toHaveValue(area);
+    const panel=page.locator(".result-panel, .notice").first();
+    await expect(panel).toBeVisible();
+    console.log("Forage replay",area,await panel.innerText());
+    const table=page.locator(".years");
+    if(await table.count()) await expect(table.locator("caption")).toContainText(area);
+  }
 });

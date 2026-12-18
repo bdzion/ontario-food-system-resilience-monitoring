@@ -115,6 +115,10 @@ def hay_table(sheets: dict[str, list[tuple]], counties: list[str]) -> dict:
             "baseline_years": len(prior),
             "pct_of_baseline": None if (cur is None or not base) else round(100 * cur["yield_tons_per_acre"] / base, 1),
         })
+    for row in out:
+        county = row["county"]
+        row["history"] = [{"year": y, "yield": by_year[y][county]["yield_tons_per_acre"]}
+                          for y in sorted(by_year) if county in by_year[y]]
     return {"year": latest, "counties": out}
 
 

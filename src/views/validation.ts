@@ -72,6 +72,7 @@ export function validationView(route: Route): View {
   const html = `${researchNav("validation")}
     <p class="eyebrow">Research question 01</p><h1 id="page-title" tabindex="-1">${heading}</h1>
     <p class="lede">Did a signal give useful notice, and how often did it get the call wrong? Choose a signal and compare it with what followed.</p>
+    <p><a href="#/forage">Test July river flow against local hay yields →</a></p>
     <div class="controls">${picker("signal","Warning signal",signal,Object.entries(signals).map(([k,v])=>[k,v.name]))}
       ${picker("cut","Warn at or above",cut,item.cuts.map(c=>[c,c+"%"]))}
       ${wk?"":picker("lead","Look ahead",horizon,[[3,"3 months"],[6,"6 months"]])+picker("period","Decision sample",period,[["all","All eligible months"],["before","Before 2020"],["after","2020 onwards"],["below","Prior inflation below 5%"]])}</div>

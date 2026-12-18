@@ -53,7 +53,24 @@ def flow_class(pct: float | None) -> str:
     return "much_above"
 
 
-def climatology(station: str, today: date, half: int) -> tuple[list[float], list[int]]:
+def july_history(daily: dict[date, float], half: int, minimum: int) -> list[dict]:
+    """July 31 replay. Only earlier years enter a year's seasonal reference."""
+    past: list[float] = []
+    out = []
+    for year in sorted({day.year for day in daily}):
+        end = date(year, 7, 31)
+        week = [daily.get(end - timedelta(days=i)) for i in range(7)]
+        if all(v is not None for v in week) and len(past) >= minimum:
+            flow = sum(week) / 7
+            out.append({"year": year, "flow": flow, "percentile": percentile_rank(flow, past),
+                        "years": len(past)})
+        ref = window_mean(daily, end, half)
+        if ref is not None:
+            past.append(ref)
+    return out
+
+
+def climatology(station: str, today: date, half: int) -> tuple[list[float], list[int], list[dict]]:
     # The most recent 30 years of the approved record: a fixed, comparable baseline.
     span = f"{today.year - 31}-01-01/{today.year}-12-31"
     feats = _features("hydrometric-daily-mean", {"STATION_NUMBER": station, "datetime": span, "limit": 12000, "properties": "DATE,DISCHARGE", "sortby": "DATE"})
@@ -77,7 +94,7 @@ def climatology(station: str, today: date, half: int) -> tuple[list[float], list
         if m is not None:
             sample.append(m)
             used.append(y)
-    return sample, used
+    return sample, used, july_history(daily, half, config()["rivers_min_years"])
 
 
 def recent(station: str, days: int) -> tuple[float | None, str | None, list[dict]]:
@@ -104,7 +121,7 @@ def rivers() -> dict:
     for st in cfg["rivers"]:
         try:
             current, last_day, daily = recent(st["station"], cfg["rivers_window_days"])
-            sample, years = climatology(st["station"], today, half)
+            sample, years, history = climatology(st["station"], today, half)
             enough = len(sample) >= cfg["rivers_min_years"]
             pct = percentile_rank(current, sample) if (current is not None and enough) else None
             med = median(sample) if sample else None
@@ -120,6 +137,7 @@ def rivers() -> dict:
                 "first_year": years[0] if years else None,
                 "last_year": years[-1] if years else None,
                 "recent_daily": daily[-30:],
+                "july": history,
             })
         except SourceError as exc:
             failures.append(f"{st['station']}: {exc}")

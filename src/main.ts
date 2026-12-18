@@ -15,6 +15,7 @@ import { visionView } from "./views/vision";
 import { loadRelease } from "./data/live";
 import { enLive } from "./lang/en-live";
 import { changeView } from "./views/change";
+import { forageView } from "./views/forage";
 import { validationView } from "./views/validation";
 import { actionView } from "./views/action";
 import { evidenceView } from "./views/evidence";
@@ -60,6 +61,8 @@ function viewFor(route: Route): View {
       return visionView();
     case "change":
       return changeView(route);
+    case "forage":
+      return forageView(route);
     case "validation":
       return validationView(route);
     case "action":
